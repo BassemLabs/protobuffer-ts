@@ -5,7 +5,7 @@
 //   protoc               unknown
 // source: user_service/family_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CreateFamilyWithGuardianAndInviteResponse = exports.CreateFamilyWithGuardianAndInviteRequest = exports.UpdateFamilyAutoPayRequest = exports.UpdateFamilyNameRequest = exports.UpdateFamilyRequest = exports.CreateFamilyGuardian = exports.CreateFamilyRequest = exports.GetInvoiceViewScopeResponse = exports.GetInvoiceViewScopeRequest = exports.SearchInvoiceIdentitiesResponse = exports.SearchInvoiceIdentitiesRequest = exports.GetFamiliesByStudentStatusResponse = exports.FamilyWithStudentCount = exports.GetFamiliesByStudentStatusRequest = exports.GetAdmittedStudentsForFamilyResponse = exports.GetAdmittedStudentsForFamilyRequest = exports.GetEnrolledStudentsForFamilyResponse = exports.GetEnrolledStudentsForFamilyRequest = exports.GetFamilyStudentsResponse = exports.GetFamilyStudentsRequest = exports.GetContactGuardiansResponse = exports.GetContactGuardiansRequest = exports.GetFamilyGuardiansResponse = exports.GetFamilyGuardiansRequest = exports.GetFamiliesByParentResponse = exports.GetFamiliesByParentRequest = exports.GetFamiliesByIdsResponse = exports.GetFamiliesByIdsRequest = exports.GetAllFamiliesResponse = exports.GetAllFamiliesRequest = exports.GetFamilyRequest = exports.UpdateFamilyEmergencyContactRequest = exports.CreateFamilyPreferredContact = exports.protobufPackage = void 0;
+exports.CreateFamilyWithGuardianAndInviteResponse = exports.CreateFamilyWithGuardianAndInviteRequest = exports.UpdateFamilyAutoPayRequest = exports.UpdateFamilyNameRequest = exports.UpdateFamilyRequest = exports.FamilyCreationDocument = exports.CreateFamilyGuardian = exports.CreateFamilyRequest = exports.GetInvoiceViewScopeResponse = exports.GetInvoiceViewScopeRequest = exports.SearchInvoiceIdentitiesResponse = exports.SearchInvoiceIdentitiesRequest = exports.GetFamiliesByStudentStatusResponse = exports.FamilyWithStudentCount = exports.GetFamiliesByStudentStatusRequest = exports.GetAdmittedStudentsForFamilyResponse = exports.GetAdmittedStudentsForFamilyRequest = exports.GetEnrolledStudentsForFamilyResponse = exports.GetEnrolledStudentsForFamilyRequest = exports.GetFamilyStudentsResponse = exports.GetFamilyStudentsRequest = exports.GetContactGuardiansResponse = exports.GetContactGuardiansRequest = exports.GetFamilyGuardiansResponse = exports.GetFamilyGuardiansRequest = exports.GetFamiliesByParentResponse = exports.GetFamiliesByParentRequest = exports.GetFamiliesByIdsResponse = exports.GetFamiliesByIdsRequest = exports.GetAllFamiliesResponse = exports.GetAllFamiliesRequest = exports.GetFamilyRequest = exports.UpdateFamilyEmergencyContactRequest = exports.CreateFamilyPreferredContact = exports.protobufPackage = void 0;
 exports.createFamilyPreferredContactFromJSON = createFamilyPreferredContactFromJSON;
 exports.createFamilyPreferredContactToJSON = createFamilyPreferredContactToJSON;
 exports.createFamilyPreferredContactToNumber = createFamilyPreferredContactToNumber;
@@ -14,6 +14,7 @@ const wire_1 = require("@bufbuild/protobuf/wire");
 const object_id_1 = require("../utils/object_id");
 const phone_number_1 = require("../utils/phone_number");
 const request_context_1 = require("../utils/request_context");
+const custom_field_service_1 = require("./custom_field_service");
 const family_1 = require("./family");
 const parent_1 = require("./parent");
 const student_1 = require("./student");
@@ -1763,6 +1764,9 @@ function createBaseCreateFamilyRequest() {
         second_guardian: undefined,
         preferred_contact_guardian: undefined,
         guardians_to_not_contact: [],
+        idempotency_key: undefined,
+        second_guardian_entries: [],
+        second_guardian_documents: [],
     };
 }
 exports.CreateFamilyRequest = {
@@ -1787,6 +1791,15 @@ exports.CreateFamilyRequest = {
             writer.int32(createFamilyPreferredContactToNumber(v));
         }
         writer.join();
+        if (message.idempotency_key !== undefined) {
+            writer.uint32(66).string(message.idempotency_key);
+        }
+        for (const v of message.second_guardian_entries) {
+            custom_field_service_1.CustomFieldEntryUpdate.encode(v, writer.uint32(74).fork()).join();
+        }
+        for (const v of message.second_guardian_documents) {
+            exports.FamilyCreationDocument.encode(v, writer.uint32(82).fork()).join();
+        }
         return writer;
     },
     decode(input, length) {
@@ -1839,6 +1852,24 @@ exports.CreateFamilyRequest = {
                         continue;
                     }
                     break;
+                case 8:
+                    if (tag !== 66) {
+                        break;
+                    }
+                    message.idempotency_key = reader.string();
+                    continue;
+                case 9:
+                    if (tag !== 74) {
+                        break;
+                    }
+                    message.second_guardian_entries.push(custom_field_service_1.CustomFieldEntryUpdate.decode(reader, reader.uint32()));
+                    continue;
+                case 10:
+                    if (tag !== 82) {
+                        break;
+                    }
+                    message.second_guardian_documents.push(exports.FamilyCreationDocument.decode(reader, reader.uint32()));
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -1858,6 +1889,13 @@ exports.CreateFamilyRequest = {
                 : undefined,
             guardians_to_not_contact: globalThis.Array.isArray(object?.guardiansToNotContact)
                 ? object.guardiansToNotContact.map((e) => createFamilyPreferredContactFromJSON(e))
+                : [],
+            idempotency_key: isSet(object.idempotencyKey) ? globalThis.String(object.idempotencyKey) : undefined,
+            second_guardian_entries: globalThis.Array.isArray(object?.secondGuardianEntries)
+                ? object.secondGuardianEntries.map((e) => custom_field_service_1.CustomFieldEntryUpdate.fromJSON(e))
+                : [],
+            second_guardian_documents: globalThis.Array.isArray(object?.secondGuardianDocuments)
+                ? object.secondGuardianDocuments.map((e) => exports.FamilyCreationDocument.fromJSON(e))
                 : [],
         };
     },
@@ -1881,6 +1919,15 @@ exports.CreateFamilyRequest = {
         if (message.guardians_to_not_contact?.length) {
             obj.guardiansToNotContact = message.guardians_to_not_contact.map((e) => createFamilyPreferredContactToJSON(e));
         }
+        if (message.idempotency_key !== undefined) {
+            obj.idempotencyKey = message.idempotency_key;
+        }
+        if (message.second_guardian_entries?.length) {
+            obj.secondGuardianEntries = message.second_guardian_entries.map((e) => custom_field_service_1.CustomFieldEntryUpdate.toJSON(e));
+        }
+        if (message.second_guardian_documents?.length) {
+            obj.secondGuardianDocuments = message.second_guardian_documents.map((e) => exports.FamilyCreationDocument.toJSON(e));
+        }
         return obj;
     },
     create(base) {
@@ -1900,6 +1947,11 @@ exports.CreateFamilyRequest = {
             : undefined;
         message.preferred_contact_guardian = object.preferred_contact_guardian ?? undefined;
         message.guardians_to_not_contact = object.guardians_to_not_contact?.map((e) => e) || [];
+        message.idempotency_key = object.idempotency_key ?? undefined;
+        message.second_guardian_entries =
+            object.second_guardian_entries?.map((e) => custom_field_service_1.CustomFieldEntryUpdate.fromPartial(e)) || [];
+        message.second_guardian_documents =
+            object.second_guardian_documents?.map((e) => exports.FamilyCreationDocument.fromPartial(e)) || [];
         return message;
     },
 };
@@ -1982,6 +2034,88 @@ exports.CreateFamilyGuardian = {
         message.phone = (object.phone !== undefined && object.phone !== null)
             ? phone_number_1.PhoneNumber.fromPartial(object.phone)
             : undefined;
+        return message;
+    },
+};
+function createBaseFamilyCreationDocument() {
+    return { custom_field_id: undefined, name: undefined, content: undefined };
+}
+exports.FamilyCreationDocument = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.custom_field_id !== undefined) {
+            object_id_1.ObjectId.encode(message.custom_field_id, writer.uint32(10).fork()).join();
+        }
+        if (message.name !== undefined) {
+            writer.uint32(18).string(message.name);
+        }
+        if (message.content !== undefined) {
+            writer.uint32(26).bytes(message.content);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseFamilyCreationDocument();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.custom_field_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.name = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.content = reader.bytes();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            custom_field_id: isSet(object.customFieldId) ? object_id_1.ObjectId.fromJSON(object.customFieldId) : undefined,
+            name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+            content: isSet(object.content) ? bytesFromBase64(object.content) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.custom_field_id !== undefined) {
+            obj.customFieldId = object_id_1.ObjectId.toJSON(message.custom_field_id);
+        }
+        if (message.name !== undefined) {
+            obj.name = message.name;
+        }
+        if (message.content !== undefined) {
+            obj.content = base64FromBytes(message.content);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.FamilyCreationDocument.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseFamilyCreationDocument();
+        message.custom_field_id = (object.custom_field_id !== undefined && object.custom_field_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.custom_field_id)
+            : undefined;
+        message.name = object.name ?? undefined;
+        message.content = object.content ?? undefined;
         return message;
     },
 };
@@ -2499,6 +2633,21 @@ exports.CreateFamilyWithGuardianAndInviteResponse = {
         return message;
     },
 };
+function bytesFromBase64(b64) {
+    const bin = globalThis.atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; ++i) {
+        arr[i] = bin.charCodeAt(i);
+    }
+    return arr;
+}
+function base64FromBytes(arr) {
+    const bin = [];
+    arr.forEach((byte) => {
+        bin.push(globalThis.String.fromCharCode(byte));
+    });
+    return globalThis.btoa(bin.join(""));
+}
 function isSet(value) {
     return value !== null && value !== undefined;
 }

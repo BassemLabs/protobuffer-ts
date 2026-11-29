@@ -236,6 +236,7 @@ export interface GetReportTemplateFieldsRequest {
 
 export interface GetParentGroupsWithFieldsRequest {
   context: RequestContext | undefined;
+  parent_id?: ObjectId | undefined;
 }
 
 export interface GetTeacherGroupsWithFieldsRequest {
@@ -3339,13 +3340,16 @@ export const GetReportTemplateFieldsRequest: MessageFns<GetReportTemplateFieldsR
 };
 
 function createBaseGetParentGroupsWithFieldsRequest(): GetParentGroupsWithFieldsRequest {
-  return { context: undefined };
+  return { context: undefined, parent_id: undefined };
 }
 
 export const GetParentGroupsWithFieldsRequest: MessageFns<GetParentGroupsWithFieldsRequest> = {
   encode(message: GetParentGroupsWithFieldsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.context !== undefined) {
       RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.parent_id !== undefined) {
+      ObjectId.encode(message.parent_id, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -3364,6 +3368,13 @@ export const GetParentGroupsWithFieldsRequest: MessageFns<GetParentGroupsWithFie
 
           message.context = RequestContext.decode(reader, reader.uint32());
           continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.parent_id = ObjectId.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -3374,13 +3385,19 @@ export const GetParentGroupsWithFieldsRequest: MessageFns<GetParentGroupsWithFie
   },
 
   fromJSON(object: any): GetParentGroupsWithFieldsRequest {
-    return { context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined };
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      parent_id: isSet(object.parentId) ? ObjectId.fromJSON(object.parentId) : undefined,
+    };
   },
 
   toJSON(message: GetParentGroupsWithFieldsRequest): unknown {
     const obj: any = {};
     if (message.context !== undefined) {
       obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.parent_id !== undefined) {
+      obj.parentId = ObjectId.toJSON(message.parent_id);
     }
     return obj;
   },
@@ -3396,6 +3413,9 @@ export const GetParentGroupsWithFieldsRequest: MessageFns<GetParentGroupsWithFie
     const message = createBaseGetParentGroupsWithFieldsRequest();
     message.context = (object.context !== undefined && object.context !== null)
       ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.parent_id = (object.parent_id !== undefined && object.parent_id !== null)
+      ? ObjectId.fromPartial(object.parent_id)
       : undefined;
     return message;
   },

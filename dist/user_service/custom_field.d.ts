@@ -79,6 +79,8 @@ export interface StudentPrimaryIdField {
 export interface CustomFieldsGroupWithFields {
     group: CustomFieldsGroup | undefined;
     fields: CustomField[];
+    /** Whether the caller may edit this group for the requested parent. */
+    can_write?: boolean | undefined;
 }
 export declare const CustomField: MessageFns<CustomField>;
 export declare const CustomFieldsGroup: MessageFns<CustomFieldsGroup>;

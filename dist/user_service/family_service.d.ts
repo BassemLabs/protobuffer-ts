@@ -2,6 +2,7 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { ObjectId } from "../utils/object_id";
 import { PhoneNumber } from "../utils/phone_number";
 import { RequestContext } from "../utils/request_context";
+import { CustomFieldEntryUpdate } from "./custom_field_service";
 import { Family, FamilyContact, FamilyInformation } from "./family";
 import { Parent } from "./parent";
 import { SchoolYearStudent, Student, StudentStatus } from "./student";
@@ -125,11 +126,19 @@ export interface CreateFamilyRequest {
     second_guardian?: CreateFamilyGuardian | undefined;
     preferred_contact_guardian?: CreateFamilyPreferredContact | undefined;
     guardians_to_not_contact: CreateFamilyPreferredContact[];
+    idempotency_key?: string | undefined;
+    second_guardian_entries: CustomFieldEntryUpdate[];
+    second_guardian_documents: FamilyCreationDocument[];
 }
 export interface CreateFamilyGuardian {
     name?: string | undefined;
     email?: string | undefined;
     phone: PhoneNumber | undefined;
+}
+export interface FamilyCreationDocument {
+    custom_field_id: ObjectId | undefined;
+    name?: string | undefined;
+    content?: Uint8Array | undefined;
 }
 export interface UpdateFamilyRequest {
     context: RequestContext | undefined;
@@ -191,6 +200,7 @@ export declare const GetInvoiceViewScopeRequest: MessageFns<GetInvoiceViewScopeR
 export declare const GetInvoiceViewScopeResponse: MessageFns<GetInvoiceViewScopeResponse>;
 export declare const CreateFamilyRequest: MessageFns<CreateFamilyRequest>;
 export declare const CreateFamilyGuardian: MessageFns<CreateFamilyGuardian>;
+export declare const FamilyCreationDocument: MessageFns<FamilyCreationDocument>;
 export declare const UpdateFamilyRequest: MessageFns<UpdateFamilyRequest>;
 export declare const UpdateFamilyNameRequest: MessageFns<UpdateFamilyNameRequest>;
 export declare const UpdateFamilyAutoPayRequest: MessageFns<UpdateFamilyAutoPayRequest>;

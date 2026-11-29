@@ -853,7 +853,7 @@ exports.StudentPrimaryIdField = {
     },
 };
 function createBaseCustomFieldsGroupWithFields() {
-    return { group: undefined, fields: [] };
+    return { group: undefined, fields: [], can_write: undefined };
 }
 exports.CustomFieldsGroupWithFields = {
     encode(message, writer = new wire_1.BinaryWriter()) {
@@ -862,6 +862,9 @@ exports.CustomFieldsGroupWithFields = {
         }
         for (const v of message.fields) {
             exports.CustomField.encode(v, writer.uint32(18).fork()).join();
+        }
+        if (message.can_write !== undefined) {
+            writer.uint32(24).bool(message.can_write);
         }
         return writer;
     },
@@ -884,6 +887,12 @@ exports.CustomFieldsGroupWithFields = {
                     }
                     message.fields.push(exports.CustomField.decode(reader, reader.uint32()));
                     continue;
+                case 3:
+                    if (tag !== 24) {
+                        break;
+                    }
+                    message.can_write = reader.bool();
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -896,6 +905,7 @@ exports.CustomFieldsGroupWithFields = {
         return {
             group: isSet(object.group) ? exports.CustomFieldsGroup.fromJSON(object.group) : undefined,
             fields: globalThis.Array.isArray(object?.fields) ? object.fields.map((e) => exports.CustomField.fromJSON(e)) : [],
+            can_write: isSet(object.canWrite) ? globalThis.Boolean(object.canWrite) : undefined,
         };
     },
     toJSON(message) {
@@ -905,6 +915,9 @@ exports.CustomFieldsGroupWithFields = {
         }
         if (message.fields?.length) {
             obj.fields = message.fields.map((e) => exports.CustomField.toJSON(e));
+        }
+        if (message.can_write !== undefined) {
+            obj.canWrite = message.can_write;
         }
         return obj;
     },
@@ -917,6 +930,7 @@ exports.CustomFieldsGroupWithFields = {
             ? exports.CustomFieldsGroup.fromPartial(object.group)
             : undefined;
         message.fields = object.fields?.map((e) => exports.CustomField.fromPartial(e)) || [];
+        message.can_write = object.can_write ?? undefined;
         return message;
     },
 };

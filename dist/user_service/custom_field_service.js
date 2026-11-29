@@ -2634,12 +2634,15 @@ exports.GetReportTemplateFieldsRequest = {
     },
 };
 function createBaseGetParentGroupsWithFieldsRequest() {
-    return { context: undefined };
+    return { context: undefined, parent_id: undefined };
 }
 exports.GetParentGroupsWithFieldsRequest = {
     encode(message, writer = new wire_1.BinaryWriter()) {
         if (message.context !== undefined) {
             request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.parent_id !== undefined) {
+            object_id_1.ObjectId.encode(message.parent_id, writer.uint32(18).fork()).join();
         }
         return writer;
     },
@@ -2656,6 +2659,12 @@ exports.GetParentGroupsWithFieldsRequest = {
                     }
                     message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
                     continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.parent_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -2665,12 +2674,18 @@ exports.GetParentGroupsWithFieldsRequest = {
         return message;
     },
     fromJSON(object) {
-        return { context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined };
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            parent_id: isSet(object.parentId) ? object_id_1.ObjectId.fromJSON(object.parentId) : undefined,
+        };
     },
     toJSON(message) {
         const obj = {};
         if (message.context !== undefined) {
             obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.parent_id !== undefined) {
+            obj.parentId = object_id_1.ObjectId.toJSON(message.parent_id);
         }
         return obj;
     },
@@ -2681,6 +2696,9 @@ exports.GetParentGroupsWithFieldsRequest = {
         const message = createBaseGetParentGroupsWithFieldsRequest();
         message.context = (object.context !== undefined && object.context !== null)
             ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.parent_id = (object.parent_id !== undefined && object.parent_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.parent_id)
             : undefined;
         return message;
     },

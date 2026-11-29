@@ -171,6 +171,7 @@ export interface GetReportTemplateFieldsRequest {
 }
 export interface GetParentGroupsWithFieldsRequest {
     context: RequestContext | undefined;
+    parent_id?: ObjectId | undefined;
 }
 export interface GetTeacherGroupsWithFieldsRequest {
     context: RequestContext | undefined;

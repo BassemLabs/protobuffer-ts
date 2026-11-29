@@ -9,6 +9,7 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { ObjectId } from "../utils/object_id";
 import { PhoneNumber } from "../utils/phone_number";
 import { RequestContext } from "../utils/request_context";
+import { CustomFieldEntryUpdate } from "./custom_field_service";
 import { Family, FamilyContact, FamilyInformation } from "./family";
 import { Parent } from "./parent";
 import {
@@ -203,12 +204,21 @@ export interface CreateFamilyRequest {
   second_guardian?: CreateFamilyGuardian | undefined;
   preferred_contact_guardian?: CreateFamilyPreferredContact | undefined;
   guardians_to_not_contact: CreateFamilyPreferredContact[];
+  idempotency_key?: string | undefined;
+  second_guardian_entries: CustomFieldEntryUpdate[];
+  second_guardian_documents: FamilyCreationDocument[];
 }
 
 export interface CreateFamilyGuardian {
   name?: string | undefined;
   email?: string | undefined;
   phone: PhoneNumber | undefined;
+}
+
+export interface FamilyCreationDocument {
+  custom_field_id: ObjectId | undefined;
+  name?: string | undefined;
+  content?: Uint8Array | undefined;
 }
 
 export interface UpdateFamilyRequest {
@@ -2188,6 +2198,9 @@ function createBaseCreateFamilyRequest(): CreateFamilyRequest {
     second_guardian: undefined,
     preferred_contact_guardian: undefined,
     guardians_to_not_contact: [],
+    idempotency_key: undefined,
+    second_guardian_entries: [],
+    second_guardian_documents: [],
   };
 }
 
@@ -2213,6 +2226,15 @@ export const CreateFamilyRequest: MessageFns<CreateFamilyRequest> = {
       writer.int32(createFamilyPreferredContactToNumber(v));
     }
     writer.join();
+    if (message.idempotency_key !== undefined) {
+      writer.uint32(66).string(message.idempotency_key);
+    }
+    for (const v of message.second_guardian_entries) {
+      CustomFieldEntryUpdate.encode(v!, writer.uint32(74).fork()).join();
+    }
+    for (const v of message.second_guardian_documents) {
+      FamilyCreationDocument.encode(v!, writer.uint32(82).fork()).join();
+    }
     return writer;
   },
 
@@ -2275,6 +2297,27 @@ export const CreateFamilyRequest: MessageFns<CreateFamilyRequest> = {
           }
 
           break;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.idempotency_key = reader.string();
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.second_guardian_entries.push(CustomFieldEntryUpdate.decode(reader, reader.uint32()));
+          continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.second_guardian_documents.push(FamilyCreationDocument.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2295,6 +2338,13 @@ export const CreateFamilyRequest: MessageFns<CreateFamilyRequest> = {
         : undefined,
       guardians_to_not_contact: globalThis.Array.isArray(object?.guardiansToNotContact)
         ? object.guardiansToNotContact.map((e: any) => createFamilyPreferredContactFromJSON(e))
+        : [],
+      idempotency_key: isSet(object.idempotencyKey) ? globalThis.String(object.idempotencyKey) : undefined,
+      second_guardian_entries: globalThis.Array.isArray(object?.secondGuardianEntries)
+        ? object.secondGuardianEntries.map((e: any) => CustomFieldEntryUpdate.fromJSON(e))
+        : [],
+      second_guardian_documents: globalThis.Array.isArray(object?.secondGuardianDocuments)
+        ? object.secondGuardianDocuments.map((e: any) => FamilyCreationDocument.fromJSON(e))
         : [],
     };
   },
@@ -2319,6 +2369,15 @@ export const CreateFamilyRequest: MessageFns<CreateFamilyRequest> = {
     if (message.guardians_to_not_contact?.length) {
       obj.guardiansToNotContact = message.guardians_to_not_contact.map((e) => createFamilyPreferredContactToJSON(e));
     }
+    if (message.idempotency_key !== undefined) {
+      obj.idempotencyKey = message.idempotency_key;
+    }
+    if (message.second_guardian_entries?.length) {
+      obj.secondGuardianEntries = message.second_guardian_entries.map((e) => CustomFieldEntryUpdate.toJSON(e));
+    }
+    if (message.second_guardian_documents?.length) {
+      obj.secondGuardianDocuments = message.second_guardian_documents.map((e) => FamilyCreationDocument.toJSON(e));
+    }
     return obj;
   },
 
@@ -2339,6 +2398,11 @@ export const CreateFamilyRequest: MessageFns<CreateFamilyRequest> = {
       : undefined;
     message.preferred_contact_guardian = object.preferred_contact_guardian ?? undefined;
     message.guardians_to_not_contact = object.guardians_to_not_contact?.map((e) => e) || [];
+    message.idempotency_key = object.idempotency_key ?? undefined;
+    message.second_guardian_entries =
+      object.second_guardian_entries?.map((e) => CustomFieldEntryUpdate.fromPartial(e)) || [];
+    message.second_guardian_documents =
+      object.second_guardian_documents?.map((e) => FamilyCreationDocument.fromPartial(e)) || [];
     return message;
   },
 };
@@ -2430,6 +2494,97 @@ export const CreateFamilyGuardian: MessageFns<CreateFamilyGuardian> = {
     message.phone = (object.phone !== undefined && object.phone !== null)
       ? PhoneNumber.fromPartial(object.phone)
       : undefined;
+    return message;
+  },
+};
+
+function createBaseFamilyCreationDocument(): FamilyCreationDocument {
+  return { custom_field_id: undefined, name: undefined, content: undefined };
+}
+
+export const FamilyCreationDocument: MessageFns<FamilyCreationDocument> = {
+  encode(message: FamilyCreationDocument, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.custom_field_id !== undefined) {
+      ObjectId.encode(message.custom_field_id, writer.uint32(10).fork()).join();
+    }
+    if (message.name !== undefined) {
+      writer.uint32(18).string(message.name);
+    }
+    if (message.content !== undefined) {
+      writer.uint32(26).bytes(message.content);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): FamilyCreationDocument {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseFamilyCreationDocument();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.custom_field_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.content = reader.bytes();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): FamilyCreationDocument {
+    return {
+      custom_field_id: isSet(object.customFieldId) ? ObjectId.fromJSON(object.customFieldId) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      content: isSet(object.content) ? bytesFromBase64(object.content) : undefined,
+    };
+  },
+
+  toJSON(message: FamilyCreationDocument): unknown {
+    const obj: any = {};
+    if (message.custom_field_id !== undefined) {
+      obj.customFieldId = ObjectId.toJSON(message.custom_field_id);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.content !== undefined) {
+      obj.content = base64FromBytes(message.content);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<FamilyCreationDocument>, I>>(base?: I): FamilyCreationDocument {
+    return FamilyCreationDocument.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<FamilyCreationDocument>, I>>(object: I): FamilyCreationDocument {
+    const message = createBaseFamilyCreationDocument();
+    message.custom_field_id = (object.custom_field_id !== undefined && object.custom_field_id !== null)
+      ? ObjectId.fromPartial(object.custom_field_id)
+      : undefined;
+    message.name = object.name ?? undefined;
+    message.content = object.content ?? undefined;
     return message;
   },
 };
@@ -3005,6 +3160,23 @@ export const CreateFamilyWithGuardianAndInviteResponse: MessageFns<CreateFamilyW
     return message;
   },
 };
+
+function bytesFromBase64(b64: string): Uint8Array {
+  const bin = globalThis.atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; ++i) {
+    arr[i] = bin.charCodeAt(i);
+  }
+  return arr;
+}
+
+function base64FromBytes(arr: Uint8Array): string {
+  const bin: string[] = [];
+  arr.forEach((byte) => {
+    bin.push(globalThis.String.fromCharCode(byte));
+  });
+  return globalThis.btoa(bin.join(""));
+}
 
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 

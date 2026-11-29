@@ -235,6 +235,8 @@ export interface StudentPrimaryIdField {
 export interface CustomFieldsGroupWithFields {
   group: CustomFieldsGroup | undefined;
   fields: CustomField[];
+  /** Whether the caller may edit this group for the requested parent. */
+  can_write?: boolean | undefined;
 }
 
 function createBaseCustomField(): CustomField {
@@ -974,7 +976,7 @@ export const StudentPrimaryIdField: MessageFns<StudentPrimaryIdField> = {
 };
 
 function createBaseCustomFieldsGroupWithFields(): CustomFieldsGroupWithFields {
-  return { group: undefined, fields: [] };
+  return { group: undefined, fields: [], can_write: undefined };
 }
 
 export const CustomFieldsGroupWithFields: MessageFns<CustomFieldsGroupWithFields> = {
@@ -984,6 +986,9 @@ export const CustomFieldsGroupWithFields: MessageFns<CustomFieldsGroupWithFields
     }
     for (const v of message.fields) {
       CustomField.encode(v!, writer.uint32(18).fork()).join();
+    }
+    if (message.can_write !== undefined) {
+      writer.uint32(24).bool(message.can_write);
     }
     return writer;
   },
@@ -1009,6 +1014,13 @@ export const CustomFieldsGroupWithFields: MessageFns<CustomFieldsGroupWithFields
 
           message.fields.push(CustomField.decode(reader, reader.uint32()));
           continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.can_write = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1022,6 +1034,7 @@ export const CustomFieldsGroupWithFields: MessageFns<CustomFieldsGroupWithFields
     return {
       group: isSet(object.group) ? CustomFieldsGroup.fromJSON(object.group) : undefined,
       fields: globalThis.Array.isArray(object?.fields) ? object.fields.map((e: any) => CustomField.fromJSON(e)) : [],
+      can_write: isSet(object.canWrite) ? globalThis.Boolean(object.canWrite) : undefined,
     };
   },
 
@@ -1032,6 +1045,9 @@ export const CustomFieldsGroupWithFields: MessageFns<CustomFieldsGroupWithFields
     }
     if (message.fields?.length) {
       obj.fields = message.fields.map((e) => CustomField.toJSON(e));
+    }
+    if (message.can_write !== undefined) {
+      obj.canWrite = message.can_write;
     }
     return obj;
   },
@@ -1045,6 +1061,7 @@ export const CustomFieldsGroupWithFields: MessageFns<CustomFieldsGroupWithFields
       ? CustomFieldsGroup.fromPartial(object.group)
       : undefined;
     message.fields = object.fields?.map((e) => CustomField.fromPartial(e)) || [];
+    message.can_write = object.can_write ?? undefined;
     return message;
   },
 };
