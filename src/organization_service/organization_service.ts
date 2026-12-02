@@ -517,6 +517,59 @@ export function organizationSetupInvitationStateToNumber(object: OrganizationSet
   }
 }
 
+export enum CanadianOrganizationRouteAction {
+  CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED = "CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED",
+  CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE = "CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE",
+  CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE = "CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function canadianOrganizationRouteActionFromJSON(object: any): CanadianOrganizationRouteAction {
+  switch (object) {
+    case 0:
+    case "CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED":
+      return CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED;
+    case 1:
+    case "CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE":
+      return CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE;
+    case 2:
+    case "CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE":
+      return CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return CanadianOrganizationRouteAction.UNRECOGNIZED;
+  }
+}
+
+export function canadianOrganizationRouteActionToJSON(object: CanadianOrganizationRouteAction): string {
+  switch (object) {
+    case CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED:
+      return "CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED";
+    case CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE:
+      return "CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE";
+    case CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE:
+      return "CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE";
+    case CanadianOrganizationRouteAction.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export function canadianOrganizationRouteActionToNumber(object: CanadianOrganizationRouteAction): number {
+  switch (object) {
+    case CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED:
+      return 0;
+    case CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE:
+      return 1;
+    case CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE:
+      return 2;
+    case CanadianOrganizationRouteAction.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
 /** Request to fetch an organization by its ID */
 export interface GetOrganizationRequest {
   context: RequestContext | undefined;
@@ -896,6 +949,17 @@ export interface ProvisionOrganizationRequest {
   login_id?: string | undefined;
   domain?: string | undefined;
   administrator: FirstOrganizationAdminInput | undefined;
+}
+
+export interface WriteCanadianOrganizationRouteRequest {
+  login_id?: string | undefined;
+  organization_id: ObjectId | undefined;
+  action?: CanadianOrganizationRouteAction | undefined;
+  issued_at_unix_seconds?: number | undefined;
+  signature?: string | undefined;
+}
+
+export interface WriteCanadianOrganizationRouteResponse {
 }
 
 export interface GetOrganizationProvisioningRequest {
@@ -6724,6 +6788,186 @@ export const ProvisionOrganizationRequest: MessageFns<ProvisionOrganizationReque
   },
 };
 
+function createBaseWriteCanadianOrganizationRouteRequest(): WriteCanadianOrganizationRouteRequest {
+  return {
+    login_id: undefined,
+    organization_id: undefined,
+    action: undefined,
+    issued_at_unix_seconds: undefined,
+    signature: undefined,
+  };
+}
+
+export const WriteCanadianOrganizationRouteRequest: MessageFns<WriteCanadianOrganizationRouteRequest> = {
+  encode(message: WriteCanadianOrganizationRouteRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.login_id !== undefined) {
+      writer.uint32(10).string(message.login_id);
+    }
+    if (message.organization_id !== undefined) {
+      ObjectId.encode(message.organization_id, writer.uint32(18).fork()).join();
+    }
+    if (message.action !== undefined) {
+      writer.uint32(24).int32(canadianOrganizationRouteActionToNumber(message.action));
+    }
+    if (message.issued_at_unix_seconds !== undefined) {
+      writer.uint32(32).int64(message.issued_at_unix_seconds);
+    }
+    if (message.signature !== undefined) {
+      writer.uint32(42).string(message.signature);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): WriteCanadianOrganizationRouteRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseWriteCanadianOrganizationRouteRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.login_id = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.organization_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.action = canadianOrganizationRouteActionFromJSON(reader.int32());
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.issued_at_unix_seconds = longToNumber(reader.int64());
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.signature = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): WriteCanadianOrganizationRouteRequest {
+    return {
+      login_id: isSet(object.loginId) ? globalThis.String(object.loginId) : undefined,
+      organization_id: isSet(object.organizationId) ? ObjectId.fromJSON(object.organizationId) : undefined,
+      action: isSet(object.action) ? canadianOrganizationRouteActionFromJSON(object.action) : undefined,
+      issued_at_unix_seconds: isSet(object.issuedAtUnixSeconds)
+        ? globalThis.Number(object.issuedAtUnixSeconds)
+        : undefined,
+      signature: isSet(object.signature) ? globalThis.String(object.signature) : undefined,
+    };
+  },
+
+  toJSON(message: WriteCanadianOrganizationRouteRequest): unknown {
+    const obj: any = {};
+    if (message.login_id !== undefined) {
+      obj.loginId = message.login_id;
+    }
+    if (message.organization_id !== undefined) {
+      obj.organizationId = ObjectId.toJSON(message.organization_id);
+    }
+    if (message.action !== undefined) {
+      obj.action = canadianOrganizationRouteActionToJSON(message.action);
+    }
+    if (message.issued_at_unix_seconds !== undefined) {
+      obj.issuedAtUnixSeconds = Math.round(message.issued_at_unix_seconds);
+    }
+    if (message.signature !== undefined) {
+      obj.signature = message.signature;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<WriteCanadianOrganizationRouteRequest>, I>>(
+    base?: I,
+  ): WriteCanadianOrganizationRouteRequest {
+    return WriteCanadianOrganizationRouteRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<WriteCanadianOrganizationRouteRequest>, I>>(
+    object: I,
+  ): WriteCanadianOrganizationRouteRequest {
+    const message = createBaseWriteCanadianOrganizationRouteRequest();
+    message.login_id = object.login_id ?? undefined;
+    message.organization_id = (object.organization_id !== undefined && object.organization_id !== null)
+      ? ObjectId.fromPartial(object.organization_id)
+      : undefined;
+    message.action = object.action ?? undefined;
+    message.issued_at_unix_seconds = object.issued_at_unix_seconds ?? undefined;
+    message.signature = object.signature ?? undefined;
+    return message;
+  },
+};
+
+function createBaseWriteCanadianOrganizationRouteResponse(): WriteCanadianOrganizationRouteResponse {
+  return {};
+}
+
+export const WriteCanadianOrganizationRouteResponse: MessageFns<WriteCanadianOrganizationRouteResponse> = {
+  encode(_: WriteCanadianOrganizationRouteResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): WriteCanadianOrganizationRouteResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseWriteCanadianOrganizationRouteResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(_: any): WriteCanadianOrganizationRouteResponse {
+    return {};
+  },
+
+  toJSON(_: WriteCanadianOrganizationRouteResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<WriteCanadianOrganizationRouteResponse>, I>>(
+    base?: I,
+  ): WriteCanadianOrganizationRouteResponse {
+    return WriteCanadianOrganizationRouteResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<WriteCanadianOrganizationRouteResponse>, I>>(
+    _: I,
+  ): WriteCanadianOrganizationRouteResponse {
+    const message = createBaseWriteCanadianOrganizationRouteResponse();
+    return message;
+  },
+};
+
 function createBaseGetOrganizationProvisioningRequest(): GetOrganizationProvisioningRequest {
   return { context: undefined, request_id: undefined };
 }
@@ -6918,6 +7162,17 @@ function fromJsonTimestamp(o: any): Date {
   } else {
     return fromTimestamp(Timestamp.fromJSON(o));
   }
+}
+
+function longToNumber(int64: { toString(): string }): number {
+  const num = globalThis.Number(int64.toString());
+  if (num > globalThis.Number.MAX_SAFE_INTEGER) {
+    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
+  }
+  if (num < globalThis.Number.MIN_SAFE_INTEGER) {
+    throw new globalThis.Error("Value is smaller than Number.MIN_SAFE_INTEGER");
+  }
+  return num;
 }
 
 function isSet(value: any): boolean {

@@ -5,8 +5,8 @@
 //   protoc               unknown
 // source: organization_service/organization_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GetDirectoryProviderResponse = exports.GetDirectoryProviderRequest = exports.UpdateInvoiceSettingsRequest = exports.MarkOnboardingStepAsCompletedRequest = exports.GetAllOrganizationsOnboardingStepsStatusResponse = exports.GetAllOrganizationsOnboardingStepsStatusRequest = exports.GetOrganizationOnboardingStepsStatusRequest = exports.GetOrganizationsByIdRequest = exports.ResolveOrganizationRouteResponse = exports.ResolveOrganizationRouteRequest = exports.GetOrganizationByLoginIdRequest = exports.UpdateOrganizationStripePaymentInfoRequest = exports.UpdateStripeIdRequest = exports.HasLinkedStripeAccountResponse = exports.GetOrganizationByStripeRequest = exports.StartSchoolYearRequest = exports.CreateSchoolYearResponse = exports.GetSchoolYearOpenGradesResponse = exports.GetSchoolYearOpenGradesRequest = exports.UpdateSchoolYearRequest = exports.UpdateSchoolYearRegistrationStatusRequest = exports.CreateSchoolYearRequest = exports.GetSchoolYearsResponse = exports.GetSchoolYearRequest = exports.GetSchoolYearsRequest = exports.GetOrganizationsResponse = exports.GetOrganizationsRequest = exports.UpdateAutoPayRetryConfigRequest = exports.UpdateOrganizationAutoPayRequest = exports.DisableStudentDirectoryAccountsRequest = exports.DeleteOrganizationLogoRequest = exports.UpdateOrganizationLogoRequest = exports.UpdateOrganizationSettingsRequest = exports.RemoveDomainRequest = exports.AddDomainRequest = exports.UpdateDefaultDomainRequest = exports.RenameOrganizationRequest = exports.UnsafeGetOrganizationByDomainRequest = exports.UnsafeGetOrganizationByOrganizationIdRequest = exports.GetOrganizationByDomainRequest = exports.GetOrganizationRequest = exports.OrganizationSetupInvitationState = exports.OrganizationProvisioningPhase = exports.StartSchoolYearPhaseStatus = exports.StartSchoolYearPhase = exports.ReregistrationPreparationStep = exports.ReregistrationPhaseStatus = exports.ReregistrationPhase = exports.OrganizationHostingRegion = exports.protobufPackage = void 0;
-exports.SendOrganizationSetupInvitationRequest = exports.GetOrganizationProvisioningRequest = exports.ProvisionOrganizationRequest = exports.OrganizationProvisioning = exports.FirstOrganizationAdminInput = exports.UpdateOrganizationEmailBrandingRequest = exports.OrganizationEmailContext = exports.GetOrganizationEmailBrandingRequest = exports.StartCurrentStartSchoolYearPhaseRequest = exports.GetCurrentStartSchoolYearRunResponse = exports.GetCurrentStartSchoolYearRunRequest = exports.StartSchoolYearRun = exports.StartCurrentReregistrationPhaseRequest = exports.GetCurrentReregistrationRunResponse = exports.GetCurrentReregistrationRunRequest = exports.ReregistrationRun = exports.CompleteReregistrationPreparationStepRequest = exports.GetCurrentReregistrationPreparationRequest = exports.ReregistrationPreparation = exports.ReregistrationPreparationStepState = void 0;
+exports.GetDirectoryProviderRequest = exports.UpdateInvoiceSettingsRequest = exports.MarkOnboardingStepAsCompletedRequest = exports.GetAllOrganizationsOnboardingStepsStatusResponse = exports.GetAllOrganizationsOnboardingStepsStatusRequest = exports.GetOrganizationOnboardingStepsStatusRequest = exports.GetOrganizationsByIdRequest = exports.ResolveOrganizationRouteResponse = exports.ResolveOrganizationRouteRequest = exports.GetOrganizationByLoginIdRequest = exports.UpdateOrganizationStripePaymentInfoRequest = exports.UpdateStripeIdRequest = exports.HasLinkedStripeAccountResponse = exports.GetOrganizationByStripeRequest = exports.StartSchoolYearRequest = exports.CreateSchoolYearResponse = exports.GetSchoolYearOpenGradesResponse = exports.GetSchoolYearOpenGradesRequest = exports.UpdateSchoolYearRequest = exports.UpdateSchoolYearRegistrationStatusRequest = exports.CreateSchoolYearRequest = exports.GetSchoolYearsResponse = exports.GetSchoolYearRequest = exports.GetSchoolYearsRequest = exports.GetOrganizationsResponse = exports.GetOrganizationsRequest = exports.UpdateAutoPayRetryConfigRequest = exports.UpdateOrganizationAutoPayRequest = exports.DisableStudentDirectoryAccountsRequest = exports.DeleteOrganizationLogoRequest = exports.UpdateOrganizationLogoRequest = exports.UpdateOrganizationSettingsRequest = exports.RemoveDomainRequest = exports.AddDomainRequest = exports.UpdateDefaultDomainRequest = exports.RenameOrganizationRequest = exports.UnsafeGetOrganizationByDomainRequest = exports.UnsafeGetOrganizationByOrganizationIdRequest = exports.GetOrganizationByDomainRequest = exports.GetOrganizationRequest = exports.CanadianOrganizationRouteAction = exports.OrganizationSetupInvitationState = exports.OrganizationProvisioningPhase = exports.StartSchoolYearPhaseStatus = exports.StartSchoolYearPhase = exports.ReregistrationPreparationStep = exports.ReregistrationPhaseStatus = exports.ReregistrationPhase = exports.OrganizationHostingRegion = exports.protobufPackage = void 0;
+exports.SendOrganizationSetupInvitationRequest = exports.GetOrganizationProvisioningRequest = exports.WriteCanadianOrganizationRouteResponse = exports.WriteCanadianOrganizationRouteRequest = exports.ProvisionOrganizationRequest = exports.OrganizationProvisioning = exports.FirstOrganizationAdminInput = exports.UpdateOrganizationEmailBrandingRequest = exports.OrganizationEmailContext = exports.GetOrganizationEmailBrandingRequest = exports.StartCurrentStartSchoolYearPhaseRequest = exports.GetCurrentStartSchoolYearRunResponse = exports.GetCurrentStartSchoolYearRunRequest = exports.StartSchoolYearRun = exports.StartCurrentReregistrationPhaseRequest = exports.GetCurrentReregistrationRunResponse = exports.GetCurrentReregistrationRunRequest = exports.ReregistrationRun = exports.CompleteReregistrationPreparationStepRequest = exports.GetCurrentReregistrationPreparationRequest = exports.ReregistrationPreparation = exports.ReregistrationPreparationStepState = exports.GetDirectoryProviderResponse = void 0;
 exports.organizationHostingRegionFromJSON = organizationHostingRegionFromJSON;
 exports.organizationHostingRegionToJSON = organizationHostingRegionToJSON;
 exports.organizationHostingRegionToNumber = organizationHostingRegionToNumber;
@@ -31,6 +31,9 @@ exports.organizationProvisioningPhaseToNumber = organizationProvisioningPhaseToN
 exports.organizationSetupInvitationStateFromJSON = organizationSetupInvitationStateFromJSON;
 exports.organizationSetupInvitationStateToJSON = organizationSetupInvitationStateToJSON;
 exports.organizationSetupInvitationStateToNumber = organizationSetupInvitationStateToNumber;
+exports.canadianOrganizationRouteActionFromJSON = canadianOrganizationRouteActionFromJSON;
+exports.canadianOrganizationRouteActionToJSON = canadianOrganizationRouteActionToJSON;
+exports.canadianOrganizationRouteActionToNumber = canadianOrganizationRouteActionToNumber;
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
 const timestamp_1 = require("../google/protobuf/timestamp");
@@ -494,6 +497,56 @@ function organizationSetupInvitationStateToNumber(object) {
         case OrganizationSetupInvitationState.ORGANIZATION_SETUP_INVITATION_STATE_FAILED:
             return 2;
         case OrganizationSetupInvitationState.UNRECOGNIZED:
+        default:
+            return -1;
+    }
+}
+var CanadianOrganizationRouteAction;
+(function (CanadianOrganizationRouteAction) {
+    CanadianOrganizationRouteAction["CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED"] = "CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED";
+    CanadianOrganizationRouteAction["CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE"] = "CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE";
+    CanadianOrganizationRouteAction["CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE"] = "CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE";
+    CanadianOrganizationRouteAction["UNRECOGNIZED"] = "UNRECOGNIZED";
+})(CanadianOrganizationRouteAction || (exports.CanadianOrganizationRouteAction = CanadianOrganizationRouteAction = {}));
+function canadianOrganizationRouteActionFromJSON(object) {
+    switch (object) {
+        case 0:
+        case "CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED":
+            return CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED;
+        case 1:
+        case "CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE":
+            return CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE;
+        case 2:
+        case "CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE":
+            return CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE;
+        case -1:
+        case "UNRECOGNIZED":
+        default:
+            return CanadianOrganizationRouteAction.UNRECOGNIZED;
+    }
+}
+function canadianOrganizationRouteActionToJSON(object) {
+    switch (object) {
+        case CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED:
+            return "CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED";
+        case CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE:
+            return "CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE";
+        case CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE:
+            return "CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE";
+        case CanadianOrganizationRouteAction.UNRECOGNIZED:
+        default:
+            return "UNRECOGNIZED";
+    }
+}
+function canadianOrganizationRouteActionToNumber(object) {
+    switch (object) {
+        case CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED:
+            return 0;
+        case CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE:
+            return 1;
+        case CanadianOrganizationRouteAction.CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE:
+            return 2;
+        case CanadianOrganizationRouteAction.UNRECOGNIZED:
         default:
             return -1;
     }
@@ -5638,6 +5691,161 @@ exports.ProvisionOrganizationRequest = {
         return message;
     },
 };
+function createBaseWriteCanadianOrganizationRouteRequest() {
+    return {
+        login_id: undefined,
+        organization_id: undefined,
+        action: undefined,
+        issued_at_unix_seconds: undefined,
+        signature: undefined,
+    };
+}
+exports.WriteCanadianOrganizationRouteRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.login_id !== undefined) {
+            writer.uint32(10).string(message.login_id);
+        }
+        if (message.organization_id !== undefined) {
+            object_id_1.ObjectId.encode(message.organization_id, writer.uint32(18).fork()).join();
+        }
+        if (message.action !== undefined) {
+            writer.uint32(24).int32(canadianOrganizationRouteActionToNumber(message.action));
+        }
+        if (message.issued_at_unix_seconds !== undefined) {
+            writer.uint32(32).int64(message.issued_at_unix_seconds);
+        }
+        if (message.signature !== undefined) {
+            writer.uint32(42).string(message.signature);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseWriteCanadianOrganizationRouteRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.login_id = reader.string();
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.organization_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 3:
+                    if (tag !== 24) {
+                        break;
+                    }
+                    message.action = canadianOrganizationRouteActionFromJSON(reader.int32());
+                    continue;
+                case 4:
+                    if (tag !== 32) {
+                        break;
+                    }
+                    message.issued_at_unix_seconds = longToNumber(reader.int64());
+                    continue;
+                case 5:
+                    if (tag !== 42) {
+                        break;
+                    }
+                    message.signature = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            login_id: isSet(object.loginId) ? globalThis.String(object.loginId) : undefined,
+            organization_id: isSet(object.organizationId) ? object_id_1.ObjectId.fromJSON(object.organizationId) : undefined,
+            action: isSet(object.action) ? canadianOrganizationRouteActionFromJSON(object.action) : undefined,
+            issued_at_unix_seconds: isSet(object.issuedAtUnixSeconds)
+                ? globalThis.Number(object.issuedAtUnixSeconds)
+                : undefined,
+            signature: isSet(object.signature) ? globalThis.String(object.signature) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.login_id !== undefined) {
+            obj.loginId = message.login_id;
+        }
+        if (message.organization_id !== undefined) {
+            obj.organizationId = object_id_1.ObjectId.toJSON(message.organization_id);
+        }
+        if (message.action !== undefined) {
+            obj.action = canadianOrganizationRouteActionToJSON(message.action);
+        }
+        if (message.issued_at_unix_seconds !== undefined) {
+            obj.issuedAtUnixSeconds = Math.round(message.issued_at_unix_seconds);
+        }
+        if (message.signature !== undefined) {
+            obj.signature = message.signature;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.WriteCanadianOrganizationRouteRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseWriteCanadianOrganizationRouteRequest();
+        message.login_id = object.login_id ?? undefined;
+        message.organization_id = (object.organization_id !== undefined && object.organization_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.organization_id)
+            : undefined;
+        message.action = object.action ?? undefined;
+        message.issued_at_unix_seconds = object.issued_at_unix_seconds ?? undefined;
+        message.signature = object.signature ?? undefined;
+        return message;
+    },
+};
+function createBaseWriteCanadianOrganizationRouteResponse() {
+    return {};
+}
+exports.WriteCanadianOrganizationRouteResponse = {
+    encode(_, writer = new wire_1.BinaryWriter()) {
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseWriteCanadianOrganizationRouteResponse();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(_) {
+        return {};
+    },
+    toJSON(_) {
+        const obj = {};
+        return obj;
+    },
+    create(base) {
+        return exports.WriteCanadianOrganizationRouteResponse.fromPartial(base ?? {});
+    },
+    fromPartial(_) {
+        const message = createBaseWriteCanadianOrganizationRouteResponse();
+        return message;
+    },
+};
 function createBaseGetOrganizationProvisioningRequest() {
     return { context: undefined, request_id: undefined };
 }
@@ -5796,6 +6004,16 @@ function fromJsonTimestamp(o) {
     else {
         return fromTimestamp(timestamp_1.Timestamp.fromJSON(o));
     }
+}
+function longToNumber(int64) {
+    const num = globalThis.Number(int64.toString());
+    if (num > globalThis.Number.MAX_SAFE_INTEGER) {
+        throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
+    }
+    if (num < globalThis.Number.MIN_SAFE_INTEGER) {
+        throw new globalThis.Error("Value is smaller than Number.MIN_SAFE_INTEGER");
+    }
+    return num;
 }
 function isSet(value) {
     return value !== null && value !== undefined;

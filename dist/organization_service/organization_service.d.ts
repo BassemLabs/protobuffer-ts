@@ -86,6 +86,15 @@ export declare enum OrganizationSetupInvitationState {
 export declare function organizationSetupInvitationStateFromJSON(object: any): OrganizationSetupInvitationState;
 export declare function organizationSetupInvitationStateToJSON(object: OrganizationSetupInvitationState): string;
 export declare function organizationSetupInvitationStateToNumber(object: OrganizationSetupInvitationState): number;
+export declare enum CanadianOrganizationRouteAction {
+    CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED = "CANADIAN_ORGANIZATION_ROUTE_ACTION_UNSPECIFIED",
+    CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE = "CANADIAN_ORGANIZATION_ROUTE_ACTION_RESERVE",
+    CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE = "CANADIAN_ORGANIZATION_ROUTE_ACTION_ACTIVATE",
+    UNRECOGNIZED = "UNRECOGNIZED"
+}
+export declare function canadianOrganizationRouteActionFromJSON(object: any): CanadianOrganizationRouteAction;
+export declare function canadianOrganizationRouteActionToJSON(object: CanadianOrganizationRouteAction): string;
+export declare function canadianOrganizationRouteActionToNumber(object: CanadianOrganizationRouteAction): number;
 /** Request to fetch an organization by its ID */
 export interface GetOrganizationRequest {
     context: RequestContext | undefined;
@@ -402,6 +411,15 @@ export interface ProvisionOrganizationRequest {
     domain?: string | undefined;
     administrator: FirstOrganizationAdminInput | undefined;
 }
+export interface WriteCanadianOrganizationRouteRequest {
+    login_id?: string | undefined;
+    organization_id: ObjectId | undefined;
+    action?: CanadianOrganizationRouteAction | undefined;
+    issued_at_unix_seconds?: number | undefined;
+    signature?: string | undefined;
+}
+export interface WriteCanadianOrganizationRouteResponse {
+}
 export interface GetOrganizationProvisioningRequest {
     context: RequestContext | undefined;
     request_id?: string | undefined;
@@ -469,6 +487,8 @@ export declare const UpdateOrganizationEmailBrandingRequest: MessageFns<UpdateOr
 export declare const FirstOrganizationAdminInput: MessageFns<FirstOrganizationAdminInput>;
 export declare const OrganizationProvisioning: MessageFns<OrganizationProvisioning>;
 export declare const ProvisionOrganizationRequest: MessageFns<ProvisionOrganizationRequest>;
+export declare const WriteCanadianOrganizationRouteRequest: MessageFns<WriteCanadianOrganizationRouteRequest>;
+export declare const WriteCanadianOrganizationRouteResponse: MessageFns<WriteCanadianOrganizationRouteResponse>;
 export declare const GetOrganizationProvisioningRequest: MessageFns<GetOrganizationProvisioningRequest>;
 export declare const SendOrganizationSetupInvitationRequest: MessageFns<SendOrganizationSetupInvitationRequest>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
