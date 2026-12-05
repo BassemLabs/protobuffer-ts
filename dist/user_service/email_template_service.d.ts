@@ -36,6 +36,13 @@ export interface GetSupportedPlaceholdersRequest {
 export interface GetSupportedPlaceholdersResponse {
     placeholders: string[];
 }
+export interface TemplatePlaceholdersEntry {
+    template_key?: EmailTemplateKey | undefined;
+    placeholders: string[];
+}
+export interface GetAllSupportedPlaceholdersResponse {
+    entries: TemplatePlaceholdersEntry[];
+}
 export interface GetAllStaticTemplateBodiesRequest {
     context: RequestContext | undefined;
 }
@@ -83,6 +90,8 @@ export declare const CreateDefaultTemplatesForOrganizationRequest: MessageFns<Cr
 export declare const CreateDefaultTemplatesForOrganizationResponse: MessageFns<CreateDefaultTemplatesForOrganizationResponse>;
 export declare const GetSupportedPlaceholdersRequest: MessageFns<GetSupportedPlaceholdersRequest>;
 export declare const GetSupportedPlaceholdersResponse: MessageFns<GetSupportedPlaceholdersResponse>;
+export declare const TemplatePlaceholdersEntry: MessageFns<TemplatePlaceholdersEntry>;
+export declare const GetAllSupportedPlaceholdersResponse: MessageFns<GetAllSupportedPlaceholdersResponse>;
 export declare const GetAllStaticTemplateBodiesRequest: MessageFns<GetAllStaticTemplateBodiesRequest>;
 export declare const GetAllStaticTemplateBodiesResponse: MessageFns<GetAllStaticTemplateBodiesResponse>;
 export declare const StaticTemplateBodyEntry: MessageFns<StaticTemplateBodyEntry>;

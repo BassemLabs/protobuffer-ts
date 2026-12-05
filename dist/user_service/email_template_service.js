@@ -5,7 +5,7 @@
 //   protoc               unknown
 // source: user_service/email_template_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SendEmailResponse = exports.SendEmailWithTemplateRequest = exports.SendEmailByTemplateKeyRequest = exports.Replacement = exports.StaticTemplateBodyEntry = exports.GetAllStaticTemplateBodiesResponse = exports.GetAllStaticTemplateBodiesRequest = exports.GetSupportedPlaceholdersResponse = exports.GetSupportedPlaceholdersRequest = exports.CreateDefaultTemplatesForOrganizationResponse = exports.CreateDefaultTemplatesForOrganizationRequest = exports.UpdateOrCreateRequest = exports.ListTemplatesResponse = exports.ListTemplatesRequest = exports.GetByTemplateKeyRequest = exports.protobufPackage = void 0;
+exports.SendEmailResponse = exports.SendEmailWithTemplateRequest = exports.SendEmailByTemplateKeyRequest = exports.Replacement = exports.StaticTemplateBodyEntry = exports.GetAllStaticTemplateBodiesResponse = exports.GetAllStaticTemplateBodiesRequest = exports.GetAllSupportedPlaceholdersResponse = exports.TemplatePlaceholdersEntry = exports.GetSupportedPlaceholdersResponse = exports.GetSupportedPlaceholdersRequest = exports.CreateDefaultTemplatesForOrganizationResponse = exports.CreateDefaultTemplatesForOrganizationRequest = exports.UpdateOrCreateRequest = exports.ListTemplatesResponse = exports.ListTemplatesRequest = exports.GetByTemplateKeyRequest = exports.protobufPackage = void 0;
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
 const object_id_1 = require("../utils/object_id");
@@ -557,6 +557,128 @@ exports.GetSupportedPlaceholdersResponse = {
     fromPartial(object) {
         const message = createBaseGetSupportedPlaceholdersResponse();
         message.placeholders = object.placeholders?.map((e) => e) || [];
+        return message;
+    },
+};
+function createBaseTemplatePlaceholdersEntry() {
+    return { template_key: undefined, placeholders: [] };
+}
+exports.TemplatePlaceholdersEntry = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.template_key !== undefined) {
+            writer.uint32(8).int32((0, email_template_1.emailTemplateKeyToNumber)(message.template_key));
+        }
+        for (const v of message.placeholders) {
+            writer.uint32(18).string(v);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseTemplatePlaceholdersEntry();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 8) {
+                        break;
+                    }
+                    message.template_key = (0, email_template_1.emailTemplateKeyFromJSON)(reader.int32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.placeholders.push(reader.string());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            template_key: isSet(object.templateKey) ? (0, email_template_1.emailTemplateKeyFromJSON)(object.templateKey) : undefined,
+            placeholders: globalThis.Array.isArray(object?.placeholders)
+                ? object.placeholders.map((e) => globalThis.String(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.template_key !== undefined) {
+            obj.templateKey = (0, email_template_1.emailTemplateKeyToJSON)(message.template_key);
+        }
+        if (message.placeholders?.length) {
+            obj.placeholders = message.placeholders;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.TemplatePlaceholdersEntry.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseTemplatePlaceholdersEntry();
+        message.template_key = object.template_key ?? undefined;
+        message.placeholders = object.placeholders?.map((e) => e) || [];
+        return message;
+    },
+};
+function createBaseGetAllSupportedPlaceholdersResponse() {
+    return { entries: [] };
+}
+exports.GetAllSupportedPlaceholdersResponse = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        for (const v of message.entries) {
+            exports.TemplatePlaceholdersEntry.encode(v, writer.uint32(10).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseGetAllSupportedPlaceholdersResponse();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.entries.push(exports.TemplatePlaceholdersEntry.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            entries: globalThis.Array.isArray(object?.entries)
+                ? object.entries.map((e) => exports.TemplatePlaceholdersEntry.fromJSON(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.entries?.length) {
+            obj.entries = message.entries.map((e) => exports.TemplatePlaceholdersEntry.toJSON(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.GetAllSupportedPlaceholdersResponse.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseGetAllSupportedPlaceholdersResponse();
+        message.entries = object.entries?.map((e) => exports.TemplatePlaceholdersEntry.fromPartial(e)) || [];
         return message;
     },
 };

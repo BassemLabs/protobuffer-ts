@@ -59,6 +59,15 @@ export interface GetSupportedPlaceholdersResponse {
   placeholders: string[];
 }
 
+export interface TemplatePlaceholdersEntry {
+  template_key?: EmailTemplateKey | undefined;
+  placeholders: string[];
+}
+
+export interface GetAllSupportedPlaceholdersResponse {
+  entries: TemplatePlaceholdersEntry[];
+}
+
 export interface GetAllStaticTemplateBodiesRequest {
   context: RequestContext | undefined;
 }
@@ -733,6 +742,147 @@ export const GetSupportedPlaceholdersResponse: MessageFns<GetSupportedPlaceholde
   ): GetSupportedPlaceholdersResponse {
     const message = createBaseGetSupportedPlaceholdersResponse();
     message.placeholders = object.placeholders?.map((e) => e) || [];
+    return message;
+  },
+};
+
+function createBaseTemplatePlaceholdersEntry(): TemplatePlaceholdersEntry {
+  return { template_key: undefined, placeholders: [] };
+}
+
+export const TemplatePlaceholdersEntry: MessageFns<TemplatePlaceholdersEntry> = {
+  encode(message: TemplatePlaceholdersEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.template_key !== undefined) {
+      writer.uint32(8).int32(emailTemplateKeyToNumber(message.template_key));
+    }
+    for (const v of message.placeholders) {
+      writer.uint32(18).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): TemplatePlaceholdersEntry {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseTemplatePlaceholdersEntry();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.template_key = emailTemplateKeyFromJSON(reader.int32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.placeholders.push(reader.string());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): TemplatePlaceholdersEntry {
+    return {
+      template_key: isSet(object.templateKey) ? emailTemplateKeyFromJSON(object.templateKey) : undefined,
+      placeholders: globalThis.Array.isArray(object?.placeholders)
+        ? object.placeholders.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: TemplatePlaceholdersEntry): unknown {
+    const obj: any = {};
+    if (message.template_key !== undefined) {
+      obj.templateKey = emailTemplateKeyToJSON(message.template_key);
+    }
+    if (message.placeholders?.length) {
+      obj.placeholders = message.placeholders;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<TemplatePlaceholdersEntry>, I>>(base?: I): TemplatePlaceholdersEntry {
+    return TemplatePlaceholdersEntry.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<TemplatePlaceholdersEntry>, I>>(object: I): TemplatePlaceholdersEntry {
+    const message = createBaseTemplatePlaceholdersEntry();
+    message.template_key = object.template_key ?? undefined;
+    message.placeholders = object.placeholders?.map((e) => e) || [];
+    return message;
+  },
+};
+
+function createBaseGetAllSupportedPlaceholdersResponse(): GetAllSupportedPlaceholdersResponse {
+  return { entries: [] };
+}
+
+export const GetAllSupportedPlaceholdersResponse: MessageFns<GetAllSupportedPlaceholdersResponse> = {
+  encode(message: GetAllSupportedPlaceholdersResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.entries) {
+      TemplatePlaceholdersEntry.encode(v!, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetAllSupportedPlaceholdersResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetAllSupportedPlaceholdersResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.entries.push(TemplatePlaceholdersEntry.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetAllSupportedPlaceholdersResponse {
+    return {
+      entries: globalThis.Array.isArray(object?.entries)
+        ? object.entries.map((e: any) => TemplatePlaceholdersEntry.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GetAllSupportedPlaceholdersResponse): unknown {
+    const obj: any = {};
+    if (message.entries?.length) {
+      obj.entries = message.entries.map((e) => TemplatePlaceholdersEntry.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetAllSupportedPlaceholdersResponse>, I>>(
+    base?: I,
+  ): GetAllSupportedPlaceholdersResponse {
+    return GetAllSupportedPlaceholdersResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetAllSupportedPlaceholdersResponse>, I>>(
+    object: I,
+  ): GetAllSupportedPlaceholdersResponse {
+    const message = createBaseGetAllSupportedPlaceholdersResponse();
+    message.entries = object.entries?.map((e) => TemplatePlaceholdersEntry.fromPartial(e)) || [];
     return message;
   },
 };
