@@ -41,6 +41,23 @@ export interface PreviewNewsletterEmailRequest {
   audience_user_type?: UserType | undefined;
 }
 
+export interface NewsletterStaffRequest {
+  context: RequestContext | undefined;
+}
+
+export interface NewsletterSavedIssueRequest {
+  context: RequestContext | undefined;
+  id: ObjectId | undefined;
+  expected_updated_at?: number | undefined;
+}
+
+export interface NewsletterApproveRequest {
+  context: RequestContext | undefined;
+  id: ObjectId | undefined;
+  expected_updated_at?: number | undefined;
+  fingerprint?: string | undefined;
+}
+
 function createBaseListNewsletterIssuesRequest(): ListNewsletterIssuesRequest {
   return { context: undefined, page: undefined };
 }
@@ -470,6 +487,262 @@ export const PreviewNewsletterEmailRequest: MessageFns<PreviewNewsletterEmailReq
       ? NewsletterContent.fromPartial(object.content)
       : undefined;
     message.audience_user_type = object.audience_user_type ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterStaffRequest(): NewsletterStaffRequest {
+  return { context: undefined };
+}
+
+export const NewsletterStaffRequest: MessageFns<NewsletterStaffRequest> = {
+  encode(message: NewsletterStaffRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterStaffRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterStaffRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterStaffRequest {
+    return { context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined };
+  },
+
+  toJSON(message: NewsletterStaffRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterStaffRequest>, I>>(base?: I): NewsletterStaffRequest {
+    return NewsletterStaffRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterStaffRequest>, I>>(object: I): NewsletterStaffRequest {
+    const message = createBaseNewsletterStaffRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterSavedIssueRequest(): NewsletterSavedIssueRequest {
+  return { context: undefined, id: undefined, expected_updated_at: undefined };
+}
+
+export const NewsletterSavedIssueRequest: MessageFns<NewsletterSavedIssueRequest> = {
+  encode(message: NewsletterSavedIssueRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.id !== undefined) {
+      ObjectId.encode(message.id, writer.uint32(18).fork()).join();
+    }
+    if (message.expected_updated_at !== undefined) {
+      writer.uint32(24).int64(message.expected_updated_at);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterSavedIssueRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterSavedIssueRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.expected_updated_at = longToNumber(reader.int64());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterSavedIssueRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      id: isSet(object.id) ? ObjectId.fromJSON(object.id) : undefined,
+      expected_updated_at: isSet(object.expectedUpdatedAt) ? globalThis.Number(object.expectedUpdatedAt) : undefined,
+    };
+  },
+
+  toJSON(message: NewsletterSavedIssueRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.id !== undefined) {
+      obj.id = ObjectId.toJSON(message.id);
+    }
+    if (message.expected_updated_at !== undefined) {
+      obj.expectedUpdatedAt = Math.round(message.expected_updated_at);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterSavedIssueRequest>, I>>(base?: I): NewsletterSavedIssueRequest {
+    return NewsletterSavedIssueRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterSavedIssueRequest>, I>>(object: I): NewsletterSavedIssueRequest {
+    const message = createBaseNewsletterSavedIssueRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
+    message.expected_updated_at = object.expected_updated_at ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterApproveRequest(): NewsletterApproveRequest {
+  return { context: undefined, id: undefined, expected_updated_at: undefined, fingerprint: undefined };
+}
+
+export const NewsletterApproveRequest: MessageFns<NewsletterApproveRequest> = {
+  encode(message: NewsletterApproveRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.id !== undefined) {
+      ObjectId.encode(message.id, writer.uint32(18).fork()).join();
+    }
+    if (message.expected_updated_at !== undefined) {
+      writer.uint32(24).int64(message.expected_updated_at);
+    }
+    if (message.fingerprint !== undefined) {
+      writer.uint32(34).string(message.fingerprint);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterApproveRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterApproveRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.expected_updated_at = longToNumber(reader.int64());
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.fingerprint = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterApproveRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      id: isSet(object.id) ? ObjectId.fromJSON(object.id) : undefined,
+      expected_updated_at: isSet(object.expectedUpdatedAt) ? globalThis.Number(object.expectedUpdatedAt) : undefined,
+      fingerprint: isSet(object.fingerprint) ? globalThis.String(object.fingerprint) : undefined,
+    };
+  },
+
+  toJSON(message: NewsletterApproveRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.id !== undefined) {
+      obj.id = ObjectId.toJSON(message.id);
+    }
+    if (message.expected_updated_at !== undefined) {
+      obj.expectedUpdatedAt = Math.round(message.expected_updated_at);
+    }
+    if (message.fingerprint !== undefined) {
+      obj.fingerprint = message.fingerprint;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterApproveRequest>, I>>(base?: I): NewsletterApproveRequest {
+    return NewsletterApproveRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterApproveRequest>, I>>(object: I): NewsletterApproveRequest {
+    const message = createBaseNewsletterApproveRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
+    message.expected_updated_at = object.expected_updated_at ?? undefined;
+    message.fingerprint = object.fingerprint ?? undefined;
     return message;
   },
 };

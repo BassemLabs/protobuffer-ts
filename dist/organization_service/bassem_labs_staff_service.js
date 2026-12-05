@@ -5,7 +5,7 @@
 //   protoc               unknown
 // source: organization_service/bassem_labs_staff_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.RefreshStaffStoreDownloadReportsRequest = exports.StaffStoreDownloadSummary = exports.StaffStoreDownloadProvider = exports.StaffStoreDownloadTotal = exports.StaffStoreReportCoverage = exports.StaffUsageSummary = exports.StaffOrganizationUsage = exports.CompleteStaffGooglePlayConsentRequest = exports.StaffGooglePlayConsent = exports.StaffStoreReportingState = exports.StaffStoreReportingRequest = exports.GetUsersResponse = exports.GetUsersRequest = exports.GetUserByEmailRequest = exports.GetUserByIdRequest = exports.UpdateStatusRequest = exports.UpdateProfileRequest = exports.CreateUserRequest = exports.StaffStoreDownloadStatus = exports.StaffStoreDownloadMetric = exports.StaffStoreReportProvider = exports.protobufPackage = void 0;
+exports.CheckNewsletterPreparationResponse = exports.CheckNewsletterPreparationRequest = exports.NewsletterSchoolYearScope = exports.SetNewsletterPermissionsRequest = exports.RefreshStaffStoreDownloadReportsRequest = exports.StaffStoreDownloadSummary = exports.StaffStoreDownloadProvider = exports.StaffStoreDownloadTotal = exports.StaffStoreReportCoverage = exports.StaffUsageSummary = exports.StaffOrganizationUsage = exports.CompleteStaffGooglePlayConsentRequest = exports.StaffGooglePlayConsent = exports.StaffStoreReportingState = exports.StaffStoreReportingRequest = exports.GetUsersResponse = exports.GetUsersRequest = exports.GetUserByEmailRequest = exports.GetUserByIdRequest = exports.UpdateStatusRequest = exports.UpdateProfileRequest = exports.CreateUserRequest = exports.StaffStoreDownloadStatus = exports.StaffStoreDownloadMetric = exports.StaffStoreReportProvider = exports.protobufPackage = void 0;
 exports.staffStoreReportProviderFromJSON = staffStoreReportProviderFromJSON;
 exports.staffStoreReportProviderToJSON = staffStoreReportProviderToJSON;
 exports.staffStoreReportProviderToNumber = staffStoreReportProviderToNumber;
@@ -1778,6 +1778,330 @@ exports.RefreshStaffStoreDownloadReportsRequest = {
             ? request_context_1.RequestContext.fromPartial(object.context)
             : undefined;
         message.provider = object.provider ?? undefined;
+        return message;
+    },
+};
+function createBaseSetNewsletterPermissionsRequest() {
+    return { context: undefined, id: undefined, newsletter_permissions: [], expected_newsletter_permissions: [] };
+}
+exports.SetNewsletterPermissionsRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.id !== undefined) {
+            object_id_1.ObjectId.encode(message.id, writer.uint32(18).fork()).join();
+        }
+        writer.uint32(26).fork();
+        for (const v of message.newsletter_permissions) {
+            writer.int32((0, bassem_labs_staff_1.newsletterPermissionToNumber)(v));
+        }
+        writer.join();
+        writer.uint32(34).fork();
+        for (const v of message.expected_newsletter_permissions) {
+            writer.int32((0, bassem_labs_staff_1.newsletterPermissionToNumber)(v));
+        }
+        writer.join();
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseSetNewsletterPermissionsRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 3:
+                    if (tag === 24) {
+                        message.newsletter_permissions.push((0, bassem_labs_staff_1.newsletterPermissionFromJSON)(reader.int32()));
+                        continue;
+                    }
+                    if (tag === 26) {
+                        const end2 = reader.uint32() + reader.pos;
+                        while (reader.pos < end2) {
+                            message.newsletter_permissions.push((0, bassem_labs_staff_1.newsletterPermissionFromJSON)(reader.int32()));
+                        }
+                        continue;
+                    }
+                    break;
+                case 4:
+                    if (tag === 32) {
+                        message.expected_newsletter_permissions.push((0, bassem_labs_staff_1.newsletterPermissionFromJSON)(reader.int32()));
+                        continue;
+                    }
+                    if (tag === 34) {
+                        const end2 = reader.uint32() + reader.pos;
+                        while (reader.pos < end2) {
+                            message.expected_newsletter_permissions.push((0, bassem_labs_staff_1.newsletterPermissionFromJSON)(reader.int32()));
+                        }
+                        continue;
+                    }
+                    break;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            id: isSet(object.id) ? object_id_1.ObjectId.fromJSON(object.id) : undefined,
+            newsletter_permissions: globalThis.Array.isArray(object?.newsletterPermissions)
+                ? object.newsletterPermissions.map((e) => (0, bassem_labs_staff_1.newsletterPermissionFromJSON)(e))
+                : [],
+            expected_newsletter_permissions: globalThis.Array.isArray(object?.expectedNewsletterPermissions)
+                ? object.expectedNewsletterPermissions.map((e) => (0, bassem_labs_staff_1.newsletterPermissionFromJSON)(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.id !== undefined) {
+            obj.id = object_id_1.ObjectId.toJSON(message.id);
+        }
+        if (message.newsletter_permissions?.length) {
+            obj.newsletterPermissions = message.newsletter_permissions.map((e) => (0, bassem_labs_staff_1.newsletterPermissionToJSON)(e));
+        }
+        if (message.expected_newsletter_permissions?.length) {
+            obj.expectedNewsletterPermissions = message.expected_newsletter_permissions.map((e) => (0, bassem_labs_staff_1.newsletterPermissionToJSON)(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.SetNewsletterPermissionsRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseSetNewsletterPermissionsRequest();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.id = (object.id !== undefined && object.id !== null) ? object_id_1.ObjectId.fromPartial(object.id) : undefined;
+        message.newsletter_permissions = object.newsletter_permissions?.map((e) => e) || [];
+        message.expected_newsletter_permissions = object.expected_newsletter_permissions?.map((e) => e) || [];
+        return message;
+    },
+};
+function createBaseNewsletterSchoolYearScope() {
+    return { organization_id: undefined, school_year_id: undefined };
+}
+exports.NewsletterSchoolYearScope = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.organization_id !== undefined) {
+            object_id_1.ObjectId.encode(message.organization_id, writer.uint32(10).fork()).join();
+        }
+        if (message.school_year_id !== undefined) {
+            object_id_1.ObjectId.encode(message.school_year_id, writer.uint32(18).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseNewsletterSchoolYearScope();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.organization_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.school_year_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            organization_id: isSet(object.organizationId) ? object_id_1.ObjectId.fromJSON(object.organizationId) : undefined,
+            school_year_id: isSet(object.schoolYearId) ? object_id_1.ObjectId.fromJSON(object.schoolYearId) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.organization_id !== undefined) {
+            obj.organizationId = object_id_1.ObjectId.toJSON(message.organization_id);
+        }
+        if (message.school_year_id !== undefined) {
+            obj.schoolYearId = object_id_1.ObjectId.toJSON(message.school_year_id);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.NewsletterSchoolYearScope.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseNewsletterSchoolYearScope();
+        message.organization_id = (object.organization_id !== undefined && object.organization_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.organization_id)
+            : undefined;
+        message.school_year_id = (object.school_year_id !== undefined && object.school_year_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.school_year_id)
+            : undefined;
+        return message;
+    },
+};
+function createBaseCheckNewsletterPreparationRequest() {
+    return { context: undefined, approver_id: undefined, schools: [] };
+}
+exports.CheckNewsletterPreparationRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.approver_id !== undefined) {
+            object_id_1.ObjectId.encode(message.approver_id, writer.uint32(18).fork()).join();
+        }
+        for (const v of message.schools) {
+            exports.NewsletterSchoolYearScope.encode(v, writer.uint32(26).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseCheckNewsletterPreparationRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.approver_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.schools.push(exports.NewsletterSchoolYearScope.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            approver_id: isSet(object.approverId) ? object_id_1.ObjectId.fromJSON(object.approverId) : undefined,
+            schools: globalThis.Array.isArray(object?.schools)
+                ? object.schools.map((e) => exports.NewsletterSchoolYearScope.fromJSON(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.approver_id !== undefined) {
+            obj.approverId = object_id_1.ObjectId.toJSON(message.approver_id);
+        }
+        if (message.schools?.length) {
+            obj.schools = message.schools.map((e) => exports.NewsletterSchoolYearScope.toJSON(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.CheckNewsletterPreparationRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseCheckNewsletterPreparationRequest();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.approver_id = (object.approver_id !== undefined && object.approver_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.approver_id)
+            : undefined;
+        message.schools = object.schools?.map((e) => exports.NewsletterSchoolYearScope.fromPartial(e)) || [];
+        return message;
+    },
+};
+function createBaseCheckNewsletterPreparationResponse() {
+    return { allowed: undefined };
+}
+exports.CheckNewsletterPreparationResponse = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.allowed !== undefined) {
+            writer.uint32(8).bool(message.allowed);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseCheckNewsletterPreparationResponse();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 8) {
+                        break;
+                    }
+                    message.allowed = reader.bool();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return { allowed: isSet(object.allowed) ? globalThis.Boolean(object.allowed) : undefined };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.allowed !== undefined) {
+            obj.allowed = message.allowed;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.CheckNewsletterPreparationResponse.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseCheckNewsletterPreparationResponse();
+        message.allowed = object.allowed ?? undefined;
         return message;
     },
 };

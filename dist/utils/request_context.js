@@ -28,6 +28,8 @@ var ServiceContext;
     /** CommunicationBilling - Appends idempotent communication fees for its own school; no general invoice authority. */
     ServiceContext["CommunicationBilling"] = "CommunicationBilling";
     ServiceContext["SupportTicketWorker"] = "SupportTicketWorker";
+    /** NewsletterAudiencePreparation - Checks an approver and the requested school-year scopes for an accepted newsletter job. */
+    ServiceContext["NewsletterAudiencePreparation"] = "NewsletterAudiencePreparation";
     ServiceContext["UNRECOGNIZED"] = "UNRECOGNIZED";
 })(ServiceContext || (exports.ServiceContext = ServiceContext = {}));
 function serviceContextFromJSON(object) {
@@ -59,6 +61,9 @@ function serviceContextFromJSON(object) {
         case 9:
         case "SupportTicketWorker":
             return ServiceContext.SupportTicketWorker;
+        case 10:
+        case "NewsletterAudiencePreparation":
+            return ServiceContext.NewsletterAudiencePreparation;
         case -1:
         case "UNRECOGNIZED":
         default:
@@ -85,6 +90,8 @@ function serviceContextToJSON(object) {
             return "CommunicationBilling";
         case ServiceContext.SupportTicketWorker:
             return "SupportTicketWorker";
+        case ServiceContext.NewsletterAudiencePreparation:
+            return "NewsletterAudiencePreparation";
         case ServiceContext.UNRECOGNIZED:
         default:
             return "UNRECOGNIZED";
@@ -110,6 +117,8 @@ function serviceContextToNumber(object) {
             return 8;
         case ServiceContext.SupportTicketWorker:
             return 9;
+        case ServiceContext.NewsletterAudiencePreparation:
+            return 10;
         case ServiceContext.UNRECOGNIZED:
         default:
             return -1;

@@ -9,6 +9,15 @@ export declare enum StaffStatus {
 export declare function staffStatusFromJSON(object: any): StaffStatus;
 export declare function staffStatusToJSON(object: StaffStatus): string;
 export declare function staffStatusToNumber(object: StaffStatus): number;
+export declare enum NewsletterPermission {
+    NEWSLETTER_PERMISSION_UNSPECIFIED = "NEWSLETTER_PERMISSION_UNSPECIFIED",
+    NEWSLETTER_APPROVE = "NEWSLETTER_APPROVE",
+    NEWSLETTER_SEND = "NEWSLETTER_SEND",
+    UNRECOGNIZED = "UNRECOGNIZED"
+}
+export declare function newsletterPermissionFromJSON(object: any): NewsletterPermission;
+export declare function newsletterPermissionToJSON(object: NewsletterPermission): string;
+export declare function newsletterPermissionToNumber(object: NewsletterPermission): number;
 export interface BassemLabsStaff {
     id: ObjectId | undefined;
     status?: StaffStatus | undefined;
@@ -20,6 +29,8 @@ export interface BassemLabsStaff {
     personal_email?: string | undefined;
     date_of_birth: Date | undefined;
     phone_number?: string | undefined;
+    newsletter_permissions: NewsletterPermission[];
+    can_manage_newsletter_permissions?: boolean | undefined;
 }
 export declare const BassemLabsStaff: MessageFns<BassemLabsStaff>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;

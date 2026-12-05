@@ -15,6 +15,8 @@ export declare enum ServiceContext {
     /** CommunicationBilling - Appends idempotent communication fees for its own school; no general invoice authority. */
     CommunicationBilling = "CommunicationBilling",
     SupportTicketWorker = "SupportTicketWorker",
+    /** NewsletterAudiencePreparation - Checks an approver and the requested school-year scopes for an accepted newsletter job. */
+    NewsletterAudiencePreparation = "NewsletterAudiencePreparation",
     UNRECOGNIZED = "UNRECOGNIZED"
 }
 export declare function serviceContextFromJSON(object: any): ServiceContext;

@@ -11,6 +11,84 @@ import { UserType, userTypeFromJSON, userTypeToJSON, userTypeToNumber } from "..
 
 export const protobufPackage = "newsletter_service";
 
+export enum NewsletterStatus {
+  DRAFT = "DRAFT",
+  REVIEW = "REVIEW",
+  APPROVED = "APPROVED",
+  SENDING = "SENDING",
+  SENT = "SENT",
+  /** PREPARING - The approval request is queued or computing the frozen audience. */
+  PREPARING = "PREPARING",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function newsletterStatusFromJSON(object: any): NewsletterStatus {
+  switch (object) {
+    case 0:
+    case "DRAFT":
+      return NewsletterStatus.DRAFT;
+    case 1:
+    case "REVIEW":
+      return NewsletterStatus.REVIEW;
+    case 2:
+    case "APPROVED":
+      return NewsletterStatus.APPROVED;
+    case 3:
+    case "SENDING":
+      return NewsletterStatus.SENDING;
+    case 4:
+    case "SENT":
+      return NewsletterStatus.SENT;
+    case 5:
+    case "PREPARING":
+      return NewsletterStatus.PREPARING;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return NewsletterStatus.UNRECOGNIZED;
+  }
+}
+
+export function newsletterStatusToJSON(object: NewsletterStatus): string {
+  switch (object) {
+    case NewsletterStatus.DRAFT:
+      return "DRAFT";
+    case NewsletterStatus.REVIEW:
+      return "REVIEW";
+    case NewsletterStatus.APPROVED:
+      return "APPROVED";
+    case NewsletterStatus.SENDING:
+      return "SENDING";
+    case NewsletterStatus.SENT:
+      return "SENT";
+    case NewsletterStatus.PREPARING:
+      return "PREPARING";
+    case NewsletterStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export function newsletterStatusToNumber(object: NewsletterStatus): number {
+  switch (object) {
+    case NewsletterStatus.DRAFT:
+      return 0;
+    case NewsletterStatus.REVIEW:
+      return 1;
+    case NewsletterStatus.APPROVED:
+      return 2;
+    case NewsletterStatus.SENDING:
+      return 3;
+    case NewsletterStatus.SENT:
+      return 4;
+    case NewsletterStatus.PREPARING:
+      return 5;
+    case NewsletterStatus.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
 /** Product-update drafts are company-owned, separate from school communications. */
 export interface NewsletterVariant {
   audience_user_type?: UserType | undefined;
@@ -33,6 +111,7 @@ export interface NewsletterContent {
   /** Absolute HTTPS article or video destination. */
   link_url?: string | undefined;
   variants: NewsletterVariant[];
+  audience?: NewsletterAudience | undefined;
 }
 
 export interface NewsletterIssue {
@@ -42,6 +121,7 @@ export interface NewsletterIssue {
     | undefined;
   /** UTC milliseconds of the last content edit. */
   updated_at?: number | undefined;
+  status?: NewsletterStatus | undefined;
 }
 
 export interface NewsletterIssueSummary {
@@ -57,6 +137,40 @@ export interface NewsletterIssueList {
 export interface NewsletterEmailPreview {
   subject?: string | undefined;
   html?: string | undefined;
+}
+
+export interface NewsletterAudience {
+  all_approved_organizations?: boolean | undefined;
+  organization_ids: ObjectId[];
+  audience_user_types: UserType[];
+  excluded_emails: string[];
+}
+
+export interface NewsletterOrganization {
+  id: ObjectId | undefined;
+  name?: string | undefined;
+}
+
+export interface NewsletterPublishingOptions {
+  organizations: NewsletterOrganization[];
+  can_test?: boolean | undefined;
+  can_approve?: boolean | undefined;
+  can_send?: boolean | undefined;
+}
+
+export interface NewsletterAudienceGroup {
+  organization_id: ObjectId | undefined;
+  audience_user_type?: UserType | undefined;
+  eligible?: number | undefined;
+}
+
+export interface NewsletterAudiencePreview {
+  groups: NewsletterAudienceGroup[];
+  eligible?: number | undefined;
+  excluded?: number | undefined;
+  suppressed?: number | undefined;
+  missing_email?: number | undefined;
+  fingerprint?: string | undefined;
 }
 
 function createBaseNewsletterVariant(): NewsletterVariant {
@@ -185,7 +299,7 @@ export const NewsletterVariant: MessageFns<NewsletterVariant> = {
 };
 
 function createBaseNewsletterContent(): NewsletterContent {
-  return { title: undefined, link_url: undefined, variants: [] };
+  return { title: undefined, link_url: undefined, variants: [], audience: undefined };
 }
 
 export const NewsletterContent: MessageFns<NewsletterContent> = {
@@ -198,6 +312,9 @@ export const NewsletterContent: MessageFns<NewsletterContent> = {
     }
     for (const v of message.variants) {
       NewsletterVariant.encode(v!, writer.uint32(26).fork()).join();
+    }
+    if (message.audience !== undefined) {
+      NewsletterAudience.encode(message.audience, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -230,6 +347,13 @@ export const NewsletterContent: MessageFns<NewsletterContent> = {
 
           message.variants.push(NewsletterVariant.decode(reader, reader.uint32()));
           continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.audience = NewsletterAudience.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -246,6 +370,7 @@ export const NewsletterContent: MessageFns<NewsletterContent> = {
       variants: globalThis.Array.isArray(object?.variants)
         ? object.variants.map((e: any) => NewsletterVariant.fromJSON(e))
         : [],
+      audience: isSet(object.audience) ? NewsletterAudience.fromJSON(object.audience) : undefined,
     };
   },
 
@@ -260,6 +385,9 @@ export const NewsletterContent: MessageFns<NewsletterContent> = {
     if (message.variants?.length) {
       obj.variants = message.variants.map((e) => NewsletterVariant.toJSON(e));
     }
+    if (message.audience !== undefined) {
+      obj.audience = NewsletterAudience.toJSON(message.audience);
+    }
     return obj;
   },
 
@@ -271,12 +399,15 @@ export const NewsletterContent: MessageFns<NewsletterContent> = {
     message.title = object.title ?? undefined;
     message.link_url = object.link_url ?? undefined;
     message.variants = object.variants?.map((e) => NewsletterVariant.fromPartial(e)) || [];
+    message.audience = (object.audience !== undefined && object.audience !== null)
+      ? NewsletterAudience.fromPartial(object.audience)
+      : undefined;
     return message;
   },
 };
 
 function createBaseNewsletterIssue(): NewsletterIssue {
-  return { id: undefined, content: undefined, updated_at: undefined };
+  return { id: undefined, content: undefined, updated_at: undefined, status: undefined };
 }
 
 export const NewsletterIssue: MessageFns<NewsletterIssue> = {
@@ -289,6 +420,9 @@ export const NewsletterIssue: MessageFns<NewsletterIssue> = {
     }
     if (message.updated_at !== undefined) {
       writer.uint32(24).int64(message.updated_at);
+    }
+    if (message.status !== undefined) {
+      writer.uint32(32).int32(newsletterStatusToNumber(message.status));
     }
     return writer;
   },
@@ -321,6 +455,13 @@ export const NewsletterIssue: MessageFns<NewsletterIssue> = {
 
           message.updated_at = longToNumber(reader.int64());
           continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.status = newsletterStatusFromJSON(reader.int32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -335,6 +476,7 @@ export const NewsletterIssue: MessageFns<NewsletterIssue> = {
       id: isSet(object.id) ? ObjectId.fromJSON(object.id) : undefined,
       content: isSet(object.content) ? NewsletterContent.fromJSON(object.content) : undefined,
       updated_at: isSet(object.updatedAt) ? globalThis.Number(object.updatedAt) : undefined,
+      status: isSet(object.status) ? newsletterStatusFromJSON(object.status) : undefined,
     };
   },
 
@@ -349,6 +491,9 @@ export const NewsletterIssue: MessageFns<NewsletterIssue> = {
     if (message.updated_at !== undefined) {
       obj.updatedAt = Math.round(message.updated_at);
     }
+    if (message.status !== undefined) {
+      obj.status = newsletterStatusToJSON(message.status);
+    }
     return obj;
   },
 
@@ -362,6 +507,7 @@ export const NewsletterIssue: MessageFns<NewsletterIssue> = {
       ? NewsletterContent.fromPartial(object.content)
       : undefined;
     message.updated_at = object.updated_at ?? undefined;
+    message.status = object.status ?? undefined;
     return message;
   },
 };
@@ -586,6 +732,544 @@ export const NewsletterEmailPreview: MessageFns<NewsletterEmailPreview> = {
     const message = createBaseNewsletterEmailPreview();
     message.subject = object.subject ?? undefined;
     message.html = object.html ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterAudience(): NewsletterAudience {
+  return { all_approved_organizations: undefined, organization_ids: [], audience_user_types: [], excluded_emails: [] };
+}
+
+export const NewsletterAudience: MessageFns<NewsletterAudience> = {
+  encode(message: NewsletterAudience, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.all_approved_organizations !== undefined) {
+      writer.uint32(8).bool(message.all_approved_organizations);
+    }
+    for (const v of message.organization_ids) {
+      ObjectId.encode(v!, writer.uint32(18).fork()).join();
+    }
+    writer.uint32(26).fork();
+    for (const v of message.audience_user_types) {
+      writer.int32(userTypeToNumber(v));
+    }
+    writer.join();
+    for (const v of message.excluded_emails) {
+      writer.uint32(34).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterAudience {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterAudience();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.all_approved_organizations = reader.bool();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.organization_ids.push(ObjectId.decode(reader, reader.uint32()));
+          continue;
+        case 3:
+          if (tag === 24) {
+            message.audience_user_types.push(userTypeFromJSON(reader.int32()));
+
+            continue;
+          }
+
+          if (tag === 26) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.audience_user_types.push(userTypeFromJSON(reader.int32()));
+            }
+
+            continue;
+          }
+
+          break;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.excluded_emails.push(reader.string());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterAudience {
+    return {
+      all_approved_organizations: isSet(object.allApprovedOrganizations)
+        ? globalThis.Boolean(object.allApprovedOrganizations)
+        : undefined,
+      organization_ids: globalThis.Array.isArray(object?.organizationIds)
+        ? object.organizationIds.map((e: any) => ObjectId.fromJSON(e))
+        : [],
+      audience_user_types: globalThis.Array.isArray(object?.audienceUserTypes)
+        ? object.audienceUserTypes.map((e: any) => userTypeFromJSON(e))
+        : [],
+      excluded_emails: globalThis.Array.isArray(object?.excludedEmails)
+        ? object.excludedEmails.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: NewsletterAudience): unknown {
+    const obj: any = {};
+    if (message.all_approved_organizations !== undefined) {
+      obj.allApprovedOrganizations = message.all_approved_organizations;
+    }
+    if (message.organization_ids?.length) {
+      obj.organizationIds = message.organization_ids.map((e) => ObjectId.toJSON(e));
+    }
+    if (message.audience_user_types?.length) {
+      obj.audienceUserTypes = message.audience_user_types.map((e) => userTypeToJSON(e));
+    }
+    if (message.excluded_emails?.length) {
+      obj.excludedEmails = message.excluded_emails;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterAudience>, I>>(base?: I): NewsletterAudience {
+    return NewsletterAudience.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterAudience>, I>>(object: I): NewsletterAudience {
+    const message = createBaseNewsletterAudience();
+    message.all_approved_organizations = object.all_approved_organizations ?? undefined;
+    message.organization_ids = object.organization_ids?.map((e) => ObjectId.fromPartial(e)) || [];
+    message.audience_user_types = object.audience_user_types?.map((e) => e) || [];
+    message.excluded_emails = object.excluded_emails?.map((e) => e) || [];
+    return message;
+  },
+};
+
+function createBaseNewsletterOrganization(): NewsletterOrganization {
+  return { id: undefined, name: undefined };
+}
+
+export const NewsletterOrganization: MessageFns<NewsletterOrganization> = {
+  encode(message: NewsletterOrganization, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== undefined) {
+      ObjectId.encode(message.id, writer.uint32(10).fork()).join();
+    }
+    if (message.name !== undefined) {
+      writer.uint32(18).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterOrganization {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterOrganization();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterOrganization {
+    return {
+      id: isSet(object.id) ? ObjectId.fromJSON(object.id) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+    };
+  },
+
+  toJSON(message: NewsletterOrganization): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = ObjectId.toJSON(message.id);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterOrganization>, I>>(base?: I): NewsletterOrganization {
+    return NewsletterOrganization.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterOrganization>, I>>(object: I): NewsletterOrganization {
+    const message = createBaseNewsletterOrganization();
+    message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
+    message.name = object.name ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterPublishingOptions(): NewsletterPublishingOptions {
+  return { organizations: [], can_test: undefined, can_approve: undefined, can_send: undefined };
+}
+
+export const NewsletterPublishingOptions: MessageFns<NewsletterPublishingOptions> = {
+  encode(message: NewsletterPublishingOptions, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.organizations) {
+      NewsletterOrganization.encode(v!, writer.uint32(10).fork()).join();
+    }
+    if (message.can_test !== undefined) {
+      writer.uint32(16).bool(message.can_test);
+    }
+    if (message.can_approve !== undefined) {
+      writer.uint32(24).bool(message.can_approve);
+    }
+    if (message.can_send !== undefined) {
+      writer.uint32(32).bool(message.can_send);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterPublishingOptions {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterPublishingOptions();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.organizations.push(NewsletterOrganization.decode(reader, reader.uint32()));
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.can_test = reader.bool();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.can_approve = reader.bool();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.can_send = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterPublishingOptions {
+    return {
+      organizations: globalThis.Array.isArray(object?.organizations)
+        ? object.organizations.map((e: any) => NewsletterOrganization.fromJSON(e))
+        : [],
+      can_test: isSet(object.canTest) ? globalThis.Boolean(object.canTest) : undefined,
+      can_approve: isSet(object.canApprove) ? globalThis.Boolean(object.canApprove) : undefined,
+      can_send: isSet(object.canSend) ? globalThis.Boolean(object.canSend) : undefined,
+    };
+  },
+
+  toJSON(message: NewsletterPublishingOptions): unknown {
+    const obj: any = {};
+    if (message.organizations?.length) {
+      obj.organizations = message.organizations.map((e) => NewsletterOrganization.toJSON(e));
+    }
+    if (message.can_test !== undefined) {
+      obj.canTest = message.can_test;
+    }
+    if (message.can_approve !== undefined) {
+      obj.canApprove = message.can_approve;
+    }
+    if (message.can_send !== undefined) {
+      obj.canSend = message.can_send;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterPublishingOptions>, I>>(base?: I): NewsletterPublishingOptions {
+    return NewsletterPublishingOptions.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterPublishingOptions>, I>>(object: I): NewsletterPublishingOptions {
+    const message = createBaseNewsletterPublishingOptions();
+    message.organizations = object.organizations?.map((e) => NewsletterOrganization.fromPartial(e)) || [];
+    message.can_test = object.can_test ?? undefined;
+    message.can_approve = object.can_approve ?? undefined;
+    message.can_send = object.can_send ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterAudienceGroup(): NewsletterAudienceGroup {
+  return { organization_id: undefined, audience_user_type: undefined, eligible: undefined };
+}
+
+export const NewsletterAudienceGroup: MessageFns<NewsletterAudienceGroup> = {
+  encode(message: NewsletterAudienceGroup, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.organization_id !== undefined) {
+      ObjectId.encode(message.organization_id, writer.uint32(10).fork()).join();
+    }
+    if (message.audience_user_type !== undefined) {
+      writer.uint32(16).int32(userTypeToNumber(message.audience_user_type));
+    }
+    if (message.eligible !== undefined) {
+      writer.uint32(24).uint32(message.eligible);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterAudienceGroup {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterAudienceGroup();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.organization_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.audience_user_type = userTypeFromJSON(reader.int32());
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.eligible = reader.uint32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterAudienceGroup {
+    return {
+      organization_id: isSet(object.organizationId) ? ObjectId.fromJSON(object.organizationId) : undefined,
+      audience_user_type: isSet(object.audienceUserType) ? userTypeFromJSON(object.audienceUserType) : undefined,
+      eligible: isSet(object.eligible) ? globalThis.Number(object.eligible) : undefined,
+    };
+  },
+
+  toJSON(message: NewsletterAudienceGroup): unknown {
+    const obj: any = {};
+    if (message.organization_id !== undefined) {
+      obj.organizationId = ObjectId.toJSON(message.organization_id);
+    }
+    if (message.audience_user_type !== undefined) {
+      obj.audienceUserType = userTypeToJSON(message.audience_user_type);
+    }
+    if (message.eligible !== undefined) {
+      obj.eligible = Math.round(message.eligible);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterAudienceGroup>, I>>(base?: I): NewsletterAudienceGroup {
+    return NewsletterAudienceGroup.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterAudienceGroup>, I>>(object: I): NewsletterAudienceGroup {
+    const message = createBaseNewsletterAudienceGroup();
+    message.organization_id = (object.organization_id !== undefined && object.organization_id !== null)
+      ? ObjectId.fromPartial(object.organization_id)
+      : undefined;
+    message.audience_user_type = object.audience_user_type ?? undefined;
+    message.eligible = object.eligible ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterAudiencePreview(): NewsletterAudiencePreview {
+  return {
+    groups: [],
+    eligible: undefined,
+    excluded: undefined,
+    suppressed: undefined,
+    missing_email: undefined,
+    fingerprint: undefined,
+  };
+}
+
+export const NewsletterAudiencePreview: MessageFns<NewsletterAudiencePreview> = {
+  encode(message: NewsletterAudiencePreview, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.groups) {
+      NewsletterAudienceGroup.encode(v!, writer.uint32(10).fork()).join();
+    }
+    if (message.eligible !== undefined) {
+      writer.uint32(16).uint32(message.eligible);
+    }
+    if (message.excluded !== undefined) {
+      writer.uint32(24).uint32(message.excluded);
+    }
+    if (message.suppressed !== undefined) {
+      writer.uint32(32).uint32(message.suppressed);
+    }
+    if (message.missing_email !== undefined) {
+      writer.uint32(40).uint32(message.missing_email);
+    }
+    if (message.fingerprint !== undefined) {
+      writer.uint32(50).string(message.fingerprint);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterAudiencePreview {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterAudiencePreview();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.groups.push(NewsletterAudienceGroup.decode(reader, reader.uint32()));
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.eligible = reader.uint32();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.excluded = reader.uint32();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.suppressed = reader.uint32();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.missing_email = reader.uint32();
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.fingerprint = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterAudiencePreview {
+    return {
+      groups: globalThis.Array.isArray(object?.groups)
+        ? object.groups.map((e: any) => NewsletterAudienceGroup.fromJSON(e))
+        : [],
+      eligible: isSet(object.eligible) ? globalThis.Number(object.eligible) : undefined,
+      excluded: isSet(object.excluded) ? globalThis.Number(object.excluded) : undefined,
+      suppressed: isSet(object.suppressed) ? globalThis.Number(object.suppressed) : undefined,
+      missing_email: isSet(object.missingEmail) ? globalThis.Number(object.missingEmail) : undefined,
+      fingerprint: isSet(object.fingerprint) ? globalThis.String(object.fingerprint) : undefined,
+    };
+  },
+
+  toJSON(message: NewsletterAudiencePreview): unknown {
+    const obj: any = {};
+    if (message.groups?.length) {
+      obj.groups = message.groups.map((e) => NewsletterAudienceGroup.toJSON(e));
+    }
+    if (message.eligible !== undefined) {
+      obj.eligible = Math.round(message.eligible);
+    }
+    if (message.excluded !== undefined) {
+      obj.excluded = Math.round(message.excluded);
+    }
+    if (message.suppressed !== undefined) {
+      obj.suppressed = Math.round(message.suppressed);
+    }
+    if (message.missing_email !== undefined) {
+      obj.missingEmail = Math.round(message.missing_email);
+    }
+    if (message.fingerprint !== undefined) {
+      obj.fingerprint = message.fingerprint;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterAudiencePreview>, I>>(base?: I): NewsletterAudiencePreview {
+    return NewsletterAudiencePreview.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterAudiencePreview>, I>>(object: I): NewsletterAudiencePreview {
+    const message = createBaseNewsletterAudiencePreview();
+    message.groups = object.groups?.map((e) => NewsletterAudienceGroup.fromPartial(e)) || [];
+    message.eligible = object.eligible ?? undefined;
+    message.excluded = object.excluded ?? undefined;
+    message.suppressed = object.suppressed ?? undefined;
+    message.missing_email = object.missing_email ?? undefined;
+    message.fingerprint = object.fingerprint ?? undefined;
     return message;
   },
 };

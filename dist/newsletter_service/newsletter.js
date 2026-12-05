@@ -5,12 +5,90 @@
 //   protoc               unknown
 // source: newsletter_service/newsletter.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.NewsletterEmailPreview = exports.NewsletterIssueList = exports.NewsletterIssueSummary = exports.NewsletterIssue = exports.NewsletterContent = exports.NewsletterVariant = exports.protobufPackage = void 0;
+exports.NewsletterAudiencePreview = exports.NewsletterAudienceGroup = exports.NewsletterPublishingOptions = exports.NewsletterOrganization = exports.NewsletterAudience = exports.NewsletterEmailPreview = exports.NewsletterIssueList = exports.NewsletterIssueSummary = exports.NewsletterIssue = exports.NewsletterContent = exports.NewsletterVariant = exports.NewsletterStatus = exports.protobufPackage = void 0;
+exports.newsletterStatusFromJSON = newsletterStatusFromJSON;
+exports.newsletterStatusToJSON = newsletterStatusToJSON;
+exports.newsletterStatusToNumber = newsletterStatusToNumber;
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
 const object_id_1 = require("../utils/object_id");
 const user_type_1 = require("../utils/user_type");
 exports.protobufPackage = "newsletter_service";
+var NewsletterStatus;
+(function (NewsletterStatus) {
+    NewsletterStatus["DRAFT"] = "DRAFT";
+    NewsletterStatus["REVIEW"] = "REVIEW";
+    NewsletterStatus["APPROVED"] = "APPROVED";
+    NewsletterStatus["SENDING"] = "SENDING";
+    NewsletterStatus["SENT"] = "SENT";
+    /** PREPARING - The approval request is queued or computing the frozen audience. */
+    NewsletterStatus["PREPARING"] = "PREPARING";
+    NewsletterStatus["UNRECOGNIZED"] = "UNRECOGNIZED";
+})(NewsletterStatus || (exports.NewsletterStatus = NewsletterStatus = {}));
+function newsletterStatusFromJSON(object) {
+    switch (object) {
+        case 0:
+        case "DRAFT":
+            return NewsletterStatus.DRAFT;
+        case 1:
+        case "REVIEW":
+            return NewsletterStatus.REVIEW;
+        case 2:
+        case "APPROVED":
+            return NewsletterStatus.APPROVED;
+        case 3:
+        case "SENDING":
+            return NewsletterStatus.SENDING;
+        case 4:
+        case "SENT":
+            return NewsletterStatus.SENT;
+        case 5:
+        case "PREPARING":
+            return NewsletterStatus.PREPARING;
+        case -1:
+        case "UNRECOGNIZED":
+        default:
+            return NewsletterStatus.UNRECOGNIZED;
+    }
+}
+function newsletterStatusToJSON(object) {
+    switch (object) {
+        case NewsletterStatus.DRAFT:
+            return "DRAFT";
+        case NewsletterStatus.REVIEW:
+            return "REVIEW";
+        case NewsletterStatus.APPROVED:
+            return "APPROVED";
+        case NewsletterStatus.SENDING:
+            return "SENDING";
+        case NewsletterStatus.SENT:
+            return "SENT";
+        case NewsletterStatus.PREPARING:
+            return "PREPARING";
+        case NewsletterStatus.UNRECOGNIZED:
+        default:
+            return "UNRECOGNIZED";
+    }
+}
+function newsletterStatusToNumber(object) {
+    switch (object) {
+        case NewsletterStatus.DRAFT:
+            return 0;
+        case NewsletterStatus.REVIEW:
+            return 1;
+        case NewsletterStatus.APPROVED:
+            return 2;
+        case NewsletterStatus.SENDING:
+            return 3;
+        case NewsletterStatus.SENT:
+            return 4;
+        case NewsletterStatus.PREPARING:
+            return 5;
+        case NewsletterStatus.UNRECOGNIZED:
+        default:
+            return -1;
+    }
+}
 function createBaseNewsletterVariant() {
     return {
         audience_user_type: undefined,
@@ -126,7 +204,7 @@ exports.NewsletterVariant = {
     },
 };
 function createBaseNewsletterContent() {
-    return { title: undefined, link_url: undefined, variants: [] };
+    return { title: undefined, link_url: undefined, variants: [], audience: undefined };
 }
 exports.NewsletterContent = {
     encode(message, writer = new wire_1.BinaryWriter()) {
@@ -138,6 +216,9 @@ exports.NewsletterContent = {
         }
         for (const v of message.variants) {
             exports.NewsletterVariant.encode(v, writer.uint32(26).fork()).join();
+        }
+        if (message.audience !== undefined) {
+            exports.NewsletterAudience.encode(message.audience, writer.uint32(34).fork()).join();
         }
         return writer;
     },
@@ -166,6 +247,12 @@ exports.NewsletterContent = {
                     }
                     message.variants.push(exports.NewsletterVariant.decode(reader, reader.uint32()));
                     continue;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.audience = exports.NewsletterAudience.decode(reader, reader.uint32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -181,6 +268,7 @@ exports.NewsletterContent = {
             variants: globalThis.Array.isArray(object?.variants)
                 ? object.variants.map((e) => exports.NewsletterVariant.fromJSON(e))
                 : [],
+            audience: isSet(object.audience) ? exports.NewsletterAudience.fromJSON(object.audience) : undefined,
         };
     },
     toJSON(message) {
@@ -194,6 +282,9 @@ exports.NewsletterContent = {
         if (message.variants?.length) {
             obj.variants = message.variants.map((e) => exports.NewsletterVariant.toJSON(e));
         }
+        if (message.audience !== undefined) {
+            obj.audience = exports.NewsletterAudience.toJSON(message.audience);
+        }
         return obj;
     },
     create(base) {
@@ -204,11 +295,14 @@ exports.NewsletterContent = {
         message.title = object.title ?? undefined;
         message.link_url = object.link_url ?? undefined;
         message.variants = object.variants?.map((e) => exports.NewsletterVariant.fromPartial(e)) || [];
+        message.audience = (object.audience !== undefined && object.audience !== null)
+            ? exports.NewsletterAudience.fromPartial(object.audience)
+            : undefined;
         return message;
     },
 };
 function createBaseNewsletterIssue() {
-    return { id: undefined, content: undefined, updated_at: undefined };
+    return { id: undefined, content: undefined, updated_at: undefined, status: undefined };
 }
 exports.NewsletterIssue = {
     encode(message, writer = new wire_1.BinaryWriter()) {
@@ -220,6 +314,9 @@ exports.NewsletterIssue = {
         }
         if (message.updated_at !== undefined) {
             writer.uint32(24).int64(message.updated_at);
+        }
+        if (message.status !== undefined) {
+            writer.uint32(32).int32(newsletterStatusToNumber(message.status));
         }
         return writer;
     },
@@ -248,6 +345,12 @@ exports.NewsletterIssue = {
                     }
                     message.updated_at = longToNumber(reader.int64());
                     continue;
+                case 4:
+                    if (tag !== 32) {
+                        break;
+                    }
+                    message.status = newsletterStatusFromJSON(reader.int32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -261,6 +364,7 @@ exports.NewsletterIssue = {
             id: isSet(object.id) ? object_id_1.ObjectId.fromJSON(object.id) : undefined,
             content: isSet(object.content) ? exports.NewsletterContent.fromJSON(object.content) : undefined,
             updated_at: isSet(object.updatedAt) ? globalThis.Number(object.updatedAt) : undefined,
+            status: isSet(object.status) ? newsletterStatusFromJSON(object.status) : undefined,
         };
     },
     toJSON(message) {
@@ -274,6 +378,9 @@ exports.NewsletterIssue = {
         if (message.updated_at !== undefined) {
             obj.updatedAt = Math.round(message.updated_at);
         }
+        if (message.status !== undefined) {
+            obj.status = newsletterStatusToJSON(message.status);
+        }
         return obj;
     },
     create(base) {
@@ -286,6 +393,7 @@ exports.NewsletterIssue = {
             ? exports.NewsletterContent.fromPartial(object.content)
             : undefined;
         message.updated_at = object.updated_at ?? undefined;
+        message.status = object.status ?? undefined;
         return message;
     },
 };
@@ -486,6 +594,492 @@ exports.NewsletterEmailPreview = {
         const message = createBaseNewsletterEmailPreview();
         message.subject = object.subject ?? undefined;
         message.html = object.html ?? undefined;
+        return message;
+    },
+};
+function createBaseNewsletterAudience() {
+    return { all_approved_organizations: undefined, organization_ids: [], audience_user_types: [], excluded_emails: [] };
+}
+exports.NewsletterAudience = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.all_approved_organizations !== undefined) {
+            writer.uint32(8).bool(message.all_approved_organizations);
+        }
+        for (const v of message.organization_ids) {
+            object_id_1.ObjectId.encode(v, writer.uint32(18).fork()).join();
+        }
+        writer.uint32(26).fork();
+        for (const v of message.audience_user_types) {
+            writer.int32((0, user_type_1.userTypeToNumber)(v));
+        }
+        writer.join();
+        for (const v of message.excluded_emails) {
+            writer.uint32(34).string(v);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseNewsletterAudience();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 8) {
+                        break;
+                    }
+                    message.all_approved_organizations = reader.bool();
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.organization_ids.push(object_id_1.ObjectId.decode(reader, reader.uint32()));
+                    continue;
+                case 3:
+                    if (tag === 24) {
+                        message.audience_user_types.push((0, user_type_1.userTypeFromJSON)(reader.int32()));
+                        continue;
+                    }
+                    if (tag === 26) {
+                        const end2 = reader.uint32() + reader.pos;
+                        while (reader.pos < end2) {
+                            message.audience_user_types.push((0, user_type_1.userTypeFromJSON)(reader.int32()));
+                        }
+                        continue;
+                    }
+                    break;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.excluded_emails.push(reader.string());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            all_approved_organizations: isSet(object.allApprovedOrganizations)
+                ? globalThis.Boolean(object.allApprovedOrganizations)
+                : undefined,
+            organization_ids: globalThis.Array.isArray(object?.organizationIds)
+                ? object.organizationIds.map((e) => object_id_1.ObjectId.fromJSON(e))
+                : [],
+            audience_user_types: globalThis.Array.isArray(object?.audienceUserTypes)
+                ? object.audienceUserTypes.map((e) => (0, user_type_1.userTypeFromJSON)(e))
+                : [],
+            excluded_emails: globalThis.Array.isArray(object?.excludedEmails)
+                ? object.excludedEmails.map((e) => globalThis.String(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.all_approved_organizations !== undefined) {
+            obj.allApprovedOrganizations = message.all_approved_organizations;
+        }
+        if (message.organization_ids?.length) {
+            obj.organizationIds = message.organization_ids.map((e) => object_id_1.ObjectId.toJSON(e));
+        }
+        if (message.audience_user_types?.length) {
+            obj.audienceUserTypes = message.audience_user_types.map((e) => (0, user_type_1.userTypeToJSON)(e));
+        }
+        if (message.excluded_emails?.length) {
+            obj.excludedEmails = message.excluded_emails;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.NewsletterAudience.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseNewsletterAudience();
+        message.all_approved_organizations = object.all_approved_organizations ?? undefined;
+        message.organization_ids = object.organization_ids?.map((e) => object_id_1.ObjectId.fromPartial(e)) || [];
+        message.audience_user_types = object.audience_user_types?.map((e) => e) || [];
+        message.excluded_emails = object.excluded_emails?.map((e) => e) || [];
+        return message;
+    },
+};
+function createBaseNewsletterOrganization() {
+    return { id: undefined, name: undefined };
+}
+exports.NewsletterOrganization = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.id !== undefined) {
+            object_id_1.ObjectId.encode(message.id, writer.uint32(10).fork()).join();
+        }
+        if (message.name !== undefined) {
+            writer.uint32(18).string(message.name);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseNewsletterOrganization();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.name = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            id: isSet(object.id) ? object_id_1.ObjectId.fromJSON(object.id) : undefined,
+            name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.id !== undefined) {
+            obj.id = object_id_1.ObjectId.toJSON(message.id);
+        }
+        if (message.name !== undefined) {
+            obj.name = message.name;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.NewsletterOrganization.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseNewsletterOrganization();
+        message.id = (object.id !== undefined && object.id !== null) ? object_id_1.ObjectId.fromPartial(object.id) : undefined;
+        message.name = object.name ?? undefined;
+        return message;
+    },
+};
+function createBaseNewsletterPublishingOptions() {
+    return { organizations: [], can_test: undefined, can_approve: undefined, can_send: undefined };
+}
+exports.NewsletterPublishingOptions = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        for (const v of message.organizations) {
+            exports.NewsletterOrganization.encode(v, writer.uint32(10).fork()).join();
+        }
+        if (message.can_test !== undefined) {
+            writer.uint32(16).bool(message.can_test);
+        }
+        if (message.can_approve !== undefined) {
+            writer.uint32(24).bool(message.can_approve);
+        }
+        if (message.can_send !== undefined) {
+            writer.uint32(32).bool(message.can_send);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseNewsletterPublishingOptions();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.organizations.push(exports.NewsletterOrganization.decode(reader, reader.uint32()));
+                    continue;
+                case 2:
+                    if (tag !== 16) {
+                        break;
+                    }
+                    message.can_test = reader.bool();
+                    continue;
+                case 3:
+                    if (tag !== 24) {
+                        break;
+                    }
+                    message.can_approve = reader.bool();
+                    continue;
+                case 4:
+                    if (tag !== 32) {
+                        break;
+                    }
+                    message.can_send = reader.bool();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            organizations: globalThis.Array.isArray(object?.organizations)
+                ? object.organizations.map((e) => exports.NewsletterOrganization.fromJSON(e))
+                : [],
+            can_test: isSet(object.canTest) ? globalThis.Boolean(object.canTest) : undefined,
+            can_approve: isSet(object.canApprove) ? globalThis.Boolean(object.canApprove) : undefined,
+            can_send: isSet(object.canSend) ? globalThis.Boolean(object.canSend) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.organizations?.length) {
+            obj.organizations = message.organizations.map((e) => exports.NewsletterOrganization.toJSON(e));
+        }
+        if (message.can_test !== undefined) {
+            obj.canTest = message.can_test;
+        }
+        if (message.can_approve !== undefined) {
+            obj.canApprove = message.can_approve;
+        }
+        if (message.can_send !== undefined) {
+            obj.canSend = message.can_send;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.NewsletterPublishingOptions.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseNewsletterPublishingOptions();
+        message.organizations = object.organizations?.map((e) => exports.NewsletterOrganization.fromPartial(e)) || [];
+        message.can_test = object.can_test ?? undefined;
+        message.can_approve = object.can_approve ?? undefined;
+        message.can_send = object.can_send ?? undefined;
+        return message;
+    },
+};
+function createBaseNewsletterAudienceGroup() {
+    return { organization_id: undefined, audience_user_type: undefined, eligible: undefined };
+}
+exports.NewsletterAudienceGroup = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.organization_id !== undefined) {
+            object_id_1.ObjectId.encode(message.organization_id, writer.uint32(10).fork()).join();
+        }
+        if (message.audience_user_type !== undefined) {
+            writer.uint32(16).int32((0, user_type_1.userTypeToNumber)(message.audience_user_type));
+        }
+        if (message.eligible !== undefined) {
+            writer.uint32(24).uint32(message.eligible);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseNewsletterAudienceGroup();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.organization_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 16) {
+                        break;
+                    }
+                    message.audience_user_type = (0, user_type_1.userTypeFromJSON)(reader.int32());
+                    continue;
+                case 3:
+                    if (tag !== 24) {
+                        break;
+                    }
+                    message.eligible = reader.uint32();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            organization_id: isSet(object.organizationId) ? object_id_1.ObjectId.fromJSON(object.organizationId) : undefined,
+            audience_user_type: isSet(object.audienceUserType) ? (0, user_type_1.userTypeFromJSON)(object.audienceUserType) : undefined,
+            eligible: isSet(object.eligible) ? globalThis.Number(object.eligible) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.organization_id !== undefined) {
+            obj.organizationId = object_id_1.ObjectId.toJSON(message.organization_id);
+        }
+        if (message.audience_user_type !== undefined) {
+            obj.audienceUserType = (0, user_type_1.userTypeToJSON)(message.audience_user_type);
+        }
+        if (message.eligible !== undefined) {
+            obj.eligible = Math.round(message.eligible);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.NewsletterAudienceGroup.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseNewsletterAudienceGroup();
+        message.organization_id = (object.organization_id !== undefined && object.organization_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.organization_id)
+            : undefined;
+        message.audience_user_type = object.audience_user_type ?? undefined;
+        message.eligible = object.eligible ?? undefined;
+        return message;
+    },
+};
+function createBaseNewsletterAudiencePreview() {
+    return {
+        groups: [],
+        eligible: undefined,
+        excluded: undefined,
+        suppressed: undefined,
+        missing_email: undefined,
+        fingerprint: undefined,
+    };
+}
+exports.NewsletterAudiencePreview = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        for (const v of message.groups) {
+            exports.NewsletterAudienceGroup.encode(v, writer.uint32(10).fork()).join();
+        }
+        if (message.eligible !== undefined) {
+            writer.uint32(16).uint32(message.eligible);
+        }
+        if (message.excluded !== undefined) {
+            writer.uint32(24).uint32(message.excluded);
+        }
+        if (message.suppressed !== undefined) {
+            writer.uint32(32).uint32(message.suppressed);
+        }
+        if (message.missing_email !== undefined) {
+            writer.uint32(40).uint32(message.missing_email);
+        }
+        if (message.fingerprint !== undefined) {
+            writer.uint32(50).string(message.fingerprint);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseNewsletterAudiencePreview();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.groups.push(exports.NewsletterAudienceGroup.decode(reader, reader.uint32()));
+                    continue;
+                case 2:
+                    if (tag !== 16) {
+                        break;
+                    }
+                    message.eligible = reader.uint32();
+                    continue;
+                case 3:
+                    if (tag !== 24) {
+                        break;
+                    }
+                    message.excluded = reader.uint32();
+                    continue;
+                case 4:
+                    if (tag !== 32) {
+                        break;
+                    }
+                    message.suppressed = reader.uint32();
+                    continue;
+                case 5:
+                    if (tag !== 40) {
+                        break;
+                    }
+                    message.missing_email = reader.uint32();
+                    continue;
+                case 6:
+                    if (tag !== 50) {
+                        break;
+                    }
+                    message.fingerprint = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            groups: globalThis.Array.isArray(object?.groups)
+                ? object.groups.map((e) => exports.NewsletterAudienceGroup.fromJSON(e))
+                : [],
+            eligible: isSet(object.eligible) ? globalThis.Number(object.eligible) : undefined,
+            excluded: isSet(object.excluded) ? globalThis.Number(object.excluded) : undefined,
+            suppressed: isSet(object.suppressed) ? globalThis.Number(object.suppressed) : undefined,
+            missing_email: isSet(object.missingEmail) ? globalThis.Number(object.missingEmail) : undefined,
+            fingerprint: isSet(object.fingerprint) ? globalThis.String(object.fingerprint) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.groups?.length) {
+            obj.groups = message.groups.map((e) => exports.NewsletterAudienceGroup.toJSON(e));
+        }
+        if (message.eligible !== undefined) {
+            obj.eligible = Math.round(message.eligible);
+        }
+        if (message.excluded !== undefined) {
+            obj.excluded = Math.round(message.excluded);
+        }
+        if (message.suppressed !== undefined) {
+            obj.suppressed = Math.round(message.suppressed);
+        }
+        if (message.missing_email !== undefined) {
+            obj.missingEmail = Math.round(message.missing_email);
+        }
+        if (message.fingerprint !== undefined) {
+            obj.fingerprint = message.fingerprint;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.NewsletterAudiencePreview.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseNewsletterAudiencePreview();
+        message.groups = object.groups?.map((e) => exports.NewsletterAudienceGroup.fromPartial(e)) || [];
+        message.eligible = object.eligible ?? undefined;
+        message.excluded = object.excluded ?? undefined;
+        message.suppressed = object.suppressed ?? undefined;
+        message.missing_email = object.missing_email ?? undefined;
+        message.fingerprint = object.fingerprint ?? undefined;
         return message;
     },
 };

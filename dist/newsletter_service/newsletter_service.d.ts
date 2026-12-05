@@ -27,11 +27,28 @@ export interface PreviewNewsletterEmailRequest {
     content: NewsletterContent | undefined;
     audience_user_type?: UserType | undefined;
 }
+export interface NewsletterStaffRequest {
+    context: RequestContext | undefined;
+}
+export interface NewsletterSavedIssueRequest {
+    context: RequestContext | undefined;
+    id: ObjectId | undefined;
+    expected_updated_at?: number | undefined;
+}
+export interface NewsletterApproveRequest {
+    context: RequestContext | undefined;
+    id: ObjectId | undefined;
+    expected_updated_at?: number | undefined;
+    fingerprint?: string | undefined;
+}
 export declare const ListNewsletterIssuesRequest: MessageFns<ListNewsletterIssuesRequest>;
 export declare const GetNewsletterIssueRequest: MessageFns<GetNewsletterIssueRequest>;
 export declare const CreateNewsletterIssueRequest: MessageFns<CreateNewsletterIssueRequest>;
 export declare const UpdateNewsletterIssueRequest: MessageFns<UpdateNewsletterIssueRequest>;
 export declare const PreviewNewsletterEmailRequest: MessageFns<PreviewNewsletterEmailRequest>;
+export declare const NewsletterStaffRequest: MessageFns<NewsletterStaffRequest>;
+export declare const NewsletterSavedIssueRequest: MessageFns<NewsletterSavedIssueRequest>;
+export declare const NewsletterApproveRequest: MessageFns<NewsletterApproveRequest>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 export type DeepPartial<T> = T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>> : T extends {} ? {
     [K in keyof T]?: DeepPartial<T[K]>;

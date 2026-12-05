@@ -56,6 +56,59 @@ export function staffStatusToNumber(object: StaffStatus): number {
   }
 }
 
+export enum NewsletterPermission {
+  NEWSLETTER_PERMISSION_UNSPECIFIED = "NEWSLETTER_PERMISSION_UNSPECIFIED",
+  NEWSLETTER_APPROVE = "NEWSLETTER_APPROVE",
+  NEWSLETTER_SEND = "NEWSLETTER_SEND",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function newsletterPermissionFromJSON(object: any): NewsletterPermission {
+  switch (object) {
+    case 0:
+    case "NEWSLETTER_PERMISSION_UNSPECIFIED":
+      return NewsletterPermission.NEWSLETTER_PERMISSION_UNSPECIFIED;
+    case 1:
+    case "NEWSLETTER_APPROVE":
+      return NewsletterPermission.NEWSLETTER_APPROVE;
+    case 2:
+    case "NEWSLETTER_SEND":
+      return NewsletterPermission.NEWSLETTER_SEND;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return NewsletterPermission.UNRECOGNIZED;
+  }
+}
+
+export function newsletterPermissionToJSON(object: NewsletterPermission): string {
+  switch (object) {
+    case NewsletterPermission.NEWSLETTER_PERMISSION_UNSPECIFIED:
+      return "NEWSLETTER_PERMISSION_UNSPECIFIED";
+    case NewsletterPermission.NEWSLETTER_APPROVE:
+      return "NEWSLETTER_APPROVE";
+    case NewsletterPermission.NEWSLETTER_SEND:
+      return "NEWSLETTER_SEND";
+    case NewsletterPermission.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export function newsletterPermissionToNumber(object: NewsletterPermission): number {
+  switch (object) {
+    case NewsletterPermission.NEWSLETTER_PERMISSION_UNSPECIFIED:
+      return 0;
+    case NewsletterPermission.NEWSLETTER_APPROVE:
+      return 1;
+    case NewsletterPermission.NEWSLETTER_SEND:
+      return 2;
+    case NewsletterPermission.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
 export interface BassemLabsStaff {
   id: ObjectId | undefined;
   status?: StaffStatus | undefined;
@@ -67,6 +120,8 @@ export interface BassemLabsStaff {
   personal_email?: string | undefined;
   date_of_birth: Date | undefined;
   phone_number?: string | undefined;
+  newsletter_permissions: NewsletterPermission[];
+  can_manage_newsletter_permissions?: boolean | undefined;
 }
 
 function createBaseBassemLabsStaff(): BassemLabsStaff {
@@ -81,6 +136,8 @@ function createBaseBassemLabsStaff(): BassemLabsStaff {
     personal_email: undefined,
     date_of_birth: undefined,
     phone_number: undefined,
+    newsletter_permissions: [],
+    can_manage_newsletter_permissions: undefined,
   };
 }
 
@@ -115,6 +172,14 @@ export const BassemLabsStaff: MessageFns<BassemLabsStaff> = {
     }
     if (message.phone_number !== undefined) {
       writer.uint32(82).string(message.phone_number);
+    }
+    writer.uint32(90).fork();
+    for (const v of message.newsletter_permissions) {
+      writer.int32(newsletterPermissionToNumber(v));
+    }
+    writer.join();
+    if (message.can_manage_newsletter_permissions !== undefined) {
+      writer.uint32(96).bool(message.can_manage_newsletter_permissions);
     }
     return writer;
   },
@@ -196,6 +261,30 @@ export const BassemLabsStaff: MessageFns<BassemLabsStaff> = {
 
           message.phone_number = reader.string();
           continue;
+        case 11:
+          if (tag === 88) {
+            message.newsletter_permissions.push(newsletterPermissionFromJSON(reader.int32()));
+
+            continue;
+          }
+
+          if (tag === 90) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.newsletter_permissions.push(newsletterPermissionFromJSON(reader.int32()));
+            }
+
+            continue;
+          }
+
+          break;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.can_manage_newsletter_permissions = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -217,6 +306,12 @@ export const BassemLabsStaff: MessageFns<BassemLabsStaff> = {
       personal_email: isSet(object.personalEmail) ? globalThis.String(object.personalEmail) : undefined,
       date_of_birth: isSet(object.dateOfBirth) ? fromJsonTimestamp(object.dateOfBirth) : undefined,
       phone_number: isSet(object.phoneNumber) ? globalThis.String(object.phoneNumber) : undefined,
+      newsletter_permissions: globalThis.Array.isArray(object?.newsletterPermissions)
+        ? object.newsletterPermissions.map((e: any) => newsletterPermissionFromJSON(e))
+        : [],
+      can_manage_newsletter_permissions: isSet(object.canManageNewsletterPermissions)
+        ? globalThis.Boolean(object.canManageNewsletterPermissions)
+        : undefined,
     };
   },
 
@@ -252,6 +347,12 @@ export const BassemLabsStaff: MessageFns<BassemLabsStaff> = {
     if (message.phone_number !== undefined) {
       obj.phoneNumber = message.phone_number;
     }
+    if (message.newsletter_permissions?.length) {
+      obj.newsletterPermissions = message.newsletter_permissions.map((e) => newsletterPermissionToJSON(e));
+    }
+    if (message.can_manage_newsletter_permissions !== undefined) {
+      obj.canManageNewsletterPermissions = message.can_manage_newsletter_permissions;
+    }
     return obj;
   },
 
@@ -270,6 +371,8 @@ export const BassemLabsStaff: MessageFns<BassemLabsStaff> = {
     message.personal_email = object.personal_email ?? undefined;
     message.date_of_birth = object.date_of_birth ?? undefined;
     message.phone_number = object.phone_number ?? undefined;
+    message.newsletter_permissions = object.newsletter_permissions?.map((e) => e) || [];
+    message.can_manage_newsletter_permissions = object.can_manage_newsletter_permissions ?? undefined;
     return message;
   },
 };

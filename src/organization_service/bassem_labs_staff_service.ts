@@ -17,6 +17,10 @@ import { ObjectId } from "../utils/object_id";
 import { RequestContext } from "../utils/request_context";
 import {
   BassemLabsStaff,
+  NewsletterPermission,
+  newsletterPermissionFromJSON,
+  newsletterPermissionToJSON,
+  newsletterPermissionToNumber,
   StaffStatus,
   staffStatusFromJSON,
   staffStatusToJSON,
@@ -376,6 +380,28 @@ export interface StaffStoreDownloadSummary {
 export interface RefreshStaffStoreDownloadReportsRequest {
   context: RequestContext | undefined;
   provider?: StaffStoreReportProvider | undefined;
+}
+
+export interface SetNewsletterPermissionsRequest {
+  context: RequestContext | undefined;
+  id: ObjectId | undefined;
+  newsletter_permissions: NewsletterPermission[];
+  expected_newsletter_permissions: NewsletterPermission[];
+}
+
+export interface NewsletterSchoolYearScope {
+  organization_id: ObjectId | undefined;
+  school_year_id: ObjectId | undefined;
+}
+
+export interface CheckNewsletterPreparationRequest {
+  context: RequestContext | undefined;
+  approver_id: ObjectId | undefined;
+  schools: NewsletterSchoolYearScope[];
+}
+
+export interface CheckNewsletterPreparationResponse {
+  allowed?: boolean | undefined;
 }
 
 function createBaseCreateUserRequest(): CreateUserRequest {
@@ -2153,6 +2179,382 @@ export const RefreshStaffStoreDownloadReportsRequest: MessageFns<RefreshStaffSto
       ? RequestContext.fromPartial(object.context)
       : undefined;
     message.provider = object.provider ?? undefined;
+    return message;
+  },
+};
+
+function createBaseSetNewsletterPermissionsRequest(): SetNewsletterPermissionsRequest {
+  return { context: undefined, id: undefined, newsletter_permissions: [], expected_newsletter_permissions: [] };
+}
+
+export const SetNewsletterPermissionsRequest: MessageFns<SetNewsletterPermissionsRequest> = {
+  encode(message: SetNewsletterPermissionsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.id !== undefined) {
+      ObjectId.encode(message.id, writer.uint32(18).fork()).join();
+    }
+    writer.uint32(26).fork();
+    for (const v of message.newsletter_permissions) {
+      writer.int32(newsletterPermissionToNumber(v));
+    }
+    writer.join();
+    writer.uint32(34).fork();
+    for (const v of message.expected_newsletter_permissions) {
+      writer.int32(newsletterPermissionToNumber(v));
+    }
+    writer.join();
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SetNewsletterPermissionsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseSetNewsletterPermissionsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag === 24) {
+            message.newsletter_permissions.push(newsletterPermissionFromJSON(reader.int32()));
+
+            continue;
+          }
+
+          if (tag === 26) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.newsletter_permissions.push(newsletterPermissionFromJSON(reader.int32()));
+            }
+
+            continue;
+          }
+
+          break;
+        case 4:
+          if (tag === 32) {
+            message.expected_newsletter_permissions.push(newsletterPermissionFromJSON(reader.int32()));
+
+            continue;
+          }
+
+          if (tag === 34) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.expected_newsletter_permissions.push(newsletterPermissionFromJSON(reader.int32()));
+            }
+
+            continue;
+          }
+
+          break;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): SetNewsletterPermissionsRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      id: isSet(object.id) ? ObjectId.fromJSON(object.id) : undefined,
+      newsletter_permissions: globalThis.Array.isArray(object?.newsletterPermissions)
+        ? object.newsletterPermissions.map((e: any) => newsletterPermissionFromJSON(e))
+        : [],
+      expected_newsletter_permissions: globalThis.Array.isArray(object?.expectedNewsletterPermissions)
+        ? object.expectedNewsletterPermissions.map((e: any) => newsletterPermissionFromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: SetNewsletterPermissionsRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.id !== undefined) {
+      obj.id = ObjectId.toJSON(message.id);
+    }
+    if (message.newsletter_permissions?.length) {
+      obj.newsletterPermissions = message.newsletter_permissions.map((e) => newsletterPermissionToJSON(e));
+    }
+    if (message.expected_newsletter_permissions?.length) {
+      obj.expectedNewsletterPermissions = message.expected_newsletter_permissions.map((e) =>
+        newsletterPermissionToJSON(e)
+      );
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<SetNewsletterPermissionsRequest>, I>>(base?: I): SetNewsletterPermissionsRequest {
+    return SetNewsletterPermissionsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SetNewsletterPermissionsRequest>, I>>(
+    object: I,
+  ): SetNewsletterPermissionsRequest {
+    const message = createBaseSetNewsletterPermissionsRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
+    message.newsletter_permissions = object.newsletter_permissions?.map((e) => e) || [];
+    message.expected_newsletter_permissions = object.expected_newsletter_permissions?.map((e) => e) || [];
+    return message;
+  },
+};
+
+function createBaseNewsletterSchoolYearScope(): NewsletterSchoolYearScope {
+  return { organization_id: undefined, school_year_id: undefined };
+}
+
+export const NewsletterSchoolYearScope: MessageFns<NewsletterSchoolYearScope> = {
+  encode(message: NewsletterSchoolYearScope, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.organization_id !== undefined) {
+      ObjectId.encode(message.organization_id, writer.uint32(10).fork()).join();
+    }
+    if (message.school_year_id !== undefined) {
+      ObjectId.encode(message.school_year_id, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterSchoolYearScope {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterSchoolYearScope();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.organization_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.school_year_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterSchoolYearScope {
+    return {
+      organization_id: isSet(object.organizationId) ? ObjectId.fromJSON(object.organizationId) : undefined,
+      school_year_id: isSet(object.schoolYearId) ? ObjectId.fromJSON(object.schoolYearId) : undefined,
+    };
+  },
+
+  toJSON(message: NewsletterSchoolYearScope): unknown {
+    const obj: any = {};
+    if (message.organization_id !== undefined) {
+      obj.organizationId = ObjectId.toJSON(message.organization_id);
+    }
+    if (message.school_year_id !== undefined) {
+      obj.schoolYearId = ObjectId.toJSON(message.school_year_id);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterSchoolYearScope>, I>>(base?: I): NewsletterSchoolYearScope {
+    return NewsletterSchoolYearScope.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterSchoolYearScope>, I>>(object: I): NewsletterSchoolYearScope {
+    const message = createBaseNewsletterSchoolYearScope();
+    message.organization_id = (object.organization_id !== undefined && object.organization_id !== null)
+      ? ObjectId.fromPartial(object.organization_id)
+      : undefined;
+    message.school_year_id = (object.school_year_id !== undefined && object.school_year_id !== null)
+      ? ObjectId.fromPartial(object.school_year_id)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseCheckNewsletterPreparationRequest(): CheckNewsletterPreparationRequest {
+  return { context: undefined, approver_id: undefined, schools: [] };
+}
+
+export const CheckNewsletterPreparationRequest: MessageFns<CheckNewsletterPreparationRequest> = {
+  encode(message: CheckNewsletterPreparationRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.approver_id !== undefined) {
+      ObjectId.encode(message.approver_id, writer.uint32(18).fork()).join();
+    }
+    for (const v of message.schools) {
+      NewsletterSchoolYearScope.encode(v!, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CheckNewsletterPreparationRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCheckNewsletterPreparationRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.approver_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.schools.push(NewsletterSchoolYearScope.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CheckNewsletterPreparationRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      approver_id: isSet(object.approverId) ? ObjectId.fromJSON(object.approverId) : undefined,
+      schools: globalThis.Array.isArray(object?.schools)
+        ? object.schools.map((e: any) => NewsletterSchoolYearScope.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: CheckNewsletterPreparationRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.approver_id !== undefined) {
+      obj.approverId = ObjectId.toJSON(message.approver_id);
+    }
+    if (message.schools?.length) {
+      obj.schools = message.schools.map((e) => NewsletterSchoolYearScope.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CheckNewsletterPreparationRequest>, I>>(
+    base?: I,
+  ): CheckNewsletterPreparationRequest {
+    return CheckNewsletterPreparationRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CheckNewsletterPreparationRequest>, I>>(
+    object: I,
+  ): CheckNewsletterPreparationRequest {
+    const message = createBaseCheckNewsletterPreparationRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.approver_id = (object.approver_id !== undefined && object.approver_id !== null)
+      ? ObjectId.fromPartial(object.approver_id)
+      : undefined;
+    message.schools = object.schools?.map((e) => NewsletterSchoolYearScope.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseCheckNewsletterPreparationResponse(): CheckNewsletterPreparationResponse {
+  return { allowed: undefined };
+}
+
+export const CheckNewsletterPreparationResponse: MessageFns<CheckNewsletterPreparationResponse> = {
+  encode(message: CheckNewsletterPreparationResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.allowed !== undefined) {
+      writer.uint32(8).bool(message.allowed);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CheckNewsletterPreparationResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCheckNewsletterPreparationResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.allowed = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CheckNewsletterPreparationResponse {
+    return { allowed: isSet(object.allowed) ? globalThis.Boolean(object.allowed) : undefined };
+  },
+
+  toJSON(message: CheckNewsletterPreparationResponse): unknown {
+    const obj: any = {};
+    if (message.allowed !== undefined) {
+      obj.allowed = message.allowed;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CheckNewsletterPreparationResponse>, I>>(
+    base?: I,
+  ): CheckNewsletterPreparationResponse {
+    return CheckNewsletterPreparationResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CheckNewsletterPreparationResponse>, I>>(
+    object: I,
+  ): CheckNewsletterPreparationResponse {
+    const message = createBaseCheckNewsletterPreparationResponse();
+    message.allowed = object.allowed ?? undefined;
     return message;
   },
 };

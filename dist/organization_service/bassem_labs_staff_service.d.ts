@@ -2,7 +2,7 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { StaffPermission } from "../user_service/user_role";
 import { ObjectId } from "../utils/object_id";
 import { RequestContext } from "../utils/request_context";
-import { BassemLabsStaff, StaffStatus } from "./bassem_labs_staff";
+import { BassemLabsStaff, NewsletterPermission, StaffStatus } from "./bassem_labs_staff";
 export declare const protobufPackage = "organization_service";
 export declare enum StaffStoreReportProvider {
     GOOGLE_PLAY = "GOOGLE_PLAY",
@@ -158,6 +158,24 @@ export interface RefreshStaffStoreDownloadReportsRequest {
     context: RequestContext | undefined;
     provider?: StaffStoreReportProvider | undefined;
 }
+export interface SetNewsletterPermissionsRequest {
+    context: RequestContext | undefined;
+    id: ObjectId | undefined;
+    newsletter_permissions: NewsletterPermission[];
+    expected_newsletter_permissions: NewsletterPermission[];
+}
+export interface NewsletterSchoolYearScope {
+    organization_id: ObjectId | undefined;
+    school_year_id: ObjectId | undefined;
+}
+export interface CheckNewsletterPreparationRequest {
+    context: RequestContext | undefined;
+    approver_id: ObjectId | undefined;
+    schools: NewsletterSchoolYearScope[];
+}
+export interface CheckNewsletterPreparationResponse {
+    allowed?: boolean | undefined;
+}
 export declare const CreateUserRequest: MessageFns<CreateUserRequest>;
 export declare const UpdateProfileRequest: MessageFns<UpdateProfileRequest>;
 export declare const UpdateStatusRequest: MessageFns<UpdateStatusRequest>;
@@ -176,6 +194,10 @@ export declare const StaffStoreDownloadTotal: MessageFns<StaffStoreDownloadTotal
 export declare const StaffStoreDownloadProvider: MessageFns<StaffStoreDownloadProvider>;
 export declare const StaffStoreDownloadSummary: MessageFns<StaffStoreDownloadSummary>;
 export declare const RefreshStaffStoreDownloadReportsRequest: MessageFns<RefreshStaffStoreDownloadReportsRequest>;
+export declare const SetNewsletterPermissionsRequest: MessageFns<SetNewsletterPermissionsRequest>;
+export declare const NewsletterSchoolYearScope: MessageFns<NewsletterSchoolYearScope>;
+export declare const CheckNewsletterPreparationRequest: MessageFns<CheckNewsletterPreparationRequest>;
+export declare const CheckNewsletterPreparationResponse: MessageFns<CheckNewsletterPreparationResponse>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 export type DeepPartial<T> = T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>> : T extends {} ? {
     [K in keyof T]?: DeepPartial<T[K]>;

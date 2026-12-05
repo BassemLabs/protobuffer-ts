@@ -5,7 +5,7 @@
 //   protoc               unknown
 // source: newsletter_service/newsletter_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PreviewNewsletterEmailRequest = exports.UpdateNewsletterIssueRequest = exports.CreateNewsletterIssueRequest = exports.GetNewsletterIssueRequest = exports.ListNewsletterIssuesRequest = exports.protobufPackage = void 0;
+exports.NewsletterApproveRequest = exports.NewsletterSavedIssueRequest = exports.NewsletterStaffRequest = exports.PreviewNewsletterEmailRequest = exports.UpdateNewsletterIssueRequest = exports.CreateNewsletterIssueRequest = exports.GetNewsletterIssueRequest = exports.ListNewsletterIssuesRequest = exports.protobufPackage = void 0;
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
 const object_id_1 = require("../utils/object_id");
@@ -398,6 +398,236 @@ exports.PreviewNewsletterEmailRequest = {
             ? newsletter_1.NewsletterContent.fromPartial(object.content)
             : undefined;
         message.audience_user_type = object.audience_user_type ?? undefined;
+        return message;
+    },
+};
+function createBaseNewsletterStaffRequest() {
+    return { context: undefined };
+}
+exports.NewsletterStaffRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseNewsletterStaffRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return { context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.NewsletterStaffRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseNewsletterStaffRequest();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        return message;
+    },
+};
+function createBaseNewsletterSavedIssueRequest() {
+    return { context: undefined, id: undefined, expected_updated_at: undefined };
+}
+exports.NewsletterSavedIssueRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.id !== undefined) {
+            object_id_1.ObjectId.encode(message.id, writer.uint32(18).fork()).join();
+        }
+        if (message.expected_updated_at !== undefined) {
+            writer.uint32(24).int64(message.expected_updated_at);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseNewsletterSavedIssueRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 3:
+                    if (tag !== 24) {
+                        break;
+                    }
+                    message.expected_updated_at = longToNumber(reader.int64());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            id: isSet(object.id) ? object_id_1.ObjectId.fromJSON(object.id) : undefined,
+            expected_updated_at: isSet(object.expectedUpdatedAt) ? globalThis.Number(object.expectedUpdatedAt) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.id !== undefined) {
+            obj.id = object_id_1.ObjectId.toJSON(message.id);
+        }
+        if (message.expected_updated_at !== undefined) {
+            obj.expectedUpdatedAt = Math.round(message.expected_updated_at);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.NewsletterSavedIssueRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseNewsletterSavedIssueRequest();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.id = (object.id !== undefined && object.id !== null) ? object_id_1.ObjectId.fromPartial(object.id) : undefined;
+        message.expected_updated_at = object.expected_updated_at ?? undefined;
+        return message;
+    },
+};
+function createBaseNewsletterApproveRequest() {
+    return { context: undefined, id: undefined, expected_updated_at: undefined, fingerprint: undefined };
+}
+exports.NewsletterApproveRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.id !== undefined) {
+            object_id_1.ObjectId.encode(message.id, writer.uint32(18).fork()).join();
+        }
+        if (message.expected_updated_at !== undefined) {
+            writer.uint32(24).int64(message.expected_updated_at);
+        }
+        if (message.fingerprint !== undefined) {
+            writer.uint32(34).string(message.fingerprint);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseNewsletterApproveRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 3:
+                    if (tag !== 24) {
+                        break;
+                    }
+                    message.expected_updated_at = longToNumber(reader.int64());
+                    continue;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.fingerprint = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            id: isSet(object.id) ? object_id_1.ObjectId.fromJSON(object.id) : undefined,
+            expected_updated_at: isSet(object.expectedUpdatedAt) ? globalThis.Number(object.expectedUpdatedAt) : undefined,
+            fingerprint: isSet(object.fingerprint) ? globalThis.String(object.fingerprint) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.id !== undefined) {
+            obj.id = object_id_1.ObjectId.toJSON(message.id);
+        }
+        if (message.expected_updated_at !== undefined) {
+            obj.expectedUpdatedAt = Math.round(message.expected_updated_at);
+        }
+        if (message.fingerprint !== undefined) {
+            obj.fingerprint = message.fingerprint;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.NewsletterApproveRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseNewsletterApproveRequest();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.id = (object.id !== undefined && object.id !== null) ? object_id_1.ObjectId.fromPartial(object.id) : undefined;
+        message.expected_updated_at = object.expected_updated_at ?? undefined;
+        message.fingerprint = object.fingerprint ?? undefined;
         return message;
     },
 };

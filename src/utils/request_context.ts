@@ -29,6 +29,8 @@ export enum ServiceContext {
   /** CommunicationBilling - Appends idempotent communication fees for its own school; no general invoice authority. */
   CommunicationBilling = "CommunicationBilling",
   SupportTicketWorker = "SupportTicketWorker",
+  /** NewsletterAudiencePreparation - Checks an approver and the requested school-year scopes for an accepted newsletter job. */
+  NewsletterAudiencePreparation = "NewsletterAudiencePreparation",
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
@@ -61,6 +63,9 @@ export function serviceContextFromJSON(object: any): ServiceContext {
     case 9:
     case "SupportTicketWorker":
       return ServiceContext.SupportTicketWorker;
+    case 10:
+    case "NewsletterAudiencePreparation":
+      return ServiceContext.NewsletterAudiencePreparation;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -88,6 +93,8 @@ export function serviceContextToJSON(object: ServiceContext): string {
       return "CommunicationBilling";
     case ServiceContext.SupportTicketWorker:
       return "SupportTicketWorker";
+    case ServiceContext.NewsletterAudiencePreparation:
+      return "NewsletterAudiencePreparation";
     case ServiceContext.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";
@@ -114,6 +121,8 @@ export function serviceContextToNumber(object: ServiceContext): number {
       return 8;
     case ServiceContext.SupportTicketWorker:
       return 9;
+    case ServiceContext.NewsletterAudiencePreparation:
+      return 10;
     case ServiceContext.UNRECOGNIZED:
     default:
       return -1;
