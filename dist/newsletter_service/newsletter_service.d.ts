@@ -1,0 +1,53 @@
+import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { ObjectId } from "../utils/object_id";
+import { RequestContext } from "../utils/request_context";
+import { UserType } from "../utils/user_type";
+import { NewsletterContent } from "./newsletter";
+export declare const protobufPackage = "newsletter_service";
+export interface ListNewsletterIssuesRequest {
+    context: RequestContext | undefined;
+    page?: number | undefined;
+}
+export interface GetNewsletterIssueRequest {
+    context: RequestContext | undefined;
+    id: ObjectId | undefined;
+}
+export interface CreateNewsletterIssueRequest {
+    context: RequestContext | undefined;
+    content: NewsletterContent | undefined;
+}
+export interface UpdateNewsletterIssueRequest {
+    context: RequestContext | undefined;
+    id: ObjectId | undefined;
+    expected_updated_at?: number | undefined;
+    content: NewsletterContent | undefined;
+}
+export interface PreviewNewsletterEmailRequest {
+    context: RequestContext | undefined;
+    content: NewsletterContent | undefined;
+    audience_user_type?: UserType | undefined;
+}
+export declare const ListNewsletterIssuesRequest: MessageFns<ListNewsletterIssuesRequest>;
+export declare const GetNewsletterIssueRequest: MessageFns<GetNewsletterIssueRequest>;
+export declare const CreateNewsletterIssueRequest: MessageFns<CreateNewsletterIssueRequest>;
+export declare const UpdateNewsletterIssueRequest: MessageFns<UpdateNewsletterIssueRequest>;
+export declare const PreviewNewsletterEmailRequest: MessageFns<PreviewNewsletterEmailRequest>;
+type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
+export type DeepPartial<T> = T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>> : T extends {} ? {
+    [K in keyof T]?: DeepPartial<T[K]>;
+} : Partial<T>;
+type KeysOfUnion<T> = T extends T ? keyof T : never;
+export type Exact<P, I extends P> = P extends Builtin ? P : P & {
+    [K in keyof P]: Exact<P[K], I[K]>;
+} & {
+    [K in Exclude<keyof I, KeysOfUnion<P>>]: never;
+};
+export interface MessageFns<T> {
+    encode(message: T, writer?: BinaryWriter): BinaryWriter;
+    decode(input: BinaryReader | Uint8Array, length?: number): T;
+    fromJSON(object: any): T;
+    toJSON(message: T): unknown;
+    create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
+    fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
+}
+export {};
