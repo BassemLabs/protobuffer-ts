@@ -29,7 +29,7 @@ export enum ServiceContext {
   /** CommunicationBilling - Appends idempotent communication fees for its own school; no general invoice authority. */
   CommunicationBilling = "CommunicationBilling",
   SupportTicketWorker = "SupportTicketWorker",
-  /** NewsletterAudiencePreparation - Checks an approver and the requested school-year scopes for an accepted newsletter job. */
+  /** NewsletterAudiencePreparation - Checks approver grants, school-year scopes, and staff self-test recipients for queued newsletter work. */
   NewsletterAudiencePreparation = "NewsletterAudiencePreparation",
   UNRECOGNIZED = "UNRECOGNIZED",
 }

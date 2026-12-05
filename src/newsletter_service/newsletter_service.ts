@@ -13,6 +13,75 @@ import { NewsletterContent } from "./newsletter";
 
 export const protobufPackage = "newsletter_service";
 
+export enum NewsletterProviderOutcome {
+  OUTCOME_UNSPECIFIED = "OUTCOME_UNSPECIFIED",
+  ACCEPTED = "ACCEPTED",
+  RETRYABLE = "RETRYABLE",
+  REJECTED = "REJECTED",
+  AMBIGUOUS = "AMBIGUOUS",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function newsletterProviderOutcomeFromJSON(object: any): NewsletterProviderOutcome {
+  switch (object) {
+    case 0:
+    case "OUTCOME_UNSPECIFIED":
+      return NewsletterProviderOutcome.OUTCOME_UNSPECIFIED;
+    case 1:
+    case "ACCEPTED":
+      return NewsletterProviderOutcome.ACCEPTED;
+    case 2:
+    case "RETRYABLE":
+      return NewsletterProviderOutcome.RETRYABLE;
+    case 3:
+    case "REJECTED":
+      return NewsletterProviderOutcome.REJECTED;
+    case 4:
+    case "AMBIGUOUS":
+      return NewsletterProviderOutcome.AMBIGUOUS;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return NewsletterProviderOutcome.UNRECOGNIZED;
+  }
+}
+
+export function newsletterProviderOutcomeToJSON(object: NewsletterProviderOutcome): string {
+  switch (object) {
+    case NewsletterProviderOutcome.OUTCOME_UNSPECIFIED:
+      return "OUTCOME_UNSPECIFIED";
+    case NewsletterProviderOutcome.ACCEPTED:
+      return "ACCEPTED";
+    case NewsletterProviderOutcome.RETRYABLE:
+      return "RETRYABLE";
+    case NewsletterProviderOutcome.REJECTED:
+      return "REJECTED";
+    case NewsletterProviderOutcome.AMBIGUOUS:
+      return "AMBIGUOUS";
+    case NewsletterProviderOutcome.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export function newsletterProviderOutcomeToNumber(object: NewsletterProviderOutcome): number {
+  switch (object) {
+    case NewsletterProviderOutcome.OUTCOME_UNSPECIFIED:
+      return 0;
+    case NewsletterProviderOutcome.ACCEPTED:
+      return 1;
+    case NewsletterProviderOutcome.RETRYABLE:
+      return 2;
+    case NewsletterProviderOutcome.REJECTED:
+      return 3;
+    case NewsletterProviderOutcome.AMBIGUOUS:
+      return 4;
+    case NewsletterProviderOutcome.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
 export interface ListNewsletterIssuesRequest {
   context: RequestContext | undefined;
   page?: number | undefined;
@@ -56,6 +125,69 @@ export interface NewsletterApproveRequest {
   id: ObjectId | undefined;
   expected_updated_at?: number | undefined;
   fingerprint?: string | undefined;
+}
+
+export interface NewsletterTestRequest {
+  context: RequestContext | undefined;
+  id: ObjectId | undefined;
+  expected_updated_at?: number | undefined;
+  audience_user_type?: UserType | undefined;
+}
+
+export interface NewsletterHistoryRequest {
+  context: RequestContext | undefined;
+  id: ObjectId | undefined;
+  page?: number | undefined;
+}
+
+export interface NewsletterUnsubscribeRequest {
+  token?: string | undefined;
+}
+
+export interface NewsletterUnsubscribeResponse {
+}
+
+export interface LeaseNewsletterDeliveryRequest {
+}
+
+export interface NewsletterJob {
+  delivery_id?: string | undefined;
+  lease_token?: string | undefined;
+  recipient?: string | undefined;
+  subject?: string | undefined;
+  html?: string | undefined;
+  text?: string | undefined;
+  unsubscribe_url?: string | undefined;
+}
+
+export interface NewsletterLease {
+  job?: NewsletterJob | undefined;
+}
+
+export interface NewsletterWorkerJobRequest {
+  delivery_id?: string | undefined;
+  lease_token?: string | undefined;
+  provider_minimum_interval_ms?: number | undefined;
+  provider_remaining?: number | undefined;
+  quota_observed_at?: number | undefined;
+}
+
+export interface NewsletterStart {
+  allowed?: boolean | undefined;
+}
+
+export interface CompleteNewsletterDeliveryRequest {
+  delivery_id?: string | undefined;
+  lease_token?: string | undefined;
+  outcome?: NewsletterProviderOutcome | undefined;
+  provider_message_id?:
+    | string
+    | undefined;
+  /** With RETRYABLE, ses_sending_paused defers leasing across workers without spending a recipient retry. */
+  failure_code?: string | undefined;
+}
+
+export interface NewsletterWorkerAck {
 }
 
 function createBaseListNewsletterIssuesRequest(): ListNewsletterIssuesRequest {
@@ -743,6 +875,916 @@ export const NewsletterApproveRequest: MessageFns<NewsletterApproveRequest> = {
     message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
     message.expected_updated_at = object.expected_updated_at ?? undefined;
     message.fingerprint = object.fingerprint ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterTestRequest(): NewsletterTestRequest {
+  return { context: undefined, id: undefined, expected_updated_at: undefined, audience_user_type: undefined };
+}
+
+export const NewsletterTestRequest: MessageFns<NewsletterTestRequest> = {
+  encode(message: NewsletterTestRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.id !== undefined) {
+      ObjectId.encode(message.id, writer.uint32(18).fork()).join();
+    }
+    if (message.expected_updated_at !== undefined) {
+      writer.uint32(24).int64(message.expected_updated_at);
+    }
+    if (message.audience_user_type !== undefined) {
+      writer.uint32(32).int32(userTypeToNumber(message.audience_user_type));
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterTestRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterTestRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.expected_updated_at = longToNumber(reader.int64());
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.audience_user_type = userTypeFromJSON(reader.int32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterTestRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      id: isSet(object.id) ? ObjectId.fromJSON(object.id) : undefined,
+      expected_updated_at: isSet(object.expectedUpdatedAt) ? globalThis.Number(object.expectedUpdatedAt) : undefined,
+      audience_user_type: isSet(object.audienceUserType) ? userTypeFromJSON(object.audienceUserType) : undefined,
+    };
+  },
+
+  toJSON(message: NewsletterTestRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.id !== undefined) {
+      obj.id = ObjectId.toJSON(message.id);
+    }
+    if (message.expected_updated_at !== undefined) {
+      obj.expectedUpdatedAt = Math.round(message.expected_updated_at);
+    }
+    if (message.audience_user_type !== undefined) {
+      obj.audienceUserType = userTypeToJSON(message.audience_user_type);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterTestRequest>, I>>(base?: I): NewsletterTestRequest {
+    return NewsletterTestRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterTestRequest>, I>>(object: I): NewsletterTestRequest {
+    const message = createBaseNewsletterTestRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
+    message.expected_updated_at = object.expected_updated_at ?? undefined;
+    message.audience_user_type = object.audience_user_type ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterHistoryRequest(): NewsletterHistoryRequest {
+  return { context: undefined, id: undefined, page: undefined };
+}
+
+export const NewsletterHistoryRequest: MessageFns<NewsletterHistoryRequest> = {
+  encode(message: NewsletterHistoryRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.id !== undefined) {
+      ObjectId.encode(message.id, writer.uint32(18).fork()).join();
+    }
+    if (message.page !== undefined) {
+      writer.uint32(24).uint32(message.page);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterHistoryRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterHistoryRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.page = reader.uint32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterHistoryRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      id: isSet(object.id) ? ObjectId.fromJSON(object.id) : undefined,
+      page: isSet(object.page) ? globalThis.Number(object.page) : undefined,
+    };
+  },
+
+  toJSON(message: NewsletterHistoryRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.id !== undefined) {
+      obj.id = ObjectId.toJSON(message.id);
+    }
+    if (message.page !== undefined) {
+      obj.page = Math.round(message.page);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterHistoryRequest>, I>>(base?: I): NewsletterHistoryRequest {
+    return NewsletterHistoryRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterHistoryRequest>, I>>(object: I): NewsletterHistoryRequest {
+    const message = createBaseNewsletterHistoryRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
+    message.page = object.page ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterUnsubscribeRequest(): NewsletterUnsubscribeRequest {
+  return { token: undefined };
+}
+
+export const NewsletterUnsubscribeRequest: MessageFns<NewsletterUnsubscribeRequest> = {
+  encode(message: NewsletterUnsubscribeRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.token !== undefined) {
+      writer.uint32(10).string(message.token);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterUnsubscribeRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterUnsubscribeRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.token = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterUnsubscribeRequest {
+    return { token: isSet(object.token) ? globalThis.String(object.token) : undefined };
+  },
+
+  toJSON(message: NewsletterUnsubscribeRequest): unknown {
+    const obj: any = {};
+    if (message.token !== undefined) {
+      obj.token = message.token;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterUnsubscribeRequest>, I>>(base?: I): NewsletterUnsubscribeRequest {
+    return NewsletterUnsubscribeRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterUnsubscribeRequest>, I>>(object: I): NewsletterUnsubscribeRequest {
+    const message = createBaseNewsletterUnsubscribeRequest();
+    message.token = object.token ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterUnsubscribeResponse(): NewsletterUnsubscribeResponse {
+  return {};
+}
+
+export const NewsletterUnsubscribeResponse: MessageFns<NewsletterUnsubscribeResponse> = {
+  encode(_: NewsletterUnsubscribeResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterUnsubscribeResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterUnsubscribeResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(_: any): NewsletterUnsubscribeResponse {
+    return {};
+  },
+
+  toJSON(_: NewsletterUnsubscribeResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterUnsubscribeResponse>, I>>(base?: I): NewsletterUnsubscribeResponse {
+    return NewsletterUnsubscribeResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterUnsubscribeResponse>, I>>(_: I): NewsletterUnsubscribeResponse {
+    const message = createBaseNewsletterUnsubscribeResponse();
+    return message;
+  },
+};
+
+function createBaseLeaseNewsletterDeliveryRequest(): LeaseNewsletterDeliveryRequest {
+  return {};
+}
+
+export const LeaseNewsletterDeliveryRequest: MessageFns<LeaseNewsletterDeliveryRequest> = {
+  encode(_: LeaseNewsletterDeliveryRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): LeaseNewsletterDeliveryRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseLeaseNewsletterDeliveryRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(_: any): LeaseNewsletterDeliveryRequest {
+    return {};
+  },
+
+  toJSON(_: LeaseNewsletterDeliveryRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<LeaseNewsletterDeliveryRequest>, I>>(base?: I): LeaseNewsletterDeliveryRequest {
+    return LeaseNewsletterDeliveryRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<LeaseNewsletterDeliveryRequest>, I>>(_: I): LeaseNewsletterDeliveryRequest {
+    const message = createBaseLeaseNewsletterDeliveryRequest();
+    return message;
+  },
+};
+
+function createBaseNewsletterJob(): NewsletterJob {
+  return {
+    delivery_id: undefined,
+    lease_token: undefined,
+    recipient: undefined,
+    subject: undefined,
+    html: undefined,
+    text: undefined,
+    unsubscribe_url: undefined,
+  };
+}
+
+export const NewsletterJob: MessageFns<NewsletterJob> = {
+  encode(message: NewsletterJob, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.delivery_id !== undefined) {
+      writer.uint32(10).string(message.delivery_id);
+    }
+    if (message.lease_token !== undefined) {
+      writer.uint32(18).string(message.lease_token);
+    }
+    if (message.recipient !== undefined) {
+      writer.uint32(26).string(message.recipient);
+    }
+    if (message.subject !== undefined) {
+      writer.uint32(34).string(message.subject);
+    }
+    if (message.html !== undefined) {
+      writer.uint32(42).string(message.html);
+    }
+    if (message.text !== undefined) {
+      writer.uint32(50).string(message.text);
+    }
+    if (message.unsubscribe_url !== undefined) {
+      writer.uint32(58).string(message.unsubscribe_url);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterJob {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterJob();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.delivery_id = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.lease_token = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.recipient = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.subject = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.html = reader.string();
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.text = reader.string();
+          continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.unsubscribe_url = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterJob {
+    return {
+      delivery_id: isSet(object.deliveryId) ? globalThis.String(object.deliveryId) : undefined,
+      lease_token: isSet(object.leaseToken) ? globalThis.String(object.leaseToken) : undefined,
+      recipient: isSet(object.recipient) ? globalThis.String(object.recipient) : undefined,
+      subject: isSet(object.subject) ? globalThis.String(object.subject) : undefined,
+      html: isSet(object.html) ? globalThis.String(object.html) : undefined,
+      text: isSet(object.text) ? globalThis.String(object.text) : undefined,
+      unsubscribe_url: isSet(object.unsubscribeUrl) ? globalThis.String(object.unsubscribeUrl) : undefined,
+    };
+  },
+
+  toJSON(message: NewsletterJob): unknown {
+    const obj: any = {};
+    if (message.delivery_id !== undefined) {
+      obj.deliveryId = message.delivery_id;
+    }
+    if (message.lease_token !== undefined) {
+      obj.leaseToken = message.lease_token;
+    }
+    if (message.recipient !== undefined) {
+      obj.recipient = message.recipient;
+    }
+    if (message.subject !== undefined) {
+      obj.subject = message.subject;
+    }
+    if (message.html !== undefined) {
+      obj.html = message.html;
+    }
+    if (message.text !== undefined) {
+      obj.text = message.text;
+    }
+    if (message.unsubscribe_url !== undefined) {
+      obj.unsubscribeUrl = message.unsubscribe_url;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterJob>, I>>(base?: I): NewsletterJob {
+    return NewsletterJob.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterJob>, I>>(object: I): NewsletterJob {
+    const message = createBaseNewsletterJob();
+    message.delivery_id = object.delivery_id ?? undefined;
+    message.lease_token = object.lease_token ?? undefined;
+    message.recipient = object.recipient ?? undefined;
+    message.subject = object.subject ?? undefined;
+    message.html = object.html ?? undefined;
+    message.text = object.text ?? undefined;
+    message.unsubscribe_url = object.unsubscribe_url ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterLease(): NewsletterLease {
+  return { job: undefined };
+}
+
+export const NewsletterLease: MessageFns<NewsletterLease> = {
+  encode(message: NewsletterLease, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.job !== undefined) {
+      NewsletterJob.encode(message.job, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterLease {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterLease();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.job = NewsletterJob.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterLease {
+    return { job: isSet(object.job) ? NewsletterJob.fromJSON(object.job) : undefined };
+  },
+
+  toJSON(message: NewsletterLease): unknown {
+    const obj: any = {};
+    if (message.job !== undefined) {
+      obj.job = NewsletterJob.toJSON(message.job);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterLease>, I>>(base?: I): NewsletterLease {
+    return NewsletterLease.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterLease>, I>>(object: I): NewsletterLease {
+    const message = createBaseNewsletterLease();
+    message.job = (object.job !== undefined && object.job !== null) ? NewsletterJob.fromPartial(object.job) : undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterWorkerJobRequest(): NewsletterWorkerJobRequest {
+  return {
+    delivery_id: undefined,
+    lease_token: undefined,
+    provider_minimum_interval_ms: undefined,
+    provider_remaining: undefined,
+    quota_observed_at: undefined,
+  };
+}
+
+export const NewsletterWorkerJobRequest: MessageFns<NewsletterWorkerJobRequest> = {
+  encode(message: NewsletterWorkerJobRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.delivery_id !== undefined) {
+      writer.uint32(10).string(message.delivery_id);
+    }
+    if (message.lease_token !== undefined) {
+      writer.uint32(18).string(message.lease_token);
+    }
+    if (message.provider_minimum_interval_ms !== undefined) {
+      writer.uint32(24).uint64(message.provider_minimum_interval_ms);
+    }
+    if (message.provider_remaining !== undefined) {
+      writer.uint32(32).uint32(message.provider_remaining);
+    }
+    if (message.quota_observed_at !== undefined) {
+      writer.uint32(40).int64(message.quota_observed_at);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterWorkerJobRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterWorkerJobRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.delivery_id = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.lease_token = reader.string();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.provider_minimum_interval_ms = longToNumber(reader.uint64());
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.provider_remaining = reader.uint32();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.quota_observed_at = longToNumber(reader.int64());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterWorkerJobRequest {
+    return {
+      delivery_id: isSet(object.deliveryId) ? globalThis.String(object.deliveryId) : undefined,
+      lease_token: isSet(object.leaseToken) ? globalThis.String(object.leaseToken) : undefined,
+      provider_minimum_interval_ms: isSet(object.providerMinimumIntervalMs)
+        ? globalThis.Number(object.providerMinimumIntervalMs)
+        : undefined,
+      provider_remaining: isSet(object.providerRemaining) ? globalThis.Number(object.providerRemaining) : undefined,
+      quota_observed_at: isSet(object.quotaObservedAt) ? globalThis.Number(object.quotaObservedAt) : undefined,
+    };
+  },
+
+  toJSON(message: NewsletterWorkerJobRequest): unknown {
+    const obj: any = {};
+    if (message.delivery_id !== undefined) {
+      obj.deliveryId = message.delivery_id;
+    }
+    if (message.lease_token !== undefined) {
+      obj.leaseToken = message.lease_token;
+    }
+    if (message.provider_minimum_interval_ms !== undefined) {
+      obj.providerMinimumIntervalMs = Math.round(message.provider_minimum_interval_ms);
+    }
+    if (message.provider_remaining !== undefined) {
+      obj.providerRemaining = Math.round(message.provider_remaining);
+    }
+    if (message.quota_observed_at !== undefined) {
+      obj.quotaObservedAt = Math.round(message.quota_observed_at);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterWorkerJobRequest>, I>>(base?: I): NewsletterWorkerJobRequest {
+    return NewsletterWorkerJobRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterWorkerJobRequest>, I>>(object: I): NewsletterWorkerJobRequest {
+    const message = createBaseNewsletterWorkerJobRequest();
+    message.delivery_id = object.delivery_id ?? undefined;
+    message.lease_token = object.lease_token ?? undefined;
+    message.provider_minimum_interval_ms = object.provider_minimum_interval_ms ?? undefined;
+    message.provider_remaining = object.provider_remaining ?? undefined;
+    message.quota_observed_at = object.quota_observed_at ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterStart(): NewsletterStart {
+  return { allowed: undefined };
+}
+
+export const NewsletterStart: MessageFns<NewsletterStart> = {
+  encode(message: NewsletterStart, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.allowed !== undefined) {
+      writer.uint32(8).bool(message.allowed);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterStart {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterStart();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.allowed = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterStart {
+    return { allowed: isSet(object.allowed) ? globalThis.Boolean(object.allowed) : undefined };
+  },
+
+  toJSON(message: NewsletterStart): unknown {
+    const obj: any = {};
+    if (message.allowed !== undefined) {
+      obj.allowed = message.allowed;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterStart>, I>>(base?: I): NewsletterStart {
+    return NewsletterStart.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterStart>, I>>(object: I): NewsletterStart {
+    const message = createBaseNewsletterStart();
+    message.allowed = object.allowed ?? undefined;
+    return message;
+  },
+};
+
+function createBaseCompleteNewsletterDeliveryRequest(): CompleteNewsletterDeliveryRequest {
+  return {
+    delivery_id: undefined,
+    lease_token: undefined,
+    outcome: undefined,
+    provider_message_id: undefined,
+    failure_code: undefined,
+  };
+}
+
+export const CompleteNewsletterDeliveryRequest: MessageFns<CompleteNewsletterDeliveryRequest> = {
+  encode(message: CompleteNewsletterDeliveryRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.delivery_id !== undefined) {
+      writer.uint32(10).string(message.delivery_id);
+    }
+    if (message.lease_token !== undefined) {
+      writer.uint32(18).string(message.lease_token);
+    }
+    if (message.outcome !== undefined) {
+      writer.uint32(24).int32(newsletterProviderOutcomeToNumber(message.outcome));
+    }
+    if (message.provider_message_id !== undefined) {
+      writer.uint32(34).string(message.provider_message_id);
+    }
+    if (message.failure_code !== undefined) {
+      writer.uint32(42).string(message.failure_code);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CompleteNewsletterDeliveryRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCompleteNewsletterDeliveryRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.delivery_id = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.lease_token = reader.string();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.outcome = newsletterProviderOutcomeFromJSON(reader.int32());
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.provider_message_id = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.failure_code = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CompleteNewsletterDeliveryRequest {
+    return {
+      delivery_id: isSet(object.deliveryId) ? globalThis.String(object.deliveryId) : undefined,
+      lease_token: isSet(object.leaseToken) ? globalThis.String(object.leaseToken) : undefined,
+      outcome: isSet(object.outcome) ? newsletterProviderOutcomeFromJSON(object.outcome) : undefined,
+      provider_message_id: isSet(object.providerMessageId) ? globalThis.String(object.providerMessageId) : undefined,
+      failure_code: isSet(object.failureCode) ? globalThis.String(object.failureCode) : undefined,
+    };
+  },
+
+  toJSON(message: CompleteNewsletterDeliveryRequest): unknown {
+    const obj: any = {};
+    if (message.delivery_id !== undefined) {
+      obj.deliveryId = message.delivery_id;
+    }
+    if (message.lease_token !== undefined) {
+      obj.leaseToken = message.lease_token;
+    }
+    if (message.outcome !== undefined) {
+      obj.outcome = newsletterProviderOutcomeToJSON(message.outcome);
+    }
+    if (message.provider_message_id !== undefined) {
+      obj.providerMessageId = message.provider_message_id;
+    }
+    if (message.failure_code !== undefined) {
+      obj.failureCode = message.failure_code;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CompleteNewsletterDeliveryRequest>, I>>(
+    base?: I,
+  ): CompleteNewsletterDeliveryRequest {
+    return CompleteNewsletterDeliveryRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CompleteNewsletterDeliveryRequest>, I>>(
+    object: I,
+  ): CompleteNewsletterDeliveryRequest {
+    const message = createBaseCompleteNewsletterDeliveryRequest();
+    message.delivery_id = object.delivery_id ?? undefined;
+    message.lease_token = object.lease_token ?? undefined;
+    message.outcome = object.outcome ?? undefined;
+    message.provider_message_id = object.provider_message_id ?? undefined;
+    message.failure_code = object.failure_code ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterWorkerAck(): NewsletterWorkerAck {
+  return {};
+}
+
+export const NewsletterWorkerAck: MessageFns<NewsletterWorkerAck> = {
+  encode(_: NewsletterWorkerAck, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterWorkerAck {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterWorkerAck();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(_: any): NewsletterWorkerAck {
+    return {};
+  },
+
+  toJSON(_: NewsletterWorkerAck): unknown {
+    const obj: any = {};
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterWorkerAck>, I>>(base?: I): NewsletterWorkerAck {
+    return NewsletterWorkerAck.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterWorkerAck>, I>>(_: I): NewsletterWorkerAck {
+    const message = createBaseNewsletterWorkerAck();
     return message;
   },
 };

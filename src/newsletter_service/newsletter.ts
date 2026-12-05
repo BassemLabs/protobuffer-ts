@@ -173,6 +173,21 @@ export interface NewsletterAudiencePreview {
   fingerprint?: string | undefined;
 }
 
+export interface NewsletterDelivery {
+  id: ObjectId | undefined;
+  internal_test?: boolean | undefined;
+  created_at?: number | undefined;
+  queued?: number | undefined;
+  accepted?: number | undefined;
+  skipped?: number | undefined;
+  failed?: number | undefined;
+  uncertain?: number | undefined;
+}
+
+export interface NewsletterDeliveryList {
+  deliveries: NewsletterDelivery[];
+}
+
 function createBaseNewsletterVariant(): NewsletterVariant {
   return {
     audience_user_type: undefined,
@@ -1270,6 +1285,240 @@ export const NewsletterAudiencePreview: MessageFns<NewsletterAudiencePreview> = 
     message.suppressed = object.suppressed ?? undefined;
     message.missing_email = object.missing_email ?? undefined;
     message.fingerprint = object.fingerprint ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterDelivery(): NewsletterDelivery {
+  return {
+    id: undefined,
+    internal_test: undefined,
+    created_at: undefined,
+    queued: undefined,
+    accepted: undefined,
+    skipped: undefined,
+    failed: undefined,
+    uncertain: undefined,
+  };
+}
+
+export const NewsletterDelivery: MessageFns<NewsletterDelivery> = {
+  encode(message: NewsletterDelivery, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== undefined) {
+      ObjectId.encode(message.id, writer.uint32(10).fork()).join();
+    }
+    if (message.internal_test !== undefined) {
+      writer.uint32(16).bool(message.internal_test);
+    }
+    if (message.created_at !== undefined) {
+      writer.uint32(32).int64(message.created_at);
+    }
+    if (message.queued !== undefined) {
+      writer.uint32(40).uint32(message.queued);
+    }
+    if (message.accepted !== undefined) {
+      writer.uint32(48).uint32(message.accepted);
+    }
+    if (message.skipped !== undefined) {
+      writer.uint32(56).uint32(message.skipped);
+    }
+    if (message.failed !== undefined) {
+      writer.uint32(64).uint32(message.failed);
+    }
+    if (message.uncertain !== undefined) {
+      writer.uint32(72).uint32(message.uncertain);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterDelivery {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterDelivery();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.internal_test = reader.bool();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.created_at = longToNumber(reader.int64());
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.queued = reader.uint32();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.accepted = reader.uint32();
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.skipped = reader.uint32();
+          continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.failed = reader.uint32();
+          continue;
+        case 9:
+          if (tag !== 72) {
+            break;
+          }
+
+          message.uncertain = reader.uint32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterDelivery {
+    return {
+      id: isSet(object.id) ? ObjectId.fromJSON(object.id) : undefined,
+      internal_test: isSet(object.internalTest) ? globalThis.Boolean(object.internalTest) : undefined,
+      created_at: isSet(object.createdAt) ? globalThis.Number(object.createdAt) : undefined,
+      queued: isSet(object.queued) ? globalThis.Number(object.queued) : undefined,
+      accepted: isSet(object.accepted) ? globalThis.Number(object.accepted) : undefined,
+      skipped: isSet(object.skipped) ? globalThis.Number(object.skipped) : undefined,
+      failed: isSet(object.failed) ? globalThis.Number(object.failed) : undefined,
+      uncertain: isSet(object.uncertain) ? globalThis.Number(object.uncertain) : undefined,
+    };
+  },
+
+  toJSON(message: NewsletterDelivery): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = ObjectId.toJSON(message.id);
+    }
+    if (message.internal_test !== undefined) {
+      obj.internalTest = message.internal_test;
+    }
+    if (message.created_at !== undefined) {
+      obj.createdAt = Math.round(message.created_at);
+    }
+    if (message.queued !== undefined) {
+      obj.queued = Math.round(message.queued);
+    }
+    if (message.accepted !== undefined) {
+      obj.accepted = Math.round(message.accepted);
+    }
+    if (message.skipped !== undefined) {
+      obj.skipped = Math.round(message.skipped);
+    }
+    if (message.failed !== undefined) {
+      obj.failed = Math.round(message.failed);
+    }
+    if (message.uncertain !== undefined) {
+      obj.uncertain = Math.round(message.uncertain);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterDelivery>, I>>(base?: I): NewsletterDelivery {
+    return NewsletterDelivery.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterDelivery>, I>>(object: I): NewsletterDelivery {
+    const message = createBaseNewsletterDelivery();
+    message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
+    message.internal_test = object.internal_test ?? undefined;
+    message.created_at = object.created_at ?? undefined;
+    message.queued = object.queued ?? undefined;
+    message.accepted = object.accepted ?? undefined;
+    message.skipped = object.skipped ?? undefined;
+    message.failed = object.failed ?? undefined;
+    message.uncertain = object.uncertain ?? undefined;
+    return message;
+  },
+};
+
+function createBaseNewsletterDeliveryList(): NewsletterDeliveryList {
+  return { deliveries: [] };
+}
+
+export const NewsletterDeliveryList: MessageFns<NewsletterDeliveryList> = {
+  encode(message: NewsletterDeliveryList, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.deliveries) {
+      NewsletterDelivery.encode(v!, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NewsletterDeliveryList {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseNewsletterDeliveryList();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.deliveries.push(NewsletterDelivery.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): NewsletterDeliveryList {
+    return {
+      deliveries: globalThis.Array.isArray(object?.deliveries)
+        ? object.deliveries.map((e: any) => NewsletterDelivery.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: NewsletterDeliveryList): unknown {
+    const obj: any = {};
+    if (message.deliveries?.length) {
+      obj.deliveries = message.deliveries.map((e) => NewsletterDelivery.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<NewsletterDeliveryList>, I>>(base?: I): NewsletterDeliveryList {
+    return NewsletterDeliveryList.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NewsletterDeliveryList>, I>>(object: I): NewsletterDeliveryList {
+    const message = createBaseNewsletterDeliveryList();
+    message.deliveries = object.deliveries?.map((e) => NewsletterDelivery.fromPartial(e)) || [];
     return message;
   },
 };

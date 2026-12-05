@@ -5,7 +5,7 @@
 //   protoc               unknown
 // source: newsletter_service/newsletter.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.NewsletterAudiencePreview = exports.NewsletterAudienceGroup = exports.NewsletterPublishingOptions = exports.NewsletterOrganization = exports.NewsletterAudience = exports.NewsletterEmailPreview = exports.NewsletterIssueList = exports.NewsletterIssueSummary = exports.NewsletterIssue = exports.NewsletterContent = exports.NewsletterVariant = exports.NewsletterStatus = exports.protobufPackage = void 0;
+exports.NewsletterDeliveryList = exports.NewsletterDelivery = exports.NewsletterAudiencePreview = exports.NewsletterAudienceGroup = exports.NewsletterPublishingOptions = exports.NewsletterOrganization = exports.NewsletterAudience = exports.NewsletterEmailPreview = exports.NewsletterIssueList = exports.NewsletterIssueSummary = exports.NewsletterIssue = exports.NewsletterContent = exports.NewsletterVariant = exports.NewsletterStatus = exports.protobufPackage = void 0;
 exports.newsletterStatusFromJSON = newsletterStatusFromJSON;
 exports.newsletterStatusToJSON = newsletterStatusToJSON;
 exports.newsletterStatusToNumber = newsletterStatusToNumber;
@@ -1080,6 +1080,219 @@ exports.NewsletterAudiencePreview = {
         message.suppressed = object.suppressed ?? undefined;
         message.missing_email = object.missing_email ?? undefined;
         message.fingerprint = object.fingerprint ?? undefined;
+        return message;
+    },
+};
+function createBaseNewsletterDelivery() {
+    return {
+        id: undefined,
+        internal_test: undefined,
+        created_at: undefined,
+        queued: undefined,
+        accepted: undefined,
+        skipped: undefined,
+        failed: undefined,
+        uncertain: undefined,
+    };
+}
+exports.NewsletterDelivery = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.id !== undefined) {
+            object_id_1.ObjectId.encode(message.id, writer.uint32(10).fork()).join();
+        }
+        if (message.internal_test !== undefined) {
+            writer.uint32(16).bool(message.internal_test);
+        }
+        if (message.created_at !== undefined) {
+            writer.uint32(32).int64(message.created_at);
+        }
+        if (message.queued !== undefined) {
+            writer.uint32(40).uint32(message.queued);
+        }
+        if (message.accepted !== undefined) {
+            writer.uint32(48).uint32(message.accepted);
+        }
+        if (message.skipped !== undefined) {
+            writer.uint32(56).uint32(message.skipped);
+        }
+        if (message.failed !== undefined) {
+            writer.uint32(64).uint32(message.failed);
+        }
+        if (message.uncertain !== undefined) {
+            writer.uint32(72).uint32(message.uncertain);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseNewsletterDelivery();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 16) {
+                        break;
+                    }
+                    message.internal_test = reader.bool();
+                    continue;
+                case 4:
+                    if (tag !== 32) {
+                        break;
+                    }
+                    message.created_at = longToNumber(reader.int64());
+                    continue;
+                case 5:
+                    if (tag !== 40) {
+                        break;
+                    }
+                    message.queued = reader.uint32();
+                    continue;
+                case 6:
+                    if (tag !== 48) {
+                        break;
+                    }
+                    message.accepted = reader.uint32();
+                    continue;
+                case 7:
+                    if (tag !== 56) {
+                        break;
+                    }
+                    message.skipped = reader.uint32();
+                    continue;
+                case 8:
+                    if (tag !== 64) {
+                        break;
+                    }
+                    message.failed = reader.uint32();
+                    continue;
+                case 9:
+                    if (tag !== 72) {
+                        break;
+                    }
+                    message.uncertain = reader.uint32();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            id: isSet(object.id) ? object_id_1.ObjectId.fromJSON(object.id) : undefined,
+            internal_test: isSet(object.internalTest) ? globalThis.Boolean(object.internalTest) : undefined,
+            created_at: isSet(object.createdAt) ? globalThis.Number(object.createdAt) : undefined,
+            queued: isSet(object.queued) ? globalThis.Number(object.queued) : undefined,
+            accepted: isSet(object.accepted) ? globalThis.Number(object.accepted) : undefined,
+            skipped: isSet(object.skipped) ? globalThis.Number(object.skipped) : undefined,
+            failed: isSet(object.failed) ? globalThis.Number(object.failed) : undefined,
+            uncertain: isSet(object.uncertain) ? globalThis.Number(object.uncertain) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.id !== undefined) {
+            obj.id = object_id_1.ObjectId.toJSON(message.id);
+        }
+        if (message.internal_test !== undefined) {
+            obj.internalTest = message.internal_test;
+        }
+        if (message.created_at !== undefined) {
+            obj.createdAt = Math.round(message.created_at);
+        }
+        if (message.queued !== undefined) {
+            obj.queued = Math.round(message.queued);
+        }
+        if (message.accepted !== undefined) {
+            obj.accepted = Math.round(message.accepted);
+        }
+        if (message.skipped !== undefined) {
+            obj.skipped = Math.round(message.skipped);
+        }
+        if (message.failed !== undefined) {
+            obj.failed = Math.round(message.failed);
+        }
+        if (message.uncertain !== undefined) {
+            obj.uncertain = Math.round(message.uncertain);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.NewsletterDelivery.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseNewsletterDelivery();
+        message.id = (object.id !== undefined && object.id !== null) ? object_id_1.ObjectId.fromPartial(object.id) : undefined;
+        message.internal_test = object.internal_test ?? undefined;
+        message.created_at = object.created_at ?? undefined;
+        message.queued = object.queued ?? undefined;
+        message.accepted = object.accepted ?? undefined;
+        message.skipped = object.skipped ?? undefined;
+        message.failed = object.failed ?? undefined;
+        message.uncertain = object.uncertain ?? undefined;
+        return message;
+    },
+};
+function createBaseNewsletterDeliveryList() {
+    return { deliveries: [] };
+}
+exports.NewsletterDeliveryList = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        for (const v of message.deliveries) {
+            exports.NewsletterDelivery.encode(v, writer.uint32(10).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseNewsletterDeliveryList();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.deliveries.push(exports.NewsletterDelivery.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            deliveries: globalThis.Array.isArray(object?.deliveries)
+                ? object.deliveries.map((e) => exports.NewsletterDelivery.fromJSON(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.deliveries?.length) {
+            obj.deliveries = message.deliveries.map((e) => exports.NewsletterDelivery.toJSON(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.NewsletterDeliveryList.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseNewsletterDeliveryList();
+        message.deliveries = object.deliveries?.map((e) => exports.NewsletterDelivery.fromPartial(e)) || [];
         return message;
     },
 };

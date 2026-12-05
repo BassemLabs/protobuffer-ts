@@ -176,6 +176,14 @@ export interface CheckNewsletterPreparationRequest {
 export interface CheckNewsletterPreparationResponse {
     allowed?: boolean | undefined;
 }
+export interface CheckNewsletterTestRecipientRequest {
+    context: RequestContext | undefined;
+    staff_id: ObjectId | undefined;
+    email?: string | undefined;
+}
+export interface CheckNewsletterTestRecipientResponse {
+    allowed?: boolean | undefined;
+}
 export declare const CreateUserRequest: MessageFns<CreateUserRequest>;
 export declare const UpdateProfileRequest: MessageFns<UpdateProfileRequest>;
 export declare const UpdateStatusRequest: MessageFns<UpdateStatusRequest>;
@@ -198,6 +206,8 @@ export declare const SetNewsletterPermissionsRequest: MessageFns<SetNewsletterPe
 export declare const NewsletterSchoolYearScope: MessageFns<NewsletterSchoolYearScope>;
 export declare const CheckNewsletterPreparationRequest: MessageFns<CheckNewsletterPreparationRequest>;
 export declare const CheckNewsletterPreparationResponse: MessageFns<CheckNewsletterPreparationResponse>;
+export declare const CheckNewsletterTestRecipientRequest: MessageFns<CheckNewsletterTestRecipientRequest>;
+export declare const CheckNewsletterTestRecipientResponse: MessageFns<CheckNewsletterTestRecipientResponse>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 export type DeepPartial<T> = T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>> : T extends {} ? {
     [K in keyof T]?: DeepPartial<T[K]>;

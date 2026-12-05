@@ -80,6 +80,19 @@ export interface NewsletterAudiencePreview {
     missing_email?: number | undefined;
     fingerprint?: string | undefined;
 }
+export interface NewsletterDelivery {
+    id: ObjectId | undefined;
+    internal_test?: boolean | undefined;
+    created_at?: number | undefined;
+    queued?: number | undefined;
+    accepted?: number | undefined;
+    skipped?: number | undefined;
+    failed?: number | undefined;
+    uncertain?: number | undefined;
+}
+export interface NewsletterDeliveryList {
+    deliveries: NewsletterDelivery[];
+}
 export declare const NewsletterVariant: MessageFns<NewsletterVariant>;
 export declare const NewsletterContent: MessageFns<NewsletterContent>;
 export declare const NewsletterIssue: MessageFns<NewsletterIssue>;
@@ -91,6 +104,8 @@ export declare const NewsletterOrganization: MessageFns<NewsletterOrganization>;
 export declare const NewsletterPublishingOptions: MessageFns<NewsletterPublishingOptions>;
 export declare const NewsletterAudienceGroup: MessageFns<NewsletterAudienceGroup>;
 export declare const NewsletterAudiencePreview: MessageFns<NewsletterAudiencePreview>;
+export declare const NewsletterDelivery: MessageFns<NewsletterDelivery>;
+export declare const NewsletterDeliveryList: MessageFns<NewsletterDeliveryList>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 export type DeepPartial<T> = T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>> : T extends {} ? {
     [K in keyof T]?: DeepPartial<T[K]>;

@@ -5,7 +5,7 @@
 //   protoc               unknown
 // source: organization_service/bassem_labs_staff_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CheckNewsletterPreparationResponse = exports.CheckNewsletterPreparationRequest = exports.NewsletterSchoolYearScope = exports.SetNewsletterPermissionsRequest = exports.RefreshStaffStoreDownloadReportsRequest = exports.StaffStoreDownloadSummary = exports.StaffStoreDownloadProvider = exports.StaffStoreDownloadTotal = exports.StaffStoreReportCoverage = exports.StaffUsageSummary = exports.StaffOrganizationUsage = exports.CompleteStaffGooglePlayConsentRequest = exports.StaffGooglePlayConsent = exports.StaffStoreReportingState = exports.StaffStoreReportingRequest = exports.GetUsersResponse = exports.GetUsersRequest = exports.GetUserByEmailRequest = exports.GetUserByIdRequest = exports.UpdateStatusRequest = exports.UpdateProfileRequest = exports.CreateUserRequest = exports.StaffStoreDownloadStatus = exports.StaffStoreDownloadMetric = exports.StaffStoreReportProvider = exports.protobufPackage = void 0;
+exports.CheckNewsletterTestRecipientResponse = exports.CheckNewsletterTestRecipientRequest = exports.CheckNewsletterPreparationResponse = exports.CheckNewsletterPreparationRequest = exports.NewsletterSchoolYearScope = exports.SetNewsletterPermissionsRequest = exports.RefreshStaffStoreDownloadReportsRequest = exports.StaffStoreDownloadSummary = exports.StaffStoreDownloadProvider = exports.StaffStoreDownloadTotal = exports.StaffStoreReportCoverage = exports.StaffUsageSummary = exports.StaffOrganizationUsage = exports.CompleteStaffGooglePlayConsentRequest = exports.StaffGooglePlayConsent = exports.StaffStoreReportingState = exports.StaffStoreReportingRequest = exports.GetUsersResponse = exports.GetUsersRequest = exports.GetUserByEmailRequest = exports.GetUserByIdRequest = exports.UpdateStatusRequest = exports.UpdateProfileRequest = exports.CreateUserRequest = exports.StaffStoreDownloadStatus = exports.StaffStoreDownloadMetric = exports.StaffStoreReportProvider = exports.protobufPackage = void 0;
 exports.staffStoreReportProviderFromJSON = staffStoreReportProviderFromJSON;
 exports.staffStoreReportProviderToJSON = staffStoreReportProviderToJSON;
 exports.staffStoreReportProviderToNumber = staffStoreReportProviderToNumber;
@@ -2101,6 +2101,140 @@ exports.CheckNewsletterPreparationResponse = {
     },
     fromPartial(object) {
         const message = createBaseCheckNewsletterPreparationResponse();
+        message.allowed = object.allowed ?? undefined;
+        return message;
+    },
+};
+function createBaseCheckNewsletterTestRecipientRequest() {
+    return { context: undefined, staff_id: undefined, email: undefined };
+}
+exports.CheckNewsletterTestRecipientRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.staff_id !== undefined) {
+            object_id_1.ObjectId.encode(message.staff_id, writer.uint32(18).fork()).join();
+        }
+        if (message.email !== undefined) {
+            writer.uint32(26).string(message.email);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseCheckNewsletterTestRecipientRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.staff_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.email = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            staff_id: isSet(object.staffId) ? object_id_1.ObjectId.fromJSON(object.staffId) : undefined,
+            email: isSet(object.email) ? globalThis.String(object.email) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.staff_id !== undefined) {
+            obj.staffId = object_id_1.ObjectId.toJSON(message.staff_id);
+        }
+        if (message.email !== undefined) {
+            obj.email = message.email;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.CheckNewsletterTestRecipientRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseCheckNewsletterTestRecipientRequest();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.staff_id = (object.staff_id !== undefined && object.staff_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.staff_id)
+            : undefined;
+        message.email = object.email ?? undefined;
+        return message;
+    },
+};
+function createBaseCheckNewsletterTestRecipientResponse() {
+    return { allowed: undefined };
+}
+exports.CheckNewsletterTestRecipientResponse = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.allowed !== undefined) {
+            writer.uint32(8).bool(message.allowed);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseCheckNewsletterTestRecipientResponse();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 8) {
+                        break;
+                    }
+                    message.allowed = reader.bool();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return { allowed: isSet(object.allowed) ? globalThis.Boolean(object.allowed) : undefined };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.allowed !== undefined) {
+            obj.allowed = message.allowed;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.CheckNewsletterTestRecipientResponse.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseCheckNewsletterTestRecipientResponse();
         message.allowed = object.allowed ?? undefined;
         return message;
     },

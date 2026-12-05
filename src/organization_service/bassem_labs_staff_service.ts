@@ -404,6 +404,16 @@ export interface CheckNewsletterPreparationResponse {
   allowed?: boolean | undefined;
 }
 
+export interface CheckNewsletterTestRecipientRequest {
+  context: RequestContext | undefined;
+  staff_id: ObjectId | undefined;
+  email?: string | undefined;
+}
+
+export interface CheckNewsletterTestRecipientResponse {
+  allowed?: boolean | undefined;
+}
+
 function createBaseCreateUserRequest(): CreateUserRequest {
   return {
     context: undefined,
@@ -2554,6 +2564,164 @@ export const CheckNewsletterPreparationResponse: MessageFns<CheckNewsletterPrepa
     object: I,
   ): CheckNewsletterPreparationResponse {
     const message = createBaseCheckNewsletterPreparationResponse();
+    message.allowed = object.allowed ?? undefined;
+    return message;
+  },
+};
+
+function createBaseCheckNewsletterTestRecipientRequest(): CheckNewsletterTestRecipientRequest {
+  return { context: undefined, staff_id: undefined, email: undefined };
+}
+
+export const CheckNewsletterTestRecipientRequest: MessageFns<CheckNewsletterTestRecipientRequest> = {
+  encode(message: CheckNewsletterTestRecipientRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.staff_id !== undefined) {
+      ObjectId.encode(message.staff_id, writer.uint32(18).fork()).join();
+    }
+    if (message.email !== undefined) {
+      writer.uint32(26).string(message.email);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CheckNewsletterTestRecipientRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCheckNewsletterTestRecipientRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.staff_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.email = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CheckNewsletterTestRecipientRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      staff_id: isSet(object.staffId) ? ObjectId.fromJSON(object.staffId) : undefined,
+      email: isSet(object.email) ? globalThis.String(object.email) : undefined,
+    };
+  },
+
+  toJSON(message: CheckNewsletterTestRecipientRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.staff_id !== undefined) {
+      obj.staffId = ObjectId.toJSON(message.staff_id);
+    }
+    if (message.email !== undefined) {
+      obj.email = message.email;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CheckNewsletterTestRecipientRequest>, I>>(
+    base?: I,
+  ): CheckNewsletterTestRecipientRequest {
+    return CheckNewsletterTestRecipientRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CheckNewsletterTestRecipientRequest>, I>>(
+    object: I,
+  ): CheckNewsletterTestRecipientRequest {
+    const message = createBaseCheckNewsletterTestRecipientRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.staff_id = (object.staff_id !== undefined && object.staff_id !== null)
+      ? ObjectId.fromPartial(object.staff_id)
+      : undefined;
+    message.email = object.email ?? undefined;
+    return message;
+  },
+};
+
+function createBaseCheckNewsletterTestRecipientResponse(): CheckNewsletterTestRecipientResponse {
+  return { allowed: undefined };
+}
+
+export const CheckNewsletterTestRecipientResponse: MessageFns<CheckNewsletterTestRecipientResponse> = {
+  encode(message: CheckNewsletterTestRecipientResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.allowed !== undefined) {
+      writer.uint32(8).bool(message.allowed);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CheckNewsletterTestRecipientResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCheckNewsletterTestRecipientResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.allowed = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CheckNewsletterTestRecipientResponse {
+    return { allowed: isSet(object.allowed) ? globalThis.Boolean(object.allowed) : undefined };
+  },
+
+  toJSON(message: CheckNewsletterTestRecipientResponse): unknown {
+    const obj: any = {};
+    if (message.allowed !== undefined) {
+      obj.allowed = message.allowed;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CheckNewsletterTestRecipientResponse>, I>>(
+    base?: I,
+  ): CheckNewsletterTestRecipientResponse {
+    return CheckNewsletterTestRecipientResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CheckNewsletterTestRecipientResponse>, I>>(
+    object: I,
+  ): CheckNewsletterTestRecipientResponse {
+    const message = createBaseCheckNewsletterTestRecipientResponse();
     message.allowed = object.allowed ?? undefined;
     return message;
   },
