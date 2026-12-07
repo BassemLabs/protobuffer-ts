@@ -46,6 +46,7 @@ var EmailTemplateKey;
     /** PAYMENT_REMINDER_EMAIL - Tuition payment reminder template */
     EmailTemplateKey["PAYMENT_REMINDER_EMAIL"] = "PAYMENT_REMINDER_EMAIL";
     EmailTemplateKey["ORGANIZATION_SETUP_INVITATION_EMAIL"] = "ORGANIZATION_SETUP_INVITATION_EMAIL";
+    EmailTemplateKey["MARKBOOK_PUBLISHED_EMAIL"] = "MARKBOOK_PUBLISHED_EMAIL";
     EmailTemplateKey["UNRECOGNIZED"] = "UNRECOGNIZED";
 })(EmailTemplateKey || (exports.EmailTemplateKey = EmailTemplateKey = {}));
 function emailTemplateKeyFromJSON(object) {
@@ -116,6 +117,9 @@ function emailTemplateKeyFromJSON(object) {
         case 22:
         case "ORGANIZATION_SETUP_INVITATION_EMAIL":
             return EmailTemplateKey.ORGANIZATION_SETUP_INVITATION_EMAIL;
+        case 23:
+        case "MARKBOOK_PUBLISHED_EMAIL":
+            return EmailTemplateKey.MARKBOOK_PUBLISHED_EMAIL;
         case -1:
         case "UNRECOGNIZED":
         default:
@@ -168,6 +172,8 @@ function emailTemplateKeyToJSON(object) {
             return "PAYMENT_REMINDER_EMAIL";
         case EmailTemplateKey.ORGANIZATION_SETUP_INVITATION_EMAIL:
             return "ORGANIZATION_SETUP_INVITATION_EMAIL";
+        case EmailTemplateKey.MARKBOOK_PUBLISHED_EMAIL:
+            return "MARKBOOK_PUBLISHED_EMAIL";
         case EmailTemplateKey.UNRECOGNIZED:
         default:
             return "UNRECOGNIZED";
@@ -219,6 +225,8 @@ function emailTemplateKeyToNumber(object) {
             return 21;
         case EmailTemplateKey.ORGANIZATION_SETUP_INVITATION_EMAIL:
             return 22;
+        case EmailTemplateKey.MARKBOOK_PUBLISHED_EMAIL:
+            return 23;
         case EmailTemplateKey.UNRECOGNIZED:
         default:
             return -1;

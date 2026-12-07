@@ -33,6 +33,7 @@ export declare enum EmailTemplateKey {
     /** PAYMENT_REMINDER_EMAIL - Tuition payment reminder template */
     PAYMENT_REMINDER_EMAIL = "PAYMENT_REMINDER_EMAIL",
     ORGANIZATION_SETUP_INVITATION_EMAIL = "ORGANIZATION_SETUP_INVITATION_EMAIL",
+    MARKBOOK_PUBLISHED_EMAIL = "MARKBOOK_PUBLISHED_EMAIL",
     UNRECOGNIZED = "UNRECOGNIZED"
 }
 export declare function emailTemplateKeyFromJSON(object: any): EmailTemplateKey;
