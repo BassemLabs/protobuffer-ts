@@ -33,6 +33,11 @@ export interface ListIncidentReportsResponse {
   incidents: IncidentReport[];
 }
 
+export interface GetIncidentParentEmailDraftRequest {
+  context: RequestContext | undefined;
+  incident_id: ObjectId | undefined;
+}
+
 function createBaseCreateIncidentReportRequest(): CreateIncidentReportRequest {
   return { context: undefined, student_id: undefined, report: undefined };
 }
@@ -358,6 +363,88 @@ export const ListIncidentReportsResponse: MessageFns<ListIncidentReportsResponse
   fromPartial<I extends Exact<DeepPartial<ListIncidentReportsResponse>, I>>(object: I): ListIncidentReportsResponse {
     const message = createBaseListIncidentReportsResponse();
     message.incidents = object.incidents?.map((e) => IncidentReport.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseGetIncidentParentEmailDraftRequest(): GetIncidentParentEmailDraftRequest {
+  return { context: undefined, incident_id: undefined };
+}
+
+export const GetIncidentParentEmailDraftRequest: MessageFns<GetIncidentParentEmailDraftRequest> = {
+  encode(message: GetIncidentParentEmailDraftRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.incident_id !== undefined) {
+      ObjectId.encode(message.incident_id, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetIncidentParentEmailDraftRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetIncidentParentEmailDraftRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.incident_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetIncidentParentEmailDraftRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      incident_id: isSet(object.incidentId) ? ObjectId.fromJSON(object.incidentId) : undefined,
+    };
+  },
+
+  toJSON(message: GetIncidentParentEmailDraftRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.incident_id !== undefined) {
+      obj.incidentId = ObjectId.toJSON(message.incident_id);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetIncidentParentEmailDraftRequest>, I>>(
+    base?: I,
+  ): GetIncidentParentEmailDraftRequest {
+    return GetIncidentParentEmailDraftRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetIncidentParentEmailDraftRequest>, I>>(
+    object: I,
+  ): GetIncidentParentEmailDraftRequest {
+    const message = createBaseGetIncidentParentEmailDraftRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.incident_id = (object.incident_id !== undefined && object.incident_id !== null)
+      ? ObjectId.fromPartial(object.incident_id)
+      : undefined;
     return message;
   },
 };

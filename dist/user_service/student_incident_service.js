@@ -5,7 +5,7 @@
 //   protoc               unknown
 // source: user_service/student_incident_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ListIncidentReportsResponse = exports.ListIncidentReportsRequest = exports.UpdateIncidentReportRequest = exports.CreateIncidentReportRequest = exports.protobufPackage = void 0;
+exports.GetIncidentParentEmailDraftRequest = exports.ListIncidentReportsResponse = exports.ListIncidentReportsRequest = exports.UpdateIncidentReportRequest = exports.CreateIncidentReportRequest = exports.protobufPackage = void 0;
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
 const object_id_1 = require("../utils/object_id");
@@ -305,6 +305,76 @@ exports.ListIncidentReportsResponse = {
     fromPartial(object) {
         const message = createBaseListIncidentReportsResponse();
         message.incidents = object.incidents?.map((e) => student_incident_1.IncidentReport.fromPartial(e)) || [];
+        return message;
+    },
+};
+function createBaseGetIncidentParentEmailDraftRequest() {
+    return { context: undefined, incident_id: undefined };
+}
+exports.GetIncidentParentEmailDraftRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.incident_id !== undefined) {
+            object_id_1.ObjectId.encode(message.incident_id, writer.uint32(18).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseGetIncidentParentEmailDraftRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.incident_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            incident_id: isSet(object.incidentId) ? object_id_1.ObjectId.fromJSON(object.incidentId) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.incident_id !== undefined) {
+            obj.incidentId = object_id_1.ObjectId.toJSON(message.incident_id);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.GetIncidentParentEmailDraftRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseGetIncidentParentEmailDraftRequest();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.incident_id = (object.incident_id !== undefined && object.incident_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.incident_id)
+            : undefined;
         return message;
     },
 };

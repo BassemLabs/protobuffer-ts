@@ -47,6 +47,7 @@ var EmailTemplateKey;
     EmailTemplateKey["PAYMENT_REMINDER_EMAIL"] = "PAYMENT_REMINDER_EMAIL";
     EmailTemplateKey["ORGANIZATION_SETUP_INVITATION_EMAIL"] = "ORGANIZATION_SETUP_INVITATION_EMAIL";
     EmailTemplateKey["MARKBOOK_PUBLISHED_EMAIL"] = "MARKBOOK_PUBLISHED_EMAIL";
+    EmailTemplateKey["INCIDENT_PARENT_EMAIL"] = "INCIDENT_PARENT_EMAIL";
     EmailTemplateKey["UNRECOGNIZED"] = "UNRECOGNIZED";
 })(EmailTemplateKey || (exports.EmailTemplateKey = EmailTemplateKey = {}));
 function emailTemplateKeyFromJSON(object) {
@@ -120,6 +121,9 @@ function emailTemplateKeyFromJSON(object) {
         case 23:
         case "MARKBOOK_PUBLISHED_EMAIL":
             return EmailTemplateKey.MARKBOOK_PUBLISHED_EMAIL;
+        case 24:
+        case "INCIDENT_PARENT_EMAIL":
+            return EmailTemplateKey.INCIDENT_PARENT_EMAIL;
         case -1:
         case "UNRECOGNIZED":
         default:
@@ -174,6 +178,8 @@ function emailTemplateKeyToJSON(object) {
             return "ORGANIZATION_SETUP_INVITATION_EMAIL";
         case EmailTemplateKey.MARKBOOK_PUBLISHED_EMAIL:
             return "MARKBOOK_PUBLISHED_EMAIL";
+        case EmailTemplateKey.INCIDENT_PARENT_EMAIL:
+            return "INCIDENT_PARENT_EMAIL";
         case EmailTemplateKey.UNRECOGNIZED:
         default:
             return "UNRECOGNIZED";
@@ -227,6 +233,8 @@ function emailTemplateKeyToNumber(object) {
             return 22;
         case EmailTemplateKey.MARKBOOK_PUBLISHED_EMAIL:
             return 23;
+        case EmailTemplateKey.INCIDENT_PARENT_EMAIL:
+            return 24;
         case EmailTemplateKey.UNRECOGNIZED:
         default:
             return -1;

@@ -51,6 +51,11 @@ export interface IncidentParentEmail {
   failed?: boolean | undefined;
 }
 
+export interface IncidentParentEmailDraft {
+  subject?: string | undefined;
+  body?: string | undefined;
+}
+
 function createBaseIncidentPerson(): IncidentPerson {
   return { id: undefined, display_name: undefined };
 }
@@ -696,6 +701,80 @@ export const IncidentParentEmail: MessageFns<IncidentParentEmail> = {
       : undefined;
     message.recipients = object.recipients?.map((e) => IncidentPerson.fromPartial(e)) || [];
     message.failed = object.failed ?? undefined;
+    return message;
+  },
+};
+
+function createBaseIncidentParentEmailDraft(): IncidentParentEmailDraft {
+  return { subject: undefined, body: undefined };
+}
+
+export const IncidentParentEmailDraft: MessageFns<IncidentParentEmailDraft> = {
+  encode(message: IncidentParentEmailDraft, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.subject !== undefined) {
+      writer.uint32(10).string(message.subject);
+    }
+    if (message.body !== undefined) {
+      writer.uint32(18).string(message.body);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): IncidentParentEmailDraft {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseIncidentParentEmailDraft();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.subject = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.body = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): IncidentParentEmailDraft {
+    return {
+      subject: isSet(object.subject) ? globalThis.String(object.subject) : undefined,
+      body: isSet(object.body) ? globalThis.String(object.body) : undefined,
+    };
+  },
+
+  toJSON(message: IncidentParentEmailDraft): unknown {
+    const obj: any = {};
+    if (message.subject !== undefined) {
+      obj.subject = message.subject;
+    }
+    if (message.body !== undefined) {
+      obj.body = message.body;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<IncidentParentEmailDraft>, I>>(base?: I): IncidentParentEmailDraft {
+    return IncidentParentEmailDraft.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<IncidentParentEmailDraft>, I>>(object: I): IncidentParentEmailDraft {
+    const message = createBaseIncidentParentEmailDraft();
+    message.subject = object.subject ?? undefined;
+    message.body = object.body ?? undefined;
     return message;
   },
 };

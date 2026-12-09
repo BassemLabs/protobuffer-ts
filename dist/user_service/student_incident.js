@@ -5,7 +5,7 @@
 //   protoc               unknown
 // source: user_service/student_incident.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.IncidentParentEmail = exports.IncidentReport = exports.IncidentReportInput = exports.IncidentPerson = exports.protobufPackage = void 0;
+exports.IncidentParentEmailDraft = exports.IncidentParentEmail = exports.IncidentReport = exports.IncidentReportInput = exports.IncidentPerson = exports.protobufPackage = void 0;
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
 const timestamp_1 = require("../google/protobuf/timestamp");
@@ -605,6 +605,72 @@ exports.IncidentParentEmail = {
             : undefined;
         message.recipients = object.recipients?.map((e) => exports.IncidentPerson.fromPartial(e)) || [];
         message.failed = object.failed ?? undefined;
+        return message;
+    },
+};
+function createBaseIncidentParentEmailDraft() {
+    return { subject: undefined, body: undefined };
+}
+exports.IncidentParentEmailDraft = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.subject !== undefined) {
+            writer.uint32(10).string(message.subject);
+        }
+        if (message.body !== undefined) {
+            writer.uint32(18).string(message.body);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseIncidentParentEmailDraft();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.subject = reader.string();
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.body = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            subject: isSet(object.subject) ? globalThis.String(object.subject) : undefined,
+            body: isSet(object.body) ? globalThis.String(object.body) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.subject !== undefined) {
+            obj.subject = message.subject;
+        }
+        if (message.body !== undefined) {
+            obj.body = message.body;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.IncidentParentEmailDraft.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseIncidentParentEmailDraft();
+        message.subject = object.subject ?? undefined;
+        message.body = object.body ?? undefined;
         return message;
     },
 };

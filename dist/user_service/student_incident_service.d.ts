@@ -20,10 +20,15 @@ export interface ListIncidentReportsRequest {
 export interface ListIncidentReportsResponse {
     incidents: IncidentReport[];
 }
+export interface GetIncidentParentEmailDraftRequest {
+    context: RequestContext | undefined;
+    incident_id: ObjectId | undefined;
+}
 export declare const CreateIncidentReportRequest: MessageFns<CreateIncidentReportRequest>;
 export declare const UpdateIncidentReportRequest: MessageFns<UpdateIncidentReportRequest>;
 export declare const ListIncidentReportsRequest: MessageFns<ListIncidentReportsRequest>;
 export declare const ListIncidentReportsResponse: MessageFns<ListIncidentReportsResponse>;
+export declare const GetIncidentParentEmailDraftRequest: MessageFns<GetIncidentParentEmailDraftRequest>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 export type DeepPartial<T> = T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>> : T extends {} ? {
     [K in keyof T]?: DeepPartial<T[K]>;
