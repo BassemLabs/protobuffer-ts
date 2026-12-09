@@ -5,9 +5,14 @@
 //   protoc               unknown
 // source: user_service/custom_field_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GenerateRegexPatternFromDescriptionResponse = exports.GenerateRegexPatternFromDescriptionRequest = exports.UpdateResourceAccessSettingsRequest = exports.CreateResourceAccessSettingsRequest = exports.GetResourceAccessSettingsResponse = exports.GetResourceAccessSettingsRequest = exports.RejectGroupRequest = exports.ApproveGroupRequest = exports.GetGroupStatusRequest = exports.GetCustomFieldsGroupsWithFieldsResponse = exports.ReorderCustomFieldsRequest = exports.ReorderCustomFieldsGroupsRequest = exports.GetTeacherGroupsWithFieldsRequest = exports.GetParentGroupsWithFieldsRequest = exports.GetReportTemplateFieldsRequest = exports.GetStudentGroupsWithFieldsRequest = exports.GetCustomFieldsGroupsByUserTypeAndProfileSectionRequest = exports.GetAccessibleCustomFieldsGroupsRequest = exports.GetAllCustomFieldsGroupsRequest = exports.UpdateCustomFieldsGroupRequest = exports.CreateCustomFieldsGroupRequest = exports.GetCustomFieldsGroupsResponse = exports.RemoveDocumentFromCustomFieldEntryRequest = exports.UploadDocumentToCustomFieldEntryRequest = exports.UpdateCustomFieldsForGroupResponse = exports.CustomFieldEntryUpdate = exports.UpdateCustomFieldsForGroupRequest = exports.GetGroupActiveEntriesForUserResponse = exports.GetGroupActiveEntriesForUserRequest = exports.GetCustomFieldEntriesByUserAndGroupResponse = exports.GetCustomFieldEntriesByUserAndGroupRequest = exports.GetAllCustomFieldEntriesByUserResponse = exports.GetAllCustomFieldEntriesByUserRequest = exports.UpdateStudentPrimaryIdCustomFieldRequest = exports.GetStudentPrimaryIdFieldResponse = exports.GetStudentPrimaryIdFieldRequest = exports.UpdateCustomFieldRequest = exports.CreateCustomFieldRequest = exports.GetCustomFieldsByUserTypeResponse = exports.GetCustomFieldsByUserTypeRequest = exports.GetActiveCustomFieldsByGroupResponse = exports.GetActiveCustomFieldsByGroupRequest = exports.GetCustomFieldsByGroupResponse = exports.GetCustomFieldsByGroupRequest = exports.protobufPackage = void 0;
+exports.FieldUpdateRequest = exports.FieldUpdateSummary = exports.FieldUpdateChange = exports.FieldUpdateInput = exports.GenerateRegexPatternFromDescriptionResponse = exports.GenerateRegexPatternFromDescriptionRequest = exports.UpdateResourceAccessSettingsRequest = exports.CreateResourceAccessSettingsRequest = exports.GetResourceAccessSettingsResponse = exports.GetResourceAccessSettingsRequest = exports.RejectGroupRequest = exports.ApproveGroupRequest = exports.GetGroupStatusRequest = exports.GetCustomFieldsGroupsWithFieldsResponse = exports.ReorderCustomFieldsRequest = exports.ReorderCustomFieldsGroupsRequest = exports.GetTeacherGroupsWithFieldsRequest = exports.GetParentGroupsWithFieldsRequest = exports.GetReportTemplateFieldsRequest = exports.GetStudentGroupsWithFieldsRequest = exports.GetCustomFieldsGroupsByUserTypeAndProfileSectionRequest = exports.GetAccessibleCustomFieldsGroupsRequest = exports.GetAllCustomFieldsGroupsRequest = exports.UpdateCustomFieldsGroupRequest = exports.CreateCustomFieldsGroupRequest = exports.GetCustomFieldsGroupsResponse = exports.RemoveDocumentFromCustomFieldEntryRequest = exports.UploadDocumentToCustomFieldEntryRequest = exports.UpdateCustomFieldsForGroupResponse = exports.CustomFieldEntryUpdate = exports.UpdateCustomFieldsForGroupRequest = exports.GetGroupActiveEntriesForUserResponse = exports.GetGroupActiveEntriesForUserRequest = exports.GetCustomFieldEntriesByUserAndGroupResponse = exports.GetCustomFieldEntriesByUserAndGroupRequest = exports.GetAllCustomFieldEntriesByUserResponse = exports.GetAllCustomFieldEntriesByUserRequest = exports.UpdateStudentPrimaryIdCustomFieldRequest = exports.GetStudentPrimaryIdFieldResponse = exports.GetStudentPrimaryIdFieldRequest = exports.UpdateCustomFieldRequest = exports.CreateCustomFieldRequest = exports.GetCustomFieldsByUserTypeResponse = exports.GetCustomFieldsByUserTypeRequest = exports.GetActiveCustomFieldsByGroupResponse = exports.GetActiveCustomFieldsByGroupRequest = exports.GetCustomFieldsByGroupResponse = exports.GetCustomFieldsByGroupRequest = exports.FieldUpdateStatus = exports.protobufPackage = void 0;
+exports.DeclineFieldUpdateRequest = exports.FieldUpdateQueue = exports.ListFieldUpdatesRequest = exports.FieldUpdateById = exports.SubmittedFieldUpdates = exports.SubmitFieldUpdateRequest = exports.SubmitFieldChange = exports.StagedFieldUpdateFile = exports.StageFieldUpdateFileRequest = exports.FieldUpdateState = exports.FieldUpdateFieldState = exports.FieldUpdateTarget = void 0;
+exports.fieldUpdateStatusFromJSON = fieldUpdateStatusFromJSON;
+exports.fieldUpdateStatusToJSON = fieldUpdateStatusToJSON;
+exports.fieldUpdateStatusToNumber = fieldUpdateStatusToNumber;
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
+const timestamp_1 = require("../google/protobuf/timestamp");
 const organization_profile_settings_1 = require("../organization_service/organization_profile_settings");
 const object_id_1 = require("../utils/object_id");
 const request_context_1 = require("../utils/request_context");
@@ -17,6 +22,72 @@ const custom_field_entry_1 = require("./custom_field_entry");
 const resource_access_settings_1 = require("./resource_access_settings");
 const student_1 = require("./student");
 exports.protobufPackage = "user_service";
+var FieldUpdateStatus;
+(function (FieldUpdateStatus) {
+    FieldUpdateStatus["FIELD_UPDATE_STATUS_PENDING"] = "FIELD_UPDATE_STATUS_PENDING";
+    FieldUpdateStatus["FIELD_UPDATE_STATUS_APPROVED"] = "FIELD_UPDATE_STATUS_APPROVED";
+    FieldUpdateStatus["FIELD_UPDATE_STATUS_DECLINED"] = "FIELD_UPDATE_STATUS_DECLINED";
+    FieldUpdateStatus["FIELD_UPDATE_STATUS_WITHDRAWN"] = "FIELD_UPDATE_STATUS_WITHDRAWN";
+    FieldUpdateStatus["FIELD_UPDATE_STATUS_SUPERSEDED"] = "FIELD_UPDATE_STATUS_SUPERSEDED";
+    FieldUpdateStatus["UNRECOGNIZED"] = "UNRECOGNIZED";
+})(FieldUpdateStatus || (exports.FieldUpdateStatus = FieldUpdateStatus = {}));
+function fieldUpdateStatusFromJSON(object) {
+    switch (object) {
+        case 0:
+        case "FIELD_UPDATE_STATUS_PENDING":
+            return FieldUpdateStatus.FIELD_UPDATE_STATUS_PENDING;
+        case 1:
+        case "FIELD_UPDATE_STATUS_APPROVED":
+            return FieldUpdateStatus.FIELD_UPDATE_STATUS_APPROVED;
+        case 2:
+        case "FIELD_UPDATE_STATUS_DECLINED":
+            return FieldUpdateStatus.FIELD_UPDATE_STATUS_DECLINED;
+        case 3:
+        case "FIELD_UPDATE_STATUS_WITHDRAWN":
+            return FieldUpdateStatus.FIELD_UPDATE_STATUS_WITHDRAWN;
+        case 4:
+        case "FIELD_UPDATE_STATUS_SUPERSEDED":
+            return FieldUpdateStatus.FIELD_UPDATE_STATUS_SUPERSEDED;
+        case -1:
+        case "UNRECOGNIZED":
+        default:
+            return FieldUpdateStatus.UNRECOGNIZED;
+    }
+}
+function fieldUpdateStatusToJSON(object) {
+    switch (object) {
+        case FieldUpdateStatus.FIELD_UPDATE_STATUS_PENDING:
+            return "FIELD_UPDATE_STATUS_PENDING";
+        case FieldUpdateStatus.FIELD_UPDATE_STATUS_APPROVED:
+            return "FIELD_UPDATE_STATUS_APPROVED";
+        case FieldUpdateStatus.FIELD_UPDATE_STATUS_DECLINED:
+            return "FIELD_UPDATE_STATUS_DECLINED";
+        case FieldUpdateStatus.FIELD_UPDATE_STATUS_WITHDRAWN:
+            return "FIELD_UPDATE_STATUS_WITHDRAWN";
+        case FieldUpdateStatus.FIELD_UPDATE_STATUS_SUPERSEDED:
+            return "FIELD_UPDATE_STATUS_SUPERSEDED";
+        case FieldUpdateStatus.UNRECOGNIZED:
+        default:
+            return "UNRECOGNIZED";
+    }
+}
+function fieldUpdateStatusToNumber(object) {
+    switch (object) {
+        case FieldUpdateStatus.FIELD_UPDATE_STATUS_PENDING:
+            return 0;
+        case FieldUpdateStatus.FIELD_UPDATE_STATUS_APPROVED:
+            return 1;
+        case FieldUpdateStatus.FIELD_UPDATE_STATUS_DECLINED:
+            return 2;
+        case FieldUpdateStatus.FIELD_UPDATE_STATUS_WITHDRAWN:
+            return 3;
+        case FieldUpdateStatus.FIELD_UPDATE_STATUS_SUPERSEDED:
+            return 4;
+        case FieldUpdateStatus.UNRECOGNIZED:
+        default:
+            return -1;
+    }
+}
 function createBaseGetCustomFieldsByGroupRequest() {
     return { context: undefined, group_id: undefined, include_archived: undefined };
 }
@@ -3766,6 +3837,1441 @@ exports.GenerateRegexPatternFromDescriptionResponse = {
         return message;
     },
 };
+function createBaseFieldUpdateInput() {
+    return { field_id: undefined, value: undefined, keep_document_indexes: [], upload_ids: [] };
+}
+exports.FieldUpdateInput = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.field_id !== undefined) {
+            object_id_1.ObjectId.encode(message.field_id, writer.uint32(10).fork()).join();
+        }
+        if (message.value !== undefined) {
+            writer.uint32(18).string(message.value);
+        }
+        writer.uint32(26).fork();
+        for (const v of message.keep_document_indexes) {
+            writer.uint32(v);
+        }
+        writer.join();
+        for (const v of message.upload_ids) {
+            object_id_1.ObjectId.encode(v, writer.uint32(34).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseFieldUpdateInput();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.field_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.value = reader.string();
+                    continue;
+                case 3:
+                    if (tag === 24) {
+                        message.keep_document_indexes.push(reader.uint32());
+                        continue;
+                    }
+                    if (tag === 26) {
+                        const end2 = reader.uint32() + reader.pos;
+                        while (reader.pos < end2) {
+                            message.keep_document_indexes.push(reader.uint32());
+                        }
+                        continue;
+                    }
+                    break;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.upload_ids.push(object_id_1.ObjectId.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            field_id: isSet(object.fieldId) ? object_id_1.ObjectId.fromJSON(object.fieldId) : undefined,
+            value: isSet(object.value) ? globalThis.String(object.value) : undefined,
+            keep_document_indexes: globalThis.Array.isArray(object?.keepDocumentIndexes)
+                ? object.keepDocumentIndexes.map((e) => globalThis.Number(e))
+                : [],
+            upload_ids: globalThis.Array.isArray(object?.uploadIds)
+                ? object.uploadIds.map((e) => object_id_1.ObjectId.fromJSON(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.field_id !== undefined) {
+            obj.fieldId = object_id_1.ObjectId.toJSON(message.field_id);
+        }
+        if (message.value !== undefined) {
+            obj.value = message.value;
+        }
+        if (message.keep_document_indexes?.length) {
+            obj.keepDocumentIndexes = message.keep_document_indexes.map((e) => Math.round(e));
+        }
+        if (message.upload_ids?.length) {
+            obj.uploadIds = message.upload_ids.map((e) => object_id_1.ObjectId.toJSON(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.FieldUpdateInput.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseFieldUpdateInput();
+        message.field_id = (object.field_id !== undefined && object.field_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.field_id)
+            : undefined;
+        message.value = object.value ?? undefined;
+        message.keep_document_indexes = object.keep_document_indexes?.map((e) => e) || [];
+        message.upload_ids = object.upload_ids?.map((e) => object_id_1.ObjectId.fromPartial(e)) || [];
+        return message;
+    },
+};
+function createBaseFieldUpdateChange() {
+    return { field_type: undefined, current_value: undefined, proposed_value: undefined, kept_document_indexes: [] };
+}
+exports.FieldUpdateChange = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.field_type !== undefined) {
+            writer.uint32(8).int32((0, custom_field_1.customFieldTypeToNumber)(message.field_type));
+        }
+        if (message.current_value !== undefined) {
+            writer.uint32(18).string(message.current_value);
+        }
+        if (message.proposed_value !== undefined) {
+            writer.uint32(26).string(message.proposed_value);
+        }
+        writer.uint32(34).fork();
+        for (const v of message.kept_document_indexes) {
+            writer.uint32(v);
+        }
+        writer.join();
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseFieldUpdateChange();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 8) {
+                        break;
+                    }
+                    message.field_type = (0, custom_field_1.customFieldTypeFromJSON)(reader.int32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.current_value = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.proposed_value = reader.string();
+                    continue;
+                case 4:
+                    if (tag === 32) {
+                        message.kept_document_indexes.push(reader.uint32());
+                        continue;
+                    }
+                    if (tag === 34) {
+                        const end2 = reader.uint32() + reader.pos;
+                        while (reader.pos < end2) {
+                            message.kept_document_indexes.push(reader.uint32());
+                        }
+                        continue;
+                    }
+                    break;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            field_type: isSet(object.fieldType) ? (0, custom_field_1.customFieldTypeFromJSON)(object.fieldType) : undefined,
+            current_value: isSet(object.currentValue) ? globalThis.String(object.currentValue) : undefined,
+            proposed_value: isSet(object.proposedValue) ? globalThis.String(object.proposedValue) : undefined,
+            kept_document_indexes: globalThis.Array.isArray(object?.keptDocumentIndexes)
+                ? object.keptDocumentIndexes.map((e) => globalThis.Number(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.field_type !== undefined) {
+            obj.fieldType = (0, custom_field_1.customFieldTypeToJSON)(message.field_type);
+        }
+        if (message.current_value !== undefined) {
+            obj.currentValue = message.current_value;
+        }
+        if (message.proposed_value !== undefined) {
+            obj.proposedValue = message.proposed_value;
+        }
+        if (message.kept_document_indexes?.length) {
+            obj.keptDocumentIndexes = message.kept_document_indexes.map((e) => Math.round(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.FieldUpdateChange.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseFieldUpdateChange();
+        message.field_type = object.field_type ?? undefined;
+        message.current_value = object.current_value ?? undefined;
+        message.proposed_value = object.proposed_value ?? undefined;
+        message.kept_document_indexes = object.kept_document_indexes?.map((e) => e) || [];
+        return message;
+    },
+};
+function createBaseFieldUpdateSummary() {
+    return {
+        id: undefined,
+        student_name: undefined,
+        group_name: undefined,
+        submitted_by_name: undefined,
+        submitted_at: undefined,
+        status: undefined,
+        field_id: undefined,
+        field_label: undefined,
+    };
+}
+exports.FieldUpdateSummary = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.id !== undefined) {
+            object_id_1.ObjectId.encode(message.id, writer.uint32(10).fork()).join();
+        }
+        if (message.student_name !== undefined) {
+            writer.uint32(18).string(message.student_name);
+        }
+        if (message.group_name !== undefined) {
+            writer.uint32(26).string(message.group_name);
+        }
+        if (message.submitted_by_name !== undefined) {
+            writer.uint32(34).string(message.submitted_by_name);
+        }
+        if (message.submitted_at !== undefined) {
+            timestamp_1.Timestamp.encode(toTimestamp(message.submitted_at), writer.uint32(42).fork()).join();
+        }
+        if (message.status !== undefined) {
+            writer.uint32(48).int32(fieldUpdateStatusToNumber(message.status));
+        }
+        if (message.field_id !== undefined) {
+            object_id_1.ObjectId.encode(message.field_id, writer.uint32(58).fork()).join();
+        }
+        if (message.field_label !== undefined) {
+            writer.uint32(66).string(message.field_label);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseFieldUpdateSummary();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.student_name = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.group_name = reader.string();
+                    continue;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.submitted_by_name = reader.string();
+                    continue;
+                case 5:
+                    if (tag !== 42) {
+                        break;
+                    }
+                    message.submitted_at = fromTimestamp(timestamp_1.Timestamp.decode(reader, reader.uint32()));
+                    continue;
+                case 6:
+                    if (tag !== 48) {
+                        break;
+                    }
+                    message.status = fieldUpdateStatusFromJSON(reader.int32());
+                    continue;
+                case 7:
+                    if (tag !== 58) {
+                        break;
+                    }
+                    message.field_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 8:
+                    if (tag !== 66) {
+                        break;
+                    }
+                    message.field_label = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            id: isSet(object.id) ? object_id_1.ObjectId.fromJSON(object.id) : undefined,
+            student_name: isSet(object.studentName) ? globalThis.String(object.studentName) : undefined,
+            group_name: isSet(object.groupName) ? globalThis.String(object.groupName) : undefined,
+            submitted_by_name: isSet(object.submittedByName) ? globalThis.String(object.submittedByName) : undefined,
+            submitted_at: isSet(object.submittedAt) ? fromJsonTimestamp(object.submittedAt) : undefined,
+            status: isSet(object.status) ? fieldUpdateStatusFromJSON(object.status) : undefined,
+            field_id: isSet(object.fieldId) ? object_id_1.ObjectId.fromJSON(object.fieldId) : undefined,
+            field_label: isSet(object.fieldLabel) ? globalThis.String(object.fieldLabel) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.id !== undefined) {
+            obj.id = object_id_1.ObjectId.toJSON(message.id);
+        }
+        if (message.student_name !== undefined) {
+            obj.studentName = message.student_name;
+        }
+        if (message.group_name !== undefined) {
+            obj.groupName = message.group_name;
+        }
+        if (message.submitted_by_name !== undefined) {
+            obj.submittedByName = message.submitted_by_name;
+        }
+        if (message.submitted_at !== undefined) {
+            obj.submittedAt = message.submitted_at.toISOString();
+        }
+        if (message.status !== undefined) {
+            obj.status = fieldUpdateStatusToJSON(message.status);
+        }
+        if (message.field_id !== undefined) {
+            obj.fieldId = object_id_1.ObjectId.toJSON(message.field_id);
+        }
+        if (message.field_label !== undefined) {
+            obj.fieldLabel = message.field_label;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.FieldUpdateSummary.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseFieldUpdateSummary();
+        message.id = (object.id !== undefined && object.id !== null) ? object_id_1.ObjectId.fromPartial(object.id) : undefined;
+        message.student_name = object.student_name ?? undefined;
+        message.group_name = object.group_name ?? undefined;
+        message.submitted_by_name = object.submitted_by_name ?? undefined;
+        message.submitted_at = object.submitted_at ?? undefined;
+        message.status = object.status ?? undefined;
+        message.field_id = (object.field_id !== undefined && object.field_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.field_id)
+            : undefined;
+        message.field_label = object.field_label ?? undefined;
+        return message;
+    },
+};
+function createBaseFieldUpdateRequest() {
+    return { summary: undefined, change: undefined, decline_reason: undefined, can_withdraw: undefined };
+}
+exports.FieldUpdateRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.summary !== undefined) {
+            exports.FieldUpdateSummary.encode(message.summary, writer.uint32(10).fork()).join();
+        }
+        if (message.change !== undefined) {
+            exports.FieldUpdateChange.encode(message.change, writer.uint32(18).fork()).join();
+        }
+        if (message.decline_reason !== undefined) {
+            writer.uint32(26).string(message.decline_reason);
+        }
+        if (message.can_withdraw !== undefined) {
+            writer.uint32(32).bool(message.can_withdraw);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseFieldUpdateRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.summary = exports.FieldUpdateSummary.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.change = exports.FieldUpdateChange.decode(reader, reader.uint32());
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.decline_reason = reader.string();
+                    continue;
+                case 4:
+                    if (tag !== 32) {
+                        break;
+                    }
+                    message.can_withdraw = reader.bool();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            summary: isSet(object.summary) ? exports.FieldUpdateSummary.fromJSON(object.summary) : undefined,
+            change: isSet(object.change) ? exports.FieldUpdateChange.fromJSON(object.change) : undefined,
+            decline_reason: isSet(object.declineReason) ? globalThis.String(object.declineReason) : undefined,
+            can_withdraw: isSet(object.canWithdraw) ? globalThis.Boolean(object.canWithdraw) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.summary !== undefined) {
+            obj.summary = exports.FieldUpdateSummary.toJSON(message.summary);
+        }
+        if (message.change !== undefined) {
+            obj.change = exports.FieldUpdateChange.toJSON(message.change);
+        }
+        if (message.decline_reason !== undefined) {
+            obj.declineReason = message.decline_reason;
+        }
+        if (message.can_withdraw !== undefined) {
+            obj.canWithdraw = message.can_withdraw;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.FieldUpdateRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseFieldUpdateRequest();
+        message.summary = (object.summary !== undefined && object.summary !== null)
+            ? exports.FieldUpdateSummary.fromPartial(object.summary)
+            : undefined;
+        message.change = (object.change !== undefined && object.change !== null)
+            ? exports.FieldUpdateChange.fromPartial(object.change)
+            : undefined;
+        message.decline_reason = object.decline_reason ?? undefined;
+        message.can_withdraw = object.can_withdraw ?? undefined;
+        return message;
+    },
+};
+function createBaseFieldUpdateTarget() {
+    return { context: undefined, student_id: undefined, group_id: undefined };
+}
+exports.FieldUpdateTarget = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.student_id !== undefined) {
+            object_id_1.ObjectId.encode(message.student_id, writer.uint32(18).fork()).join();
+        }
+        if (message.group_id !== undefined) {
+            object_id_1.ObjectId.encode(message.group_id, writer.uint32(26).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseFieldUpdateTarget();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.student_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.group_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            student_id: isSet(object.studentId) ? object_id_1.ObjectId.fromJSON(object.studentId) : undefined,
+            group_id: isSet(object.groupId) ? object_id_1.ObjectId.fromJSON(object.groupId) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.student_id !== undefined) {
+            obj.studentId = object_id_1.ObjectId.toJSON(message.student_id);
+        }
+        if (message.group_id !== undefined) {
+            obj.groupId = object_id_1.ObjectId.toJSON(message.group_id);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.FieldUpdateTarget.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseFieldUpdateTarget();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.student_id = (object.student_id !== undefined && object.student_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.student_id)
+            : undefined;
+        message.group_id = (object.group_id !== undefined && object.group_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.group_id)
+            : undefined;
+        return message;
+    },
+};
+function createBaseFieldUpdateFieldState() {
+    return { field_id: undefined, value: undefined, revision: undefined, latest: undefined };
+}
+exports.FieldUpdateFieldState = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.field_id !== undefined) {
+            object_id_1.ObjectId.encode(message.field_id, writer.uint32(10).fork()).join();
+        }
+        if (message.value !== undefined) {
+            writer.uint32(18).string(message.value);
+        }
+        if (message.revision !== undefined) {
+            writer.uint32(26).string(message.revision);
+        }
+        if (message.latest !== undefined) {
+            exports.FieldUpdateRequest.encode(message.latest, writer.uint32(34).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseFieldUpdateFieldState();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.field_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.value = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.revision = reader.string();
+                    continue;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.latest = exports.FieldUpdateRequest.decode(reader, reader.uint32());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            field_id: isSet(object.fieldId) ? object_id_1.ObjectId.fromJSON(object.fieldId) : undefined,
+            value: isSet(object.value) ? globalThis.String(object.value) : undefined,
+            revision: isSet(object.revision) ? globalThis.String(object.revision) : undefined,
+            latest: isSet(object.latest) ? exports.FieldUpdateRequest.fromJSON(object.latest) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.field_id !== undefined) {
+            obj.fieldId = object_id_1.ObjectId.toJSON(message.field_id);
+        }
+        if (message.value !== undefined) {
+            obj.value = message.value;
+        }
+        if (message.revision !== undefined) {
+            obj.revision = message.revision;
+        }
+        if (message.latest !== undefined) {
+            obj.latest = exports.FieldUpdateRequest.toJSON(message.latest);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.FieldUpdateFieldState.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseFieldUpdateFieldState();
+        message.field_id = (object.field_id !== undefined && object.field_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.field_id)
+            : undefined;
+        message.value = object.value ?? undefined;
+        message.revision = object.revision ?? undefined;
+        message.latest = (object.latest !== undefined && object.latest !== null)
+            ? exports.FieldUpdateRequest.fromPartial(object.latest)
+            : undefined;
+        return message;
+    },
+};
+function createBaseFieldUpdateState() {
+    return { can_submit: undefined, fields: [] };
+}
+exports.FieldUpdateState = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.can_submit !== undefined) {
+            writer.uint32(8).bool(message.can_submit);
+        }
+        for (const v of message.fields) {
+            exports.FieldUpdateFieldState.encode(v, writer.uint32(18).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseFieldUpdateState();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 8) {
+                        break;
+                    }
+                    message.can_submit = reader.bool();
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.fields.push(exports.FieldUpdateFieldState.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            can_submit: isSet(object.canSubmit) ? globalThis.Boolean(object.canSubmit) : undefined,
+            fields: globalThis.Array.isArray(object?.fields)
+                ? object.fields.map((e) => exports.FieldUpdateFieldState.fromJSON(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.can_submit !== undefined) {
+            obj.canSubmit = message.can_submit;
+        }
+        if (message.fields?.length) {
+            obj.fields = message.fields.map((e) => exports.FieldUpdateFieldState.toJSON(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.FieldUpdateState.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseFieldUpdateState();
+        message.can_submit = object.can_submit ?? undefined;
+        message.fields = object.fields?.map((e) => exports.FieldUpdateFieldState.fromPartial(e)) || [];
+        return message;
+    },
+};
+function createBaseStageFieldUpdateFileRequest() {
+    return { target: undefined, field_id: undefined, file_name: undefined, contents: undefined };
+}
+exports.StageFieldUpdateFileRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.target !== undefined) {
+            exports.FieldUpdateTarget.encode(message.target, writer.uint32(10).fork()).join();
+        }
+        if (message.field_id !== undefined) {
+            object_id_1.ObjectId.encode(message.field_id, writer.uint32(18).fork()).join();
+        }
+        if (message.file_name !== undefined) {
+            writer.uint32(26).string(message.file_name);
+        }
+        if (message.contents !== undefined) {
+            writer.uint32(34).bytes(message.contents);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseStageFieldUpdateFileRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.target = exports.FieldUpdateTarget.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.field_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.file_name = reader.string();
+                    continue;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.contents = reader.bytes();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            target: isSet(object.target) ? exports.FieldUpdateTarget.fromJSON(object.target) : undefined,
+            field_id: isSet(object.fieldId) ? object_id_1.ObjectId.fromJSON(object.fieldId) : undefined,
+            file_name: isSet(object.fileName) ? globalThis.String(object.fileName) : undefined,
+            contents: isSet(object.contents) ? bytesFromBase64(object.contents) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.target !== undefined) {
+            obj.target = exports.FieldUpdateTarget.toJSON(message.target);
+        }
+        if (message.field_id !== undefined) {
+            obj.fieldId = object_id_1.ObjectId.toJSON(message.field_id);
+        }
+        if (message.file_name !== undefined) {
+            obj.fileName = message.file_name;
+        }
+        if (message.contents !== undefined) {
+            obj.contents = base64FromBytes(message.contents);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.StageFieldUpdateFileRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseStageFieldUpdateFileRequest();
+        message.target = (object.target !== undefined && object.target !== null)
+            ? exports.FieldUpdateTarget.fromPartial(object.target)
+            : undefined;
+        message.field_id = (object.field_id !== undefined && object.field_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.field_id)
+            : undefined;
+        message.file_name = object.file_name ?? undefined;
+        message.contents = object.contents ?? undefined;
+        return message;
+    },
+};
+function createBaseStagedFieldUpdateFile() {
+    return { upload_id: undefined, name: undefined, url: undefined };
+}
+exports.StagedFieldUpdateFile = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.upload_id !== undefined) {
+            object_id_1.ObjectId.encode(message.upload_id, writer.uint32(10).fork()).join();
+        }
+        if (message.name !== undefined) {
+            writer.uint32(18).string(message.name);
+        }
+        if (message.url !== undefined) {
+            writer.uint32(26).string(message.url);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseStagedFieldUpdateFile();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.upload_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.name = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.url = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            upload_id: isSet(object.uploadId) ? object_id_1.ObjectId.fromJSON(object.uploadId) : undefined,
+            name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+            url: isSet(object.url) ? globalThis.String(object.url) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.upload_id !== undefined) {
+            obj.uploadId = object_id_1.ObjectId.toJSON(message.upload_id);
+        }
+        if (message.name !== undefined) {
+            obj.name = message.name;
+        }
+        if (message.url !== undefined) {
+            obj.url = message.url;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.StagedFieldUpdateFile.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseStagedFieldUpdateFile();
+        message.upload_id = (object.upload_id !== undefined && object.upload_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.upload_id)
+            : undefined;
+        message.name = object.name ?? undefined;
+        message.url = object.url ?? undefined;
+        return message;
+    },
+};
+function createBaseSubmitFieldChange() {
+    return { request_id: undefined, revision: undefined, input: undefined };
+}
+exports.SubmitFieldChange = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.request_id !== undefined) {
+            object_id_1.ObjectId.encode(message.request_id, writer.uint32(10).fork()).join();
+        }
+        if (message.revision !== undefined) {
+            writer.uint32(18).string(message.revision);
+        }
+        if (message.input !== undefined) {
+            exports.FieldUpdateInput.encode(message.input, writer.uint32(26).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseSubmitFieldChange();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.request_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.revision = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.input = exports.FieldUpdateInput.decode(reader, reader.uint32());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            request_id: isSet(object.requestId) ? object_id_1.ObjectId.fromJSON(object.requestId) : undefined,
+            revision: isSet(object.revision) ? globalThis.String(object.revision) : undefined,
+            input: isSet(object.input) ? exports.FieldUpdateInput.fromJSON(object.input) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.request_id !== undefined) {
+            obj.requestId = object_id_1.ObjectId.toJSON(message.request_id);
+        }
+        if (message.revision !== undefined) {
+            obj.revision = message.revision;
+        }
+        if (message.input !== undefined) {
+            obj.input = exports.FieldUpdateInput.toJSON(message.input);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.SubmitFieldChange.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseSubmitFieldChange();
+        message.request_id = (object.request_id !== undefined && object.request_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.request_id)
+            : undefined;
+        message.revision = object.revision ?? undefined;
+        message.input = (object.input !== undefined && object.input !== null)
+            ? exports.FieldUpdateInput.fromPartial(object.input)
+            : undefined;
+        return message;
+    },
+};
+function createBaseSubmitFieldUpdateRequest() {
+    return { target: undefined, changes: [] };
+}
+exports.SubmitFieldUpdateRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.target !== undefined) {
+            exports.FieldUpdateTarget.encode(message.target, writer.uint32(10).fork()).join();
+        }
+        for (const v of message.changes) {
+            exports.SubmitFieldChange.encode(v, writer.uint32(18).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseSubmitFieldUpdateRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.target = exports.FieldUpdateTarget.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.changes.push(exports.SubmitFieldChange.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            target: isSet(object.target) ? exports.FieldUpdateTarget.fromJSON(object.target) : undefined,
+            changes: globalThis.Array.isArray(object?.changes)
+                ? object.changes.map((e) => exports.SubmitFieldChange.fromJSON(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.target !== undefined) {
+            obj.target = exports.FieldUpdateTarget.toJSON(message.target);
+        }
+        if (message.changes?.length) {
+            obj.changes = message.changes.map((e) => exports.SubmitFieldChange.toJSON(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.SubmitFieldUpdateRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseSubmitFieldUpdateRequest();
+        message.target = (object.target !== undefined && object.target !== null)
+            ? exports.FieldUpdateTarget.fromPartial(object.target)
+            : undefined;
+        message.changes = object.changes?.map((e) => exports.SubmitFieldChange.fromPartial(e)) || [];
+        return message;
+    },
+};
+function createBaseSubmittedFieldUpdates() {
+    return { requests: [] };
+}
+exports.SubmittedFieldUpdates = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        for (const v of message.requests) {
+            exports.FieldUpdateRequest.encode(v, writer.uint32(10).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseSubmittedFieldUpdates();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.requests.push(exports.FieldUpdateRequest.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            requests: globalThis.Array.isArray(object?.requests)
+                ? object.requests.map((e) => exports.FieldUpdateRequest.fromJSON(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.requests?.length) {
+            obj.requests = message.requests.map((e) => exports.FieldUpdateRequest.toJSON(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.SubmittedFieldUpdates.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseSubmittedFieldUpdates();
+        message.requests = object.requests?.map((e) => exports.FieldUpdateRequest.fromPartial(e)) || [];
+        return message;
+    },
+};
+function createBaseFieldUpdateById() {
+    return { context: undefined, id: undefined };
+}
+exports.FieldUpdateById = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.id !== undefined) {
+            object_id_1.ObjectId.encode(message.id, writer.uint32(18).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseFieldUpdateById();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            id: isSet(object.id) ? object_id_1.ObjectId.fromJSON(object.id) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.id !== undefined) {
+            obj.id = object_id_1.ObjectId.toJSON(message.id);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.FieldUpdateById.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseFieldUpdateById();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.id = (object.id !== undefined && object.id !== null) ? object_id_1.ObjectId.fromPartial(object.id) : undefined;
+        return message;
+    },
+};
+function createBaseListFieldUpdatesRequest() {
+    return { context: undefined, offset: undefined, limit: undefined };
+}
+exports.ListFieldUpdatesRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.offset !== undefined) {
+            writer.uint32(16).uint32(message.offset);
+        }
+        if (message.limit !== undefined) {
+            writer.uint32(24).uint32(message.limit);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseListFieldUpdatesRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 16) {
+                        break;
+                    }
+                    message.offset = reader.uint32();
+                    continue;
+                case 3:
+                    if (tag !== 24) {
+                        break;
+                    }
+                    message.limit = reader.uint32();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            offset: isSet(object.offset) ? globalThis.Number(object.offset) : undefined,
+            limit: isSet(object.limit) ? globalThis.Number(object.limit) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.offset !== undefined) {
+            obj.offset = Math.round(message.offset);
+        }
+        if (message.limit !== undefined) {
+            obj.limit = Math.round(message.limit);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.ListFieldUpdatesRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseListFieldUpdatesRequest();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.offset = object.offset ?? undefined;
+        message.limit = object.limit ?? undefined;
+        return message;
+    },
+};
+function createBaseFieldUpdateQueue() {
+    return { requests: [], total: undefined };
+}
+exports.FieldUpdateQueue = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        for (const v of message.requests) {
+            exports.FieldUpdateSummary.encode(v, writer.uint32(10).fork()).join();
+        }
+        if (message.total !== undefined) {
+            writer.uint32(16).uint32(message.total);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseFieldUpdateQueue();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.requests.push(exports.FieldUpdateSummary.decode(reader, reader.uint32()));
+                    continue;
+                case 2:
+                    if (tag !== 16) {
+                        break;
+                    }
+                    message.total = reader.uint32();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            requests: globalThis.Array.isArray(object?.requests)
+                ? object.requests.map((e) => exports.FieldUpdateSummary.fromJSON(e))
+                : [],
+            total: isSet(object.total) ? globalThis.Number(object.total) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.requests?.length) {
+            obj.requests = message.requests.map((e) => exports.FieldUpdateSummary.toJSON(e));
+        }
+        if (message.total !== undefined) {
+            obj.total = Math.round(message.total);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.FieldUpdateQueue.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseFieldUpdateQueue();
+        message.requests = object.requests?.map((e) => exports.FieldUpdateSummary.fromPartial(e)) || [];
+        message.total = object.total ?? undefined;
+        return message;
+    },
+};
+function createBaseDeclineFieldUpdateRequest() {
+    return { request: undefined, reason: undefined };
+}
+exports.DeclineFieldUpdateRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.request !== undefined) {
+            exports.FieldUpdateById.encode(message.request, writer.uint32(10).fork()).join();
+        }
+        if (message.reason !== undefined) {
+            writer.uint32(18).string(message.reason);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseDeclineFieldUpdateRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.request = exports.FieldUpdateById.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.reason = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            request: isSet(object.request) ? exports.FieldUpdateById.fromJSON(object.request) : undefined,
+            reason: isSet(object.reason) ? globalThis.String(object.reason) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.request !== undefined) {
+            obj.request = exports.FieldUpdateById.toJSON(message.request);
+        }
+        if (message.reason !== undefined) {
+            obj.reason = message.reason;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.DeclineFieldUpdateRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseDeclineFieldUpdateRequest();
+        message.request = (object.request !== undefined && object.request !== null)
+            ? exports.FieldUpdateById.fromPartial(object.request)
+            : undefined;
+        message.reason = object.reason ?? undefined;
+        return message;
+    },
+};
+function bytesFromBase64(b64) {
+    const bin = globalThis.atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; ++i) {
+        arr[i] = bin.charCodeAt(i);
+    }
+    return arr;
+}
+function base64FromBytes(arr) {
+    const bin = [];
+    arr.forEach((byte) => {
+        bin.push(globalThis.String.fromCharCode(byte));
+    });
+    return globalThis.btoa(bin.join(""));
+}
+function toTimestamp(date) {
+    const seconds = Math.trunc(date.getTime() / 1_000);
+    const nanos = (date.getTime() % 1_000) * 1_000_000;
+    return { seconds, nanos };
+}
+function fromTimestamp(t) {
+    let millis = (t.seconds || 0) * 1_000;
+    millis += (t.nanos || 0) / 1_000_000;
+    return new globalThis.Date(millis);
+}
+function fromJsonTimestamp(o) {
+    if (o instanceof globalThis.Date) {
+        return o;
+    }
+    else if (typeof o === "string") {
+        return new globalThis.Date(o);
+    }
+    else {
+        return fromTimestamp(timestamp_1.Timestamp.fromJSON(o));
+    }
+}
 function isSet(value) {
     return value !== null && value !== undefined;
 }

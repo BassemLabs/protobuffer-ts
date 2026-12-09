@@ -8,6 +8,17 @@ import { CustomFieldEntry } from "./custom_field_entry";
 import { AccessRule, ResourceAccessSettings } from "./resource_access_settings";
 import { StudentStatus } from "./student";
 export declare const protobufPackage = "user_service";
+export declare enum FieldUpdateStatus {
+    FIELD_UPDATE_STATUS_PENDING = "FIELD_UPDATE_STATUS_PENDING",
+    FIELD_UPDATE_STATUS_APPROVED = "FIELD_UPDATE_STATUS_APPROVED",
+    FIELD_UPDATE_STATUS_DECLINED = "FIELD_UPDATE_STATUS_DECLINED",
+    FIELD_UPDATE_STATUS_WITHDRAWN = "FIELD_UPDATE_STATUS_WITHDRAWN",
+    FIELD_UPDATE_STATUS_SUPERSEDED = "FIELD_UPDATE_STATUS_SUPERSEDED",
+    UNRECOGNIZED = "UNRECOGNIZED"
+}
+export declare function fieldUpdateStatusFromJSON(object: any): FieldUpdateStatus;
+export declare function fieldUpdateStatusToJSON(object: FieldUpdateStatus): string;
+export declare function fieldUpdateStatusToNumber(object: FieldUpdateStatus): number;
 export interface GetCustomFieldsByGroupRequest {
     context: RequestContext | undefined;
     group_id: ObjectId | undefined;
@@ -253,6 +264,95 @@ export interface GenerateRegexPatternFromDescriptionResponse {
     /** 3-5 realistic strings that should NOT match. */
     sample_non_matches: string[];
 }
+/**
+ * For scalar fields an absent value clears the answer. Document fields use the
+ * ordered kept indexes from the revision followed by authorized staged uploads.
+ */
+export interface FieldUpdateInput {
+    field_id: ObjectId | undefined;
+    value?: string | undefined;
+    keep_document_indexes: number[];
+    upload_ids: ObjectId[];
+}
+export interface FieldUpdateChange {
+    field_type?: CustomFieldType | undefined;
+    current_value?: string | undefined;
+    proposed_value?: string | undefined;
+    /** Retained positions in the reviewed document list. New uploads follow them. */
+    kept_document_indexes: number[];
+}
+export interface FieldUpdateSummary {
+    id: ObjectId | undefined;
+    student_name?: string | undefined;
+    group_name?: string | undefined;
+    submitted_by_name?: string | undefined;
+    submitted_at: Date | undefined;
+    status?: FieldUpdateStatus | undefined;
+    field_id: ObjectId | undefined;
+    field_label?: string | undefined;
+}
+export interface FieldUpdateRequest {
+    summary: FieldUpdateSummary | undefined;
+    change: FieldUpdateChange | undefined;
+    decline_reason?: string | undefined;
+    can_withdraw?: boolean | undefined;
+}
+export interface FieldUpdateTarget {
+    context: RequestContext | undefined;
+    student_id: ObjectId | undefined;
+    group_id: ObjectId | undefined;
+}
+export interface FieldUpdateFieldState {
+    field_id: ObjectId | undefined;
+    value?: string | undefined;
+    revision?: string | undefined;
+    latest?: FieldUpdateRequest | undefined;
+}
+export interface FieldUpdateState {
+    can_submit?: boolean | undefined;
+    fields: FieldUpdateFieldState[];
+}
+export interface StageFieldUpdateFileRequest {
+    target: FieldUpdateTarget | undefined;
+    field_id: ObjectId | undefined;
+    file_name?: string | undefined;
+    contents?: Uint8Array | undefined;
+}
+export interface StagedFieldUpdateFile {
+    upload_id: ObjectId | undefined;
+    name?: string | undefined;
+    url?: string | undefined;
+}
+export interface SubmitFieldChange {
+    request_id: ObjectId | undefined;
+    revision?: string | undefined;
+    input: FieldUpdateInput | undefined;
+}
+/** Submitted together. Each field retains its own review decision. */
+export interface SubmitFieldUpdateRequest {
+    target: FieldUpdateTarget | undefined;
+    changes: SubmitFieldChange[];
+}
+export interface SubmittedFieldUpdates {
+    requests: FieldUpdateRequest[];
+}
+export interface FieldUpdateById {
+    context: RequestContext | undefined;
+    id: ObjectId | undefined;
+}
+export interface ListFieldUpdatesRequest {
+    context: RequestContext | undefined;
+    offset?: number | undefined;
+    limit?: number | undefined;
+}
+export interface FieldUpdateQueue {
+    requests: FieldUpdateSummary[];
+    total?: number | undefined;
+}
+export interface DeclineFieldUpdateRequest {
+    request: FieldUpdateById | undefined;
+    reason?: string | undefined;
+}
 export declare const GetCustomFieldsByGroupRequest: MessageFns<GetCustomFieldsByGroupRequest>;
 export declare const GetCustomFieldsByGroupResponse: MessageFns<GetCustomFieldsByGroupResponse>;
 export declare const GetActiveCustomFieldsByGroupRequest: MessageFns<GetActiveCustomFieldsByGroupRequest>;
@@ -297,6 +397,22 @@ export declare const CreateResourceAccessSettingsRequest: MessageFns<CreateResou
 export declare const UpdateResourceAccessSettingsRequest: MessageFns<UpdateResourceAccessSettingsRequest>;
 export declare const GenerateRegexPatternFromDescriptionRequest: MessageFns<GenerateRegexPatternFromDescriptionRequest>;
 export declare const GenerateRegexPatternFromDescriptionResponse: MessageFns<GenerateRegexPatternFromDescriptionResponse>;
+export declare const FieldUpdateInput: MessageFns<FieldUpdateInput>;
+export declare const FieldUpdateChange: MessageFns<FieldUpdateChange>;
+export declare const FieldUpdateSummary: MessageFns<FieldUpdateSummary>;
+export declare const FieldUpdateRequest: MessageFns<FieldUpdateRequest>;
+export declare const FieldUpdateTarget: MessageFns<FieldUpdateTarget>;
+export declare const FieldUpdateFieldState: MessageFns<FieldUpdateFieldState>;
+export declare const FieldUpdateState: MessageFns<FieldUpdateState>;
+export declare const StageFieldUpdateFileRequest: MessageFns<StageFieldUpdateFileRequest>;
+export declare const StagedFieldUpdateFile: MessageFns<StagedFieldUpdateFile>;
+export declare const SubmitFieldChange: MessageFns<SubmitFieldChange>;
+export declare const SubmitFieldUpdateRequest: MessageFns<SubmitFieldUpdateRequest>;
+export declare const SubmittedFieldUpdates: MessageFns<SubmittedFieldUpdates>;
+export declare const FieldUpdateById: MessageFns<FieldUpdateById>;
+export declare const ListFieldUpdatesRequest: MessageFns<ListFieldUpdatesRequest>;
+export declare const FieldUpdateQueue: MessageFns<FieldUpdateQueue>;
+export declare const DeclineFieldUpdateRequest: MessageFns<DeclineFieldUpdateRequest>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 export type DeepPartial<T> = T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>> : T extends {} ? {
     [K in keyof T]?: DeepPartial<T[K]>;
