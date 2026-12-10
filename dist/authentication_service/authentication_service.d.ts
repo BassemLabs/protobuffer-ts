@@ -11,6 +11,9 @@ export interface ResolveSchoolLoginRequest {
     organization_id: ObjectId | undefined;
     id_token?: string | undefined;
 }
+export interface AuthorizeSchoolLoginHandoffResponse {
+    firebase_uid?: string | undefined;
+}
 /** Server-verified identity used for the resolved account and gateway token issuance. */
 export interface VerifiedLoginIdentity {
     firebase_uid?: string | undefined;
@@ -25,6 +28,7 @@ export interface ResolveSchoolLoginResponse {
     verified_identity?: VerifiedLoginIdentity | undefined;
 }
 export declare const ResolveSchoolLoginRequest: MessageFns<ResolveSchoolLoginRequest>;
+export declare const AuthorizeSchoolLoginHandoffResponse: MessageFns<AuthorizeSchoolLoginHandoffResponse>;
 export declare const VerifiedLoginIdentity: MessageFns<VerifiedLoginIdentity>;
 export declare const ResolveSchoolLoginResponse: MessageFns<ResolveSchoolLoginResponse>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;

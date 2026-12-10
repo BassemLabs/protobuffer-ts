@@ -5,8 +5,8 @@
 //   protoc               unknown
 // source: organization_service/organization_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GetDirectoryProviderRequest = exports.UpdateInvoiceSettingsRequest = exports.MarkOnboardingStepAsCompletedRequest = exports.GetAllOrganizationsOnboardingStepsStatusResponse = exports.GetAllOrganizationsOnboardingStepsStatusRequest = exports.GetOrganizationOnboardingStepsStatusRequest = exports.GetOrganizationsByIdRequest = exports.ResolveOrganizationRouteResponse = exports.ResolveOrganizationRouteRequest = exports.GetOrganizationByLoginIdRequest = exports.UpdateOrganizationStripePaymentInfoRequest = exports.UpdateStripeIdRequest = exports.HasLinkedStripeAccountResponse = exports.GetOrganizationByStripeRequest = exports.StartSchoolYearRequest = exports.CreateSchoolYearResponse = exports.GetSchoolYearOpenGradesResponse = exports.GetSchoolYearOpenGradesRequest = exports.UpdateSchoolYearRequest = exports.UpdateSchoolYearRegistrationStatusRequest = exports.CreateSchoolYearRequest = exports.GetSchoolYearsResponse = exports.GetSchoolYearRequest = exports.GetSchoolYearsRequest = exports.GetOrganizationsResponse = exports.GetOrganizationsRequest = exports.UpdateAutoPayRetryConfigRequest = exports.UpdateOrganizationAutoPayRequest = exports.DisableStudentDirectoryAccountsRequest = exports.DeleteOrganizationLogoRequest = exports.UpdateOrganizationLogoRequest = exports.UpdateOrganizationSettingsRequest = exports.RemoveDomainRequest = exports.AddDomainRequest = exports.UpdateDefaultDomainRequest = exports.RenameOrganizationRequest = exports.UnsafeGetOrganizationByDomainRequest = exports.UnsafeGetOrganizationByOrganizationIdRequest = exports.GetOrganizationByDomainRequest = exports.GetOrganizationRequest = exports.CanadianOrganizationRouteAction = exports.OrganizationSetupInvitationState = exports.OrganizationProvisioningPhase = exports.StartSchoolYearPhaseStatus = exports.StartSchoolYearPhase = exports.ReregistrationPreparationStep = exports.ReregistrationPhaseStatus = exports.ReregistrationPhase = exports.OrganizationHostingRegion = exports.protobufPackage = void 0;
-exports.SendOrganizationSetupInvitationRequest = exports.GetOrganizationProvisioningRequest = exports.WriteCanadianOrganizationRouteResponse = exports.WriteCanadianOrganizationRouteRequest = exports.ProvisionOrganizationRequest = exports.OrganizationProvisioning = exports.FirstOrganizationAdminInput = exports.UpdateOrganizationEmailBrandingRequest = exports.OrganizationEmailContext = exports.GetOrganizationEmailBrandingRequest = exports.StartCurrentStartSchoolYearPhaseRequest = exports.GetCurrentStartSchoolYearRunResponse = exports.GetCurrentStartSchoolYearRunRequest = exports.StartSchoolYearRun = exports.StartCurrentReregistrationPhaseRequest = exports.GetCurrentReregistrationRunResponse = exports.GetCurrentReregistrationRunRequest = exports.ReregistrationRun = exports.CompleteReregistrationPreparationStepRequest = exports.GetCurrentReregistrationPreparationRequest = exports.ReregistrationPreparation = exports.ReregistrationPreparationStepState = exports.GetDirectoryProviderResponse = void 0;
+exports.GetAllOrganizationsOnboardingStepsStatusResponse = exports.GetAllOrganizationsOnboardingStepsStatusRequest = exports.GetOrganizationOnboardingStepsStatusRequest = exports.GetOrganizationsByIdRequest = exports.OrganizationLoginIdentity = exports.ResolveOrganizationRouteResponse = exports.ResolveOrganizationRouteRequest = exports.GetOrganizationByLoginIdRequest = exports.UpdateOrganizationStripePaymentInfoRequest = exports.UpdateStripeIdRequest = exports.HasLinkedStripeAccountResponse = exports.GetOrganizationByStripeRequest = exports.StartSchoolYearRequest = exports.CreateSchoolYearResponse = exports.GetSchoolYearOpenGradesResponse = exports.GetSchoolYearOpenGradesRequest = exports.UpdateSchoolYearRequest = exports.UpdateSchoolYearRegistrationStatusRequest = exports.CreateSchoolYearRequest = exports.GetSchoolYearsResponse = exports.GetSchoolYearRequest = exports.GetSchoolYearsRequest = exports.GetOrganizationsResponse = exports.GetOrganizationsRequest = exports.UpdateAutoPayRetryConfigRequest = exports.UpdateOrganizationAutoPayRequest = exports.DisableStudentDirectoryAccountsRequest = exports.DeleteOrganizationLogoRequest = exports.UpdateOrganizationLogoRequest = exports.UpdateOrganizationSettingsRequest = exports.RemoveDomainRequest = exports.AddDomainRequest = exports.UpdateDefaultDomainRequest = exports.ListOrganizationLoginAliasesResponse = exports.ChangeOrganizationLoginIdRequest = exports.RenameOrganizationRequest = exports.UnsafeGetOrganizationByDomainRequest = exports.UnsafeGetOrganizationByOrganizationIdRequest = exports.GetOrganizationByDomainRequest = exports.GetOrganizationRequest = exports.CanadianOrganizationRouteAction = exports.OrganizationSetupInvitationState = exports.OrganizationProvisioningPhase = exports.StartSchoolYearPhaseStatus = exports.StartSchoolYearPhase = exports.ReregistrationPreparationStep = exports.ReregistrationPhaseStatus = exports.ReregistrationPhase = exports.OrganizationHostingRegion = exports.protobufPackage = void 0;
+exports.SendOrganizationSetupInvitationRequest = exports.GetOrganizationProvisioningRequest = exports.WriteCanadianOrganizationRouteResponse = exports.WriteCanadianOrganizationRouteRequest = exports.ProvisionOrganizationRequest = exports.OrganizationProvisioning = exports.FirstOrganizationAdminInput = exports.UpdateOrganizationEmailBrandingRequest = exports.OrganizationEmailContext = exports.GetOrganizationEmailBrandingRequest = exports.StartCurrentStartSchoolYearPhaseRequest = exports.GetCurrentStartSchoolYearRunResponse = exports.GetCurrentStartSchoolYearRunRequest = exports.StartSchoolYearRun = exports.StartCurrentReregistrationPhaseRequest = exports.GetCurrentReregistrationRunResponse = exports.GetCurrentReregistrationRunRequest = exports.ReregistrationRun = exports.CompleteReregistrationPreparationStepRequest = exports.GetCurrentReregistrationPreparationRequest = exports.ReregistrationPreparation = exports.ReregistrationPreparationStepState = exports.GetDirectoryProviderResponse = exports.GetDirectoryProviderRequest = exports.UpdateInvoiceSettingsRequest = exports.MarkOnboardingStepAsCompletedRequest = void 0;
 exports.organizationHostingRegionFromJSON = organizationHostingRegionFromJSON;
 exports.organizationHostingRegionToJSON = organizationHostingRegionToJSON;
 exports.organizationHostingRegionToNumber = organizationHostingRegionToNumber;
@@ -872,6 +872,158 @@ exports.RenameOrganizationRequest = {
             ? object_id_1.ObjectId.fromPartial(object.organization_id)
             : undefined;
         message.new_name = object.new_name ?? undefined;
+        return message;
+    },
+};
+function createBaseChangeOrganizationLoginIdRequest() {
+    return { context: undefined, organization_id: undefined, current_login_id: undefined, new_login_id: undefined };
+}
+exports.ChangeOrganizationLoginIdRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.organization_id !== undefined) {
+            object_id_1.ObjectId.encode(message.organization_id, writer.uint32(18).fork()).join();
+        }
+        if (message.current_login_id !== undefined) {
+            writer.uint32(26).string(message.current_login_id);
+        }
+        if (message.new_login_id !== undefined) {
+            writer.uint32(34).string(message.new_login_id);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseChangeOrganizationLoginIdRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.organization_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.current_login_id = reader.string();
+                    continue;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.new_login_id = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            organization_id: isSet(object.organizationId) ? object_id_1.ObjectId.fromJSON(object.organizationId) : undefined,
+            current_login_id: isSet(object.currentLoginId) ? globalThis.String(object.currentLoginId) : undefined,
+            new_login_id: isSet(object.newLoginId) ? globalThis.String(object.newLoginId) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.organization_id !== undefined) {
+            obj.organizationId = object_id_1.ObjectId.toJSON(message.organization_id);
+        }
+        if (message.current_login_id !== undefined) {
+            obj.currentLoginId = message.current_login_id;
+        }
+        if (message.new_login_id !== undefined) {
+            obj.newLoginId = message.new_login_id;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.ChangeOrganizationLoginIdRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseChangeOrganizationLoginIdRequest();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.organization_id = (object.organization_id !== undefined && object.organization_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.organization_id)
+            : undefined;
+        message.current_login_id = object.current_login_id ?? undefined;
+        message.new_login_id = object.new_login_id ?? undefined;
+        return message;
+    },
+};
+function createBaseListOrganizationLoginAliasesResponse() {
+    return { login_ids: [] };
+}
+exports.ListOrganizationLoginAliasesResponse = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        for (const v of message.login_ids) {
+            writer.uint32(10).string(v);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseListOrganizationLoginAliasesResponse();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.login_ids.push(reader.string());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            login_ids: globalThis.Array.isArray(object?.loginIds)
+                ? object.loginIds.map((e) => globalThis.String(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.login_ids?.length) {
+            obj.loginIds = message.login_ids;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.ListOrganizationLoginAliasesResponse.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseListOrganizationLoginAliasesResponse();
+        message.login_ids = object.login_ids?.map((e) => e) || [];
         return message;
     },
 };
@@ -3146,6 +3298,88 @@ exports.ResolveOrganizationRouteResponse = {
     fromPartial(object) {
         const message = createBaseResolveOrganizationRouteResponse();
         message.region = object.region ?? undefined;
+        return message;
+    },
+};
+function createBaseOrganizationLoginIdentity() {
+    return { organization_id: undefined, login_id: undefined, name: undefined };
+}
+exports.OrganizationLoginIdentity = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.organization_id !== undefined) {
+            object_id_1.ObjectId.encode(message.organization_id, writer.uint32(10).fork()).join();
+        }
+        if (message.login_id !== undefined) {
+            writer.uint32(18).string(message.login_id);
+        }
+        if (message.name !== undefined) {
+            writer.uint32(26).string(message.name);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseOrganizationLoginIdentity();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.organization_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.login_id = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.name = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            organization_id: isSet(object.organizationId) ? object_id_1.ObjectId.fromJSON(object.organizationId) : undefined,
+            login_id: isSet(object.loginId) ? globalThis.String(object.loginId) : undefined,
+            name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.organization_id !== undefined) {
+            obj.organizationId = object_id_1.ObjectId.toJSON(message.organization_id);
+        }
+        if (message.login_id !== undefined) {
+            obj.loginId = message.login_id;
+        }
+        if (message.name !== undefined) {
+            obj.name = message.name;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.OrganizationLoginIdentity.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseOrganizationLoginIdentity();
+        message.organization_id = (object.organization_id !== undefined && object.organization_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.organization_id)
+            : undefined;
+        message.login_id = object.login_id ?? undefined;
+        message.name = object.name ?? undefined;
         return message;
     },
 };

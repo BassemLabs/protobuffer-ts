@@ -21,6 +21,10 @@ export interface ResolveSchoolLoginRequest {
   id_token?: string | undefined;
 }
 
+export interface AuthorizeSchoolLoginHandoffResponse {
+  firebase_uid?: string | undefined;
+}
+
 /** Server-verified identity used for the resolved account and gateway token issuance. */
 export interface VerifiedLoginIdentity {
   firebase_uid?: string | undefined;
@@ -125,6 +129,67 @@ export const ResolveSchoolLoginRequest: MessageFns<ResolveSchoolLoginRequest> = 
       ? ObjectId.fromPartial(object.organization_id)
       : undefined;
     message.id_token = object.id_token ?? undefined;
+    return message;
+  },
+};
+
+function createBaseAuthorizeSchoolLoginHandoffResponse(): AuthorizeSchoolLoginHandoffResponse {
+  return { firebase_uid: undefined };
+}
+
+export const AuthorizeSchoolLoginHandoffResponse: MessageFns<AuthorizeSchoolLoginHandoffResponse> = {
+  encode(message: AuthorizeSchoolLoginHandoffResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.firebase_uid !== undefined) {
+      writer.uint32(10).string(message.firebase_uid);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): AuthorizeSchoolLoginHandoffResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseAuthorizeSchoolLoginHandoffResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.firebase_uid = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): AuthorizeSchoolLoginHandoffResponse {
+    return { firebase_uid: isSet(object.firebaseUid) ? globalThis.String(object.firebaseUid) : undefined };
+  },
+
+  toJSON(message: AuthorizeSchoolLoginHandoffResponse): unknown {
+    const obj: any = {};
+    if (message.firebase_uid !== undefined) {
+      obj.firebaseUid = message.firebase_uid;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<AuthorizeSchoolLoginHandoffResponse>, I>>(
+    base?: I,
+  ): AuthorizeSchoolLoginHandoffResponse {
+    return AuthorizeSchoolLoginHandoffResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<AuthorizeSchoolLoginHandoffResponse>, I>>(
+    object: I,
+  ): AuthorizeSchoolLoginHandoffResponse {
+    const message = createBaseAuthorizeSchoolLoginHandoffResponse();
+    message.firebase_uid = object.firebase_uid ?? undefined;
     return message;
   },
 };

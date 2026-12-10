@@ -599,6 +599,17 @@ export interface RenameOrganizationRequest {
   new_name?: string | undefined;
 }
 
+export interface ChangeOrganizationLoginIdRequest {
+  context: RequestContext | undefined;
+  organization_id: ObjectId | undefined;
+  current_login_id?: string | undefined;
+  new_login_id?: string | undefined;
+}
+
+export interface ListOrganizationLoginAliasesResponse {
+  login_ids: string[];
+}
+
 /** Request to update the default domain of an organization */
 export interface UpdateDefaultDomainRequest {
   context: RequestContext | undefined;
@@ -767,6 +778,12 @@ export interface ResolveOrganizationRouteRequest {
 export interface ResolveOrganizationRouteResponse {
   /** Absent when the directory confirms that no active route exists. */
   region?: OrganizationHostingRegion | undefined;
+}
+
+export interface OrganizationLoginIdentity {
+  organization_id: ObjectId | undefined;
+  login_id?: string | undefined;
+  name?: string | undefined;
 }
 
 export interface GetOrganizationsByIdRequest {
@@ -1344,6 +1361,183 @@ export const RenameOrganizationRequest: MessageFns<RenameOrganizationRequest> = 
       ? ObjectId.fromPartial(object.organization_id)
       : undefined;
     message.new_name = object.new_name ?? undefined;
+    return message;
+  },
+};
+
+function createBaseChangeOrganizationLoginIdRequest(): ChangeOrganizationLoginIdRequest {
+  return { context: undefined, organization_id: undefined, current_login_id: undefined, new_login_id: undefined };
+}
+
+export const ChangeOrganizationLoginIdRequest: MessageFns<ChangeOrganizationLoginIdRequest> = {
+  encode(message: ChangeOrganizationLoginIdRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.organization_id !== undefined) {
+      ObjectId.encode(message.organization_id, writer.uint32(18).fork()).join();
+    }
+    if (message.current_login_id !== undefined) {
+      writer.uint32(26).string(message.current_login_id);
+    }
+    if (message.new_login_id !== undefined) {
+      writer.uint32(34).string(message.new_login_id);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ChangeOrganizationLoginIdRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseChangeOrganizationLoginIdRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.organization_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.current_login_id = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.new_login_id = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ChangeOrganizationLoginIdRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      organization_id: isSet(object.organizationId) ? ObjectId.fromJSON(object.organizationId) : undefined,
+      current_login_id: isSet(object.currentLoginId) ? globalThis.String(object.currentLoginId) : undefined,
+      new_login_id: isSet(object.newLoginId) ? globalThis.String(object.newLoginId) : undefined,
+    };
+  },
+
+  toJSON(message: ChangeOrganizationLoginIdRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.organization_id !== undefined) {
+      obj.organizationId = ObjectId.toJSON(message.organization_id);
+    }
+    if (message.current_login_id !== undefined) {
+      obj.currentLoginId = message.current_login_id;
+    }
+    if (message.new_login_id !== undefined) {
+      obj.newLoginId = message.new_login_id;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ChangeOrganizationLoginIdRequest>, I>>(
+    base?: I,
+  ): ChangeOrganizationLoginIdRequest {
+    return ChangeOrganizationLoginIdRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ChangeOrganizationLoginIdRequest>, I>>(
+    object: I,
+  ): ChangeOrganizationLoginIdRequest {
+    const message = createBaseChangeOrganizationLoginIdRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.organization_id = (object.organization_id !== undefined && object.organization_id !== null)
+      ? ObjectId.fromPartial(object.organization_id)
+      : undefined;
+    message.current_login_id = object.current_login_id ?? undefined;
+    message.new_login_id = object.new_login_id ?? undefined;
+    return message;
+  },
+};
+
+function createBaseListOrganizationLoginAliasesResponse(): ListOrganizationLoginAliasesResponse {
+  return { login_ids: [] };
+}
+
+export const ListOrganizationLoginAliasesResponse: MessageFns<ListOrganizationLoginAliasesResponse> = {
+  encode(message: ListOrganizationLoginAliasesResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.login_ids) {
+      writer.uint32(10).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListOrganizationLoginAliasesResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListOrganizationLoginAliasesResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.login_ids.push(reader.string());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListOrganizationLoginAliasesResponse {
+    return {
+      login_ids: globalThis.Array.isArray(object?.loginIds)
+        ? object.loginIds.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListOrganizationLoginAliasesResponse): unknown {
+    const obj: any = {};
+    if (message.login_ids?.length) {
+      obj.loginIds = message.login_ids;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListOrganizationLoginAliasesResponse>, I>>(
+    base?: I,
+  ): ListOrganizationLoginAliasesResponse {
+    return ListOrganizationLoginAliasesResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListOrganizationLoginAliasesResponse>, I>>(
+    object: I,
+  ): ListOrganizationLoginAliasesResponse {
+    const message = createBaseListOrganizationLoginAliasesResponse();
+    message.login_ids = object.login_ids?.map((e) => e) || [];
     return message;
   },
 };
@@ -3913,6 +4107,97 @@ export const ResolveOrganizationRouteResponse: MessageFns<ResolveOrganizationRou
   ): ResolveOrganizationRouteResponse {
     const message = createBaseResolveOrganizationRouteResponse();
     message.region = object.region ?? undefined;
+    return message;
+  },
+};
+
+function createBaseOrganizationLoginIdentity(): OrganizationLoginIdentity {
+  return { organization_id: undefined, login_id: undefined, name: undefined };
+}
+
+export const OrganizationLoginIdentity: MessageFns<OrganizationLoginIdentity> = {
+  encode(message: OrganizationLoginIdentity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.organization_id !== undefined) {
+      ObjectId.encode(message.organization_id, writer.uint32(10).fork()).join();
+    }
+    if (message.login_id !== undefined) {
+      writer.uint32(18).string(message.login_id);
+    }
+    if (message.name !== undefined) {
+      writer.uint32(26).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): OrganizationLoginIdentity {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseOrganizationLoginIdentity();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.organization_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.login_id = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): OrganizationLoginIdentity {
+    return {
+      organization_id: isSet(object.organizationId) ? ObjectId.fromJSON(object.organizationId) : undefined,
+      login_id: isSet(object.loginId) ? globalThis.String(object.loginId) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+    };
+  },
+
+  toJSON(message: OrganizationLoginIdentity): unknown {
+    const obj: any = {};
+    if (message.organization_id !== undefined) {
+      obj.organizationId = ObjectId.toJSON(message.organization_id);
+    }
+    if (message.login_id !== undefined) {
+      obj.loginId = message.login_id;
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<OrganizationLoginIdentity>, I>>(base?: I): OrganizationLoginIdentity {
+    return OrganizationLoginIdentity.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<OrganizationLoginIdentity>, I>>(object: I): OrganizationLoginIdentity {
+    const message = createBaseOrganizationLoginIdentity();
+    message.organization_id = (object.organization_id !== undefined && object.organization_id !== null)
+      ? ObjectId.fromPartial(object.organization_id)
+      : undefined;
+    message.login_id = object.login_id ?? undefined;
+    message.name = object.name ?? undefined;
     return message;
   },
 };

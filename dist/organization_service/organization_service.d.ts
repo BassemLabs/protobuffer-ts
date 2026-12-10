@@ -119,6 +119,15 @@ export interface RenameOrganizationRequest {
     organization_id: ObjectId | undefined;
     new_name?: string | undefined;
 }
+export interface ChangeOrganizationLoginIdRequest {
+    context: RequestContext | undefined;
+    organization_id: ObjectId | undefined;
+    current_login_id?: string | undefined;
+    new_login_id?: string | undefined;
+}
+export interface ListOrganizationLoginAliasesResponse {
+    login_ids: string[];
+}
 /** Request to update the default domain of an organization */
 export interface UpdateDefaultDomainRequest {
     context: RequestContext | undefined;
@@ -258,6 +267,11 @@ export interface ResolveOrganizationRouteRequest {
 export interface ResolveOrganizationRouteResponse {
     /** Absent when the directory confirms that no active route exists. */
     region?: OrganizationHostingRegion | undefined;
+}
+export interface OrganizationLoginIdentity {
+    organization_id: ObjectId | undefined;
+    login_id?: string | undefined;
+    name?: string | undefined;
 }
 export interface GetOrganizationsByIdRequest {
     context: RequestContext | undefined;
@@ -433,6 +447,8 @@ export declare const GetOrganizationByDomainRequest: MessageFns<GetOrganizationB
 export declare const UnsafeGetOrganizationByOrganizationIdRequest: MessageFns<UnsafeGetOrganizationByOrganizationIdRequest>;
 export declare const UnsafeGetOrganizationByDomainRequest: MessageFns<UnsafeGetOrganizationByDomainRequest>;
 export declare const RenameOrganizationRequest: MessageFns<RenameOrganizationRequest>;
+export declare const ChangeOrganizationLoginIdRequest: MessageFns<ChangeOrganizationLoginIdRequest>;
+export declare const ListOrganizationLoginAliasesResponse: MessageFns<ListOrganizationLoginAliasesResponse>;
 export declare const UpdateDefaultDomainRequest: MessageFns<UpdateDefaultDomainRequest>;
 export declare const AddDomainRequest: MessageFns<AddDomainRequest>;
 export declare const RemoveDomainRequest: MessageFns<RemoveDomainRequest>;
@@ -461,6 +477,7 @@ export declare const UpdateOrganizationStripePaymentInfoRequest: MessageFns<Upda
 export declare const GetOrganizationByLoginIdRequest: MessageFns<GetOrganizationByLoginIdRequest>;
 export declare const ResolveOrganizationRouteRequest: MessageFns<ResolveOrganizationRouteRequest>;
 export declare const ResolveOrganizationRouteResponse: MessageFns<ResolveOrganizationRouteResponse>;
+export declare const OrganizationLoginIdentity: MessageFns<OrganizationLoginIdentity>;
 export declare const GetOrganizationsByIdRequest: MessageFns<GetOrganizationsByIdRequest>;
 export declare const GetOrganizationOnboardingStepsStatusRequest: MessageFns<GetOrganizationOnboardingStepsStatusRequest>;
 export declare const GetAllOrganizationsOnboardingStepsStatusRequest: MessageFns<GetAllOrganizationsOnboardingStepsStatusRequest>;
