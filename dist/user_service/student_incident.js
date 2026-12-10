@@ -81,13 +81,11 @@ function createBaseIncidentReportInput() {
     return {
         occurred_at: undefined,
         location: undefined,
-        incident_type: undefined,
         detailed_description: undefined,
         other_student_ids: [],
         student_witness_ids: [],
         teacher_witness_ids: [],
         immediate_action_notes: undefined,
-        injury_description: undefined,
         property_damaged: undefined,
         additional_comments: undefined,
     };
@@ -99,9 +97,6 @@ exports.IncidentReportInput = {
         }
         if (message.location !== undefined) {
             writer.uint32(18).string(message.location);
-        }
-        if (message.incident_type !== undefined) {
-            writer.uint32(26).string(message.incident_type);
         }
         if (message.detailed_description !== undefined) {
             writer.uint32(34).string(message.detailed_description);
@@ -117,9 +112,6 @@ exports.IncidentReportInput = {
         }
         if (message.immediate_action_notes !== undefined) {
             writer.uint32(66).string(message.immediate_action_notes);
-        }
-        if (message.injury_description !== undefined) {
-            writer.uint32(74).string(message.injury_description);
         }
         if (message.property_damaged !== undefined) {
             writer.uint32(80).bool(message.property_damaged);
@@ -147,12 +139,6 @@ exports.IncidentReportInput = {
                         break;
                     }
                     message.location = reader.string();
-                    continue;
-                case 3:
-                    if (tag !== 26) {
-                        break;
-                    }
-                    message.incident_type = reader.string();
                     continue;
                 case 4:
                     if (tag !== 34) {
@@ -184,12 +170,6 @@ exports.IncidentReportInput = {
                     }
                     message.immediate_action_notes = reader.string();
                     continue;
-                case 9:
-                    if (tag !== 74) {
-                        break;
-                    }
-                    message.injury_description = reader.string();
-                    continue;
                 case 10:
                     if (tag !== 80) {
                         break;
@@ -214,7 +194,6 @@ exports.IncidentReportInput = {
         return {
             occurred_at: isSet(object.occurredAt) ? fromJsonTimestamp(object.occurredAt) : undefined,
             location: isSet(object.location) ? globalThis.String(object.location) : undefined,
-            incident_type: isSet(object.incidentType) ? globalThis.String(object.incidentType) : undefined,
             detailed_description: isSet(object.detailedDescription)
                 ? globalThis.String(object.detailedDescription)
                 : undefined,
@@ -230,7 +209,6 @@ exports.IncidentReportInput = {
             immediate_action_notes: isSet(object.immediateActionNotes)
                 ? globalThis.String(object.immediateActionNotes)
                 : undefined,
-            injury_description: isSet(object.injuryDescription) ? globalThis.String(object.injuryDescription) : undefined,
             property_damaged: isSet(object.propertyDamaged) ? globalThis.Boolean(object.propertyDamaged) : undefined,
             additional_comments: isSet(object.additionalComments) ? globalThis.String(object.additionalComments) : undefined,
         };
@@ -242,9 +220,6 @@ exports.IncidentReportInput = {
         }
         if (message.location !== undefined) {
             obj.location = message.location;
-        }
-        if (message.incident_type !== undefined) {
-            obj.incidentType = message.incident_type;
         }
         if (message.detailed_description !== undefined) {
             obj.detailedDescription = message.detailed_description;
@@ -261,9 +236,6 @@ exports.IncidentReportInput = {
         if (message.immediate_action_notes !== undefined) {
             obj.immediateActionNotes = message.immediate_action_notes;
         }
-        if (message.injury_description !== undefined) {
-            obj.injuryDescription = message.injury_description;
-        }
         if (message.property_damaged !== undefined) {
             obj.propertyDamaged = message.property_damaged;
         }
@@ -279,13 +251,11 @@ exports.IncidentReportInput = {
         const message = createBaseIncidentReportInput();
         message.occurred_at = object.occurred_at ?? undefined;
         message.location = object.location ?? undefined;
-        message.incident_type = object.incident_type ?? undefined;
         message.detailed_description = object.detailed_description ?? undefined;
         message.other_student_ids = object.other_student_ids?.map((e) => object_id_1.ObjectId.fromPartial(e)) || [];
         message.student_witness_ids = object.student_witness_ids?.map((e) => object_id_1.ObjectId.fromPartial(e)) || [];
         message.teacher_witness_ids = object.teacher_witness_ids?.map((e) => object_id_1.ObjectId.fromPartial(e)) || [];
         message.immediate_action_notes = object.immediate_action_notes ?? undefined;
-        message.injury_description = object.injury_description ?? undefined;
         message.property_damaged = object.property_damaged ?? undefined;
         message.additional_comments = object.additional_comments ?? undefined;
         return message;

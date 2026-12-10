@@ -8,13 +8,11 @@ export interface IncidentPerson {
 export interface IncidentReportInput {
     occurred_at: Date | undefined;
     location?: string | undefined;
-    incident_type?: string | undefined;
     detailed_description?: string | undefined;
     other_student_ids: ObjectId[];
     student_witness_ids: ObjectId[];
     teacher_witness_ids: ObjectId[];
     immediate_action_notes?: string | undefined;
-    injury_description?: string | undefined;
     property_damaged?: boolean | undefined;
     additional_comments?: string | undefined;
 }
