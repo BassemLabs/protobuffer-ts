@@ -707,7 +707,14 @@ export interface ReportTemplateDesign {
   block_styles: ReportTemplateBlockStyle[];
   header?: ReportTemplatePageRegion | undefined;
   footer?: ReportTemplatePageRegion | undefined;
-  background_asset_id?: ObjectId | undefined;
+  background_asset_id?:
+    | ObjectId
+    | undefined;
+  /**
+   * Default rating options for linked subjects using this homeroom design.
+   * Each value is stored in the entry and its display text is shown to teachers.
+   */
+  course_rating_choices: ReportTemplateChoiceDisplay[];
 }
 
 function createBaseReportTemplateImage(): ReportTemplateImage {
@@ -3071,6 +3078,7 @@ function createBaseReportTemplateDesign(): ReportTemplateDesign {
     header: undefined,
     footer: undefined,
     background_asset_id: undefined,
+    course_rating_choices: [],
   };
 }
 
@@ -3096,6 +3104,9 @@ export const ReportTemplateDesign: MessageFns<ReportTemplateDesign> = {
     }
     if (message.background_asset_id !== undefined) {
       ObjectId.encode(message.background_asset_id, writer.uint32(58).fork()).join();
+    }
+    for (const v of message.course_rating_choices) {
+      ReportTemplateChoiceDisplay.encode(v!, writer.uint32(66).fork()).join();
     }
     return writer;
   },
@@ -3156,6 +3167,13 @@ export const ReportTemplateDesign: MessageFns<ReportTemplateDesign> = {
 
           message.background_asset_id = ObjectId.decode(reader, reader.uint32());
           continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.course_rating_choices.push(ReportTemplateChoiceDisplay.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -3178,6 +3196,9 @@ export const ReportTemplateDesign: MessageFns<ReportTemplateDesign> = {
       header: isSet(object.header) ? ReportTemplatePageRegion.fromJSON(object.header) : undefined,
       footer: isSet(object.footer) ? ReportTemplatePageRegion.fromJSON(object.footer) : undefined,
       background_asset_id: isSet(object.backgroundAssetId) ? ObjectId.fromJSON(object.backgroundAssetId) : undefined,
+      course_rating_choices: globalThis.Array.isArray(object?.courseRatingChoices)
+        ? object.courseRatingChoices.map((e: any) => ReportTemplateChoiceDisplay.fromJSON(e))
+        : [],
     };
   },
 
@@ -3204,6 +3225,9 @@ export const ReportTemplateDesign: MessageFns<ReportTemplateDesign> = {
     if (message.background_asset_id !== undefined) {
       obj.backgroundAssetId = ObjectId.toJSON(message.background_asset_id);
     }
+    if (message.course_rating_choices?.length) {
+      obj.courseRatingChoices = message.course_rating_choices.map((e) => ReportTemplateChoiceDisplay.toJSON(e));
+    }
     return obj;
   },
 
@@ -3229,6 +3253,8 @@ export const ReportTemplateDesign: MessageFns<ReportTemplateDesign> = {
     message.background_asset_id = (object.background_asset_id !== undefined && object.background_asset_id !== null)
       ? ObjectId.fromPartial(object.background_asset_id)
       : undefined;
+    message.course_rating_choices =
+      object.course_rating_choices?.map((e) => ReportTemplateChoiceDisplay.fromPartial(e)) || [];
     return message;
   },
 };

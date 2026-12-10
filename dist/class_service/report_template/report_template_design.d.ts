@@ -254,6 +254,11 @@ export interface ReportTemplateDesign {
     header?: ReportTemplatePageRegion | undefined;
     footer?: ReportTemplatePageRegion | undefined;
     background_asset_id?: ObjectId | undefined;
+    /**
+     * Default rating options for linked subjects using this homeroom design.
+     * Each value is stored in the entry and its display text is shown to teachers.
+     */
+    course_rating_choices: ReportTemplateChoiceDisplay[];
 }
 export declare const ReportTemplateImage: MessageFns<ReportTemplateImage>;
 export declare const ReportTemplateTextRun: MessageFns<ReportTemplateTextRun>;

@@ -2614,6 +2614,7 @@ function createBaseReportTemplateDesign() {
         header: undefined,
         footer: undefined,
         background_asset_id: undefined,
+        course_rating_choices: [],
     };
 }
 exports.ReportTemplateDesign = {
@@ -2638,6 +2639,9 @@ exports.ReportTemplateDesign = {
         }
         if (message.background_asset_id !== undefined) {
             object_id_1.ObjectId.encode(message.background_asset_id, writer.uint32(58).fork()).join();
+        }
+        for (const v of message.course_rating_choices) {
+            exports.ReportTemplateChoiceDisplay.encode(v, writer.uint32(66).fork()).join();
         }
         return writer;
     },
@@ -2690,6 +2694,12 @@ exports.ReportTemplateDesign = {
                     }
                     message.background_asset_id = object_id_1.ObjectId.decode(reader, reader.uint32());
                     continue;
+                case 8:
+                    if (tag !== 66) {
+                        break;
+                    }
+                    message.course_rating_choices.push(exports.ReportTemplateChoiceDisplay.decode(reader, reader.uint32()));
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -2711,6 +2721,9 @@ exports.ReportTemplateDesign = {
             header: isSet(object.header) ? exports.ReportTemplatePageRegion.fromJSON(object.header) : undefined,
             footer: isSet(object.footer) ? exports.ReportTemplatePageRegion.fromJSON(object.footer) : undefined,
             background_asset_id: isSet(object.backgroundAssetId) ? object_id_1.ObjectId.fromJSON(object.backgroundAssetId) : undefined,
+            course_rating_choices: globalThis.Array.isArray(object?.courseRatingChoices)
+                ? object.courseRatingChoices.map((e) => exports.ReportTemplateChoiceDisplay.fromJSON(e))
+                : [],
         };
     },
     toJSON(message) {
@@ -2736,6 +2749,9 @@ exports.ReportTemplateDesign = {
         if (message.background_asset_id !== undefined) {
             obj.backgroundAssetId = object_id_1.ObjectId.toJSON(message.background_asset_id);
         }
+        if (message.course_rating_choices?.length) {
+            obj.courseRatingChoices = message.course_rating_choices.map((e) => exports.ReportTemplateChoiceDisplay.toJSON(e));
+        }
         return obj;
     },
     create(base) {
@@ -2760,6 +2776,8 @@ exports.ReportTemplateDesign = {
         message.background_asset_id = (object.background_asset_id !== undefined && object.background_asset_id !== null)
             ? object_id_1.ObjectId.fromPartial(object.background_asset_id)
             : undefined;
+        message.course_rating_choices =
+            object.course_rating_choices?.map((e) => exports.ReportTemplateChoiceDisplay.fromPartial(e)) || [];
         return message;
     },
 };
