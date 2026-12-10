@@ -36,6 +36,7 @@ var DashboardWidgetName;
     DashboardWidgetName["DASHBOARD_WIDGET_LOWEST_STUDENT_AVERAGES"] = "DASHBOARD_WIDGET_LOWEST_STUDENT_AVERAGES";
     DashboardWidgetName["DASHBOARD_WIDGET_MY_SCHEDULE"] = "DASHBOARD_WIDGET_MY_SCHEDULE";
     DashboardWidgetName["DASHBOARD_WIDGET_SCHOOL_SCHEDULE"] = "DASHBOARD_WIDGET_SCHOOL_SCHEDULE";
+    DashboardWidgetName["DASHBOARD_WIDGET_BIRTHDAYS"] = "DASHBOARD_WIDGET_BIRTHDAYS";
     DashboardWidgetName["UNRECOGNIZED"] = "UNRECOGNIZED";
 })(DashboardWidgetName || (exports.DashboardWidgetName = DashboardWidgetName = {}));
 function dashboardWidgetNameFromJSON(object) {
@@ -82,6 +83,9 @@ function dashboardWidgetNameFromJSON(object) {
         case 13:
         case "DASHBOARD_WIDGET_SCHOOL_SCHEDULE":
             return DashboardWidgetName.DASHBOARD_WIDGET_SCHOOL_SCHEDULE;
+        case 14:
+        case "DASHBOARD_WIDGET_BIRTHDAYS":
+            return DashboardWidgetName.DASHBOARD_WIDGET_BIRTHDAYS;
         case -1:
         case "UNRECOGNIZED":
         default:
@@ -118,6 +122,8 @@ function dashboardWidgetNameToJSON(object) {
             return "DASHBOARD_WIDGET_MY_SCHEDULE";
         case DashboardWidgetName.DASHBOARD_WIDGET_SCHOOL_SCHEDULE:
             return "DASHBOARD_WIDGET_SCHOOL_SCHEDULE";
+        case DashboardWidgetName.DASHBOARD_WIDGET_BIRTHDAYS:
+            return "DASHBOARD_WIDGET_BIRTHDAYS";
         case DashboardWidgetName.UNRECOGNIZED:
         default:
             return "UNRECOGNIZED";
@@ -153,6 +159,8 @@ function dashboardWidgetNameToNumber(object) {
             return 12;
         case DashboardWidgetName.DASHBOARD_WIDGET_SCHOOL_SCHEDULE:
             return 13;
+        case DashboardWidgetName.DASHBOARD_WIDGET_BIRTHDAYS:
+            return 14;
         case DashboardWidgetName.UNRECOGNIZED:
         default:
             return -1;

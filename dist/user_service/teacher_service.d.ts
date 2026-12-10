@@ -2,8 +2,17 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { ObjectId } from "../utils/object_id";
 import { PhoneNumber } from "../utils/phone_number";
 import { RequestContext } from "../utils/request_context";
+import { StudentGrade } from "./student";
 import { Teacher, TeacherBasic, TeacherProfileUpdate, TeacherStatus } from "./teacher";
 export declare const protobufPackage = "user_service";
+export declare enum BirthdayPersonType {
+    BIRTHDAY_PERSON_TYPE_STUDENT = "BIRTHDAY_PERSON_TYPE_STUDENT",
+    BIRTHDAY_PERSON_TYPE_STAFF = "BIRTHDAY_PERSON_TYPE_STAFF",
+    UNRECOGNIZED = "UNRECOGNIZED"
+}
+export declare function birthdayPersonTypeFromJSON(object: any): BirthdayPersonType;
+export declare function birthdayPersonTypeToJSON(object: BirthdayPersonType): string;
+export declare function birthdayPersonTypeToNumber(object: BirthdayPersonType): number;
 export declare enum TeacherSignatureResolutionStatus {
     UNKNOWN = "UNKNOWN",
     FOUND = "FOUND",
@@ -14,6 +23,35 @@ export declare enum TeacherSignatureResolutionStatus {
 export declare function teacherSignatureResolutionStatusFromJSON(object: any): TeacherSignatureResolutionStatus;
 export declare function teacherSignatureResolutionStatusToJSON(object: TeacherSignatureResolutionStatus): string;
 export declare function teacherSignatureResolutionStatusToNumber(object: TeacherSignatureResolutionStatus): number;
+export interface ListBirthdaysRequest {
+    context: RequestContext | undefined;
+    /** YYYY-MM-DD, inclusive */
+    start_date?: string | undefined;
+    /** YYYY-MM-DD, inclusive */
+    end_date?: string | undefined;
+    /** Required when the caller can view all students */
+    school_year_id?: ObjectId | undefined;
+}
+export interface BirthdayEntry {
+    id: ObjectId | undefined;
+    person_type?: BirthdayPersonType | undefined;
+    first_name?: string | undefined;
+    last_name?: string | undefined;
+    /** Date the birthday is celebrated, YYYY-MM-DD */
+    birthday_date?: string | undefined;
+    /** Students only */
+    turning_age?: number | undefined;
+    /** Students only */
+    grade?: StudentGrade | undefined;
+    /** Same values as Student.gender and Teacher.gender */
+    gender?: string | undefined;
+}
+export interface ListBirthdaysResponse {
+    /** Within the requested range, ordered by birthday_date */
+    birthdays: BirthdayEntry[];
+    /** Next birthdays after end_date; only set when birthdays is empty */
+    next_up: BirthdayEntry[];
+}
 export interface GetTeacherRequest {
     context: RequestContext | undefined;
     teacher_id: ObjectId | undefined;
@@ -173,6 +211,9 @@ export interface OrganizationAdminProvisioningRequest {
     context: RequestContext | undefined;
     request_id?: string | undefined;
 }
+export declare const ListBirthdaysRequest: MessageFns<ListBirthdaysRequest>;
+export declare const BirthdayEntry: MessageFns<BirthdayEntry>;
+export declare const ListBirthdaysResponse: MessageFns<ListBirthdaysResponse>;
 export declare const GetTeacherRequest: MessageFns<GetTeacherRequest>;
 export declare const GetTeacherByEmailRequest: MessageFns<GetTeacherByEmailRequest>;
 export declare const GetTeachersListRequest: MessageFns<GetTeachersListRequest>;

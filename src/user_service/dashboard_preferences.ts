@@ -26,6 +26,7 @@ export enum DashboardWidgetName {
   DASHBOARD_WIDGET_LOWEST_STUDENT_AVERAGES = "DASHBOARD_WIDGET_LOWEST_STUDENT_AVERAGES",
   DASHBOARD_WIDGET_MY_SCHEDULE = "DASHBOARD_WIDGET_MY_SCHEDULE",
   DASHBOARD_WIDGET_SCHOOL_SCHEDULE = "DASHBOARD_WIDGET_SCHOOL_SCHEDULE",
+  DASHBOARD_WIDGET_BIRTHDAYS = "DASHBOARD_WIDGET_BIRTHDAYS",
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
@@ -73,6 +74,9 @@ export function dashboardWidgetNameFromJSON(object: any): DashboardWidgetName {
     case 13:
     case "DASHBOARD_WIDGET_SCHOOL_SCHEDULE":
       return DashboardWidgetName.DASHBOARD_WIDGET_SCHOOL_SCHEDULE;
+    case 14:
+    case "DASHBOARD_WIDGET_BIRTHDAYS":
+      return DashboardWidgetName.DASHBOARD_WIDGET_BIRTHDAYS;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -110,6 +114,8 @@ export function dashboardWidgetNameToJSON(object: DashboardWidgetName): string {
       return "DASHBOARD_WIDGET_MY_SCHEDULE";
     case DashboardWidgetName.DASHBOARD_WIDGET_SCHOOL_SCHEDULE:
       return "DASHBOARD_WIDGET_SCHOOL_SCHEDULE";
+    case DashboardWidgetName.DASHBOARD_WIDGET_BIRTHDAYS:
+      return "DASHBOARD_WIDGET_BIRTHDAYS";
     case DashboardWidgetName.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";
@@ -146,6 +152,8 @@ export function dashboardWidgetNameToNumber(object: DashboardWidgetName): number
       return 12;
     case DashboardWidgetName.DASHBOARD_WIDGET_SCHOOL_SCHEDULE:
       return 13;
+    case DashboardWidgetName.DASHBOARD_WIDGET_BIRTHDAYS:
+      return 14;
     case DashboardWidgetName.UNRECOGNIZED:
     default:
       return -1;

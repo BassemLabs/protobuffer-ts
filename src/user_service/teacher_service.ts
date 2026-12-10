@@ -9,6 +9,7 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { ObjectId } from "../utils/object_id";
 import { PhoneNumber } from "../utils/phone_number";
 import { RequestContext } from "../utils/request_context";
+import { StudentGrade, studentGradeFromJSON, studentGradeToJSON, studentGradeToNumber } from "./student";
 import {
   Teacher,
   TeacherBasic,
@@ -20,6 +21,51 @@ import {
 } from "./teacher";
 
 export const protobufPackage = "user_service";
+
+export enum BirthdayPersonType {
+  BIRTHDAY_PERSON_TYPE_STUDENT = "BIRTHDAY_PERSON_TYPE_STUDENT",
+  BIRTHDAY_PERSON_TYPE_STAFF = "BIRTHDAY_PERSON_TYPE_STAFF",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function birthdayPersonTypeFromJSON(object: any): BirthdayPersonType {
+  switch (object) {
+    case 0:
+    case "BIRTHDAY_PERSON_TYPE_STUDENT":
+      return BirthdayPersonType.BIRTHDAY_PERSON_TYPE_STUDENT;
+    case 1:
+    case "BIRTHDAY_PERSON_TYPE_STAFF":
+      return BirthdayPersonType.BIRTHDAY_PERSON_TYPE_STAFF;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return BirthdayPersonType.UNRECOGNIZED;
+  }
+}
+
+export function birthdayPersonTypeToJSON(object: BirthdayPersonType): string {
+  switch (object) {
+    case BirthdayPersonType.BIRTHDAY_PERSON_TYPE_STUDENT:
+      return "BIRTHDAY_PERSON_TYPE_STUDENT";
+    case BirthdayPersonType.BIRTHDAY_PERSON_TYPE_STAFF:
+      return "BIRTHDAY_PERSON_TYPE_STAFF";
+    case BirthdayPersonType.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export function birthdayPersonTypeToNumber(object: BirthdayPersonType): number {
+  switch (object) {
+    case BirthdayPersonType.BIRTHDAY_PERSON_TYPE_STUDENT:
+      return 0;
+    case BirthdayPersonType.BIRTHDAY_PERSON_TYPE_STAFF:
+      return 1;
+    case BirthdayPersonType.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
 
 export enum TeacherSignatureResolutionStatus {
   UNKNOWN = "UNKNOWN",
@@ -80,6 +126,52 @@ export function teacherSignatureResolutionStatusToNumber(object: TeacherSignatur
     default:
       return -1;
   }
+}
+
+export interface ListBirthdaysRequest {
+  context:
+    | RequestContext
+    | undefined;
+  /** YYYY-MM-DD, inclusive */
+  start_date?:
+    | string
+    | undefined;
+  /** YYYY-MM-DD, inclusive */
+  end_date?:
+    | string
+    | undefined;
+  /** Required when the caller can view all students */
+  school_year_id?: ObjectId | undefined;
+}
+
+export interface BirthdayEntry {
+  id: ObjectId | undefined;
+  person_type?: BirthdayPersonType | undefined;
+  first_name?: string | undefined;
+  last_name?:
+    | string
+    | undefined;
+  /** Date the birthday is celebrated, YYYY-MM-DD */
+  birthday_date?:
+    | string
+    | undefined;
+  /** Students only */
+  turning_age?:
+    | number
+    | undefined;
+  /** Students only */
+  grade?:
+    | StudentGrade
+    | undefined;
+  /** Same values as Student.gender and Teacher.gender */
+  gender?: string | undefined;
+}
+
+export interface ListBirthdaysResponse {
+  /** Within the requested range, ordered by birthday_date */
+  birthdays: BirthdayEntry[];
+  /** Next birthdays after end_date; only set when birthdays is empty */
+  next_up: BirthdayEntry[];
 }
 
 export interface GetTeacherRequest {
@@ -284,6 +376,363 @@ export interface OrganizationAdminProvisioningRequest {
   context: RequestContext | undefined;
   request_id?: string | undefined;
 }
+
+function createBaseListBirthdaysRequest(): ListBirthdaysRequest {
+  return { context: undefined, start_date: undefined, end_date: undefined, school_year_id: undefined };
+}
+
+export const ListBirthdaysRequest: MessageFns<ListBirthdaysRequest> = {
+  encode(message: ListBirthdaysRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.start_date !== undefined) {
+      writer.uint32(18).string(message.start_date);
+    }
+    if (message.end_date !== undefined) {
+      writer.uint32(26).string(message.end_date);
+    }
+    if (message.school_year_id !== undefined) {
+      ObjectId.encode(message.school_year_id, writer.uint32(34).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListBirthdaysRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListBirthdaysRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.start_date = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.end_date = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.school_year_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListBirthdaysRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      start_date: isSet(object.startDate) ? globalThis.String(object.startDate) : undefined,
+      end_date: isSet(object.endDate) ? globalThis.String(object.endDate) : undefined,
+      school_year_id: isSet(object.schoolYearId) ? ObjectId.fromJSON(object.schoolYearId) : undefined,
+    };
+  },
+
+  toJSON(message: ListBirthdaysRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.start_date !== undefined) {
+      obj.startDate = message.start_date;
+    }
+    if (message.end_date !== undefined) {
+      obj.endDate = message.end_date;
+    }
+    if (message.school_year_id !== undefined) {
+      obj.schoolYearId = ObjectId.toJSON(message.school_year_id);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListBirthdaysRequest>, I>>(base?: I): ListBirthdaysRequest {
+    return ListBirthdaysRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListBirthdaysRequest>, I>>(object: I): ListBirthdaysRequest {
+    const message = createBaseListBirthdaysRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.start_date = object.start_date ?? undefined;
+    message.end_date = object.end_date ?? undefined;
+    message.school_year_id = (object.school_year_id !== undefined && object.school_year_id !== null)
+      ? ObjectId.fromPartial(object.school_year_id)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseBirthdayEntry(): BirthdayEntry {
+  return {
+    id: undefined,
+    person_type: undefined,
+    first_name: undefined,
+    last_name: undefined,
+    birthday_date: undefined,
+    turning_age: undefined,
+    grade: undefined,
+    gender: undefined,
+  };
+}
+
+export const BirthdayEntry: MessageFns<BirthdayEntry> = {
+  encode(message: BirthdayEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== undefined) {
+      ObjectId.encode(message.id, writer.uint32(10).fork()).join();
+    }
+    if (message.person_type !== undefined) {
+      writer.uint32(16).int32(birthdayPersonTypeToNumber(message.person_type));
+    }
+    if (message.first_name !== undefined) {
+      writer.uint32(26).string(message.first_name);
+    }
+    if (message.last_name !== undefined) {
+      writer.uint32(34).string(message.last_name);
+    }
+    if (message.birthday_date !== undefined) {
+      writer.uint32(42).string(message.birthday_date);
+    }
+    if (message.turning_age !== undefined) {
+      writer.uint32(48).uint32(message.turning_age);
+    }
+    if (message.grade !== undefined) {
+      writer.uint32(56).int32(studentGradeToNumber(message.grade));
+    }
+    if (message.gender !== undefined) {
+      writer.uint32(66).string(message.gender);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): BirthdayEntry {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseBirthdayEntry();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.person_type = birthdayPersonTypeFromJSON(reader.int32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.first_name = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.last_name = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.birthday_date = reader.string();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.turning_age = reader.uint32();
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.grade = studentGradeFromJSON(reader.int32());
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.gender = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): BirthdayEntry {
+    return {
+      id: isSet(object.id) ? ObjectId.fromJSON(object.id) : undefined,
+      person_type: isSet(object.personType) ? birthdayPersonTypeFromJSON(object.personType) : undefined,
+      first_name: isSet(object.firstName) ? globalThis.String(object.firstName) : undefined,
+      last_name: isSet(object.lastName) ? globalThis.String(object.lastName) : undefined,
+      birthday_date: isSet(object.birthdayDate) ? globalThis.String(object.birthdayDate) : undefined,
+      turning_age: isSet(object.turningAge) ? globalThis.Number(object.turningAge) : undefined,
+      grade: isSet(object.grade) ? studentGradeFromJSON(object.grade) : undefined,
+      gender: isSet(object.gender) ? globalThis.String(object.gender) : undefined,
+    };
+  },
+
+  toJSON(message: BirthdayEntry): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = ObjectId.toJSON(message.id);
+    }
+    if (message.person_type !== undefined) {
+      obj.personType = birthdayPersonTypeToJSON(message.person_type);
+    }
+    if (message.first_name !== undefined) {
+      obj.firstName = message.first_name;
+    }
+    if (message.last_name !== undefined) {
+      obj.lastName = message.last_name;
+    }
+    if (message.birthday_date !== undefined) {
+      obj.birthdayDate = message.birthday_date;
+    }
+    if (message.turning_age !== undefined) {
+      obj.turningAge = Math.round(message.turning_age);
+    }
+    if (message.grade !== undefined) {
+      obj.grade = studentGradeToJSON(message.grade);
+    }
+    if (message.gender !== undefined) {
+      obj.gender = message.gender;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<BirthdayEntry>, I>>(base?: I): BirthdayEntry {
+    return BirthdayEntry.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<BirthdayEntry>, I>>(object: I): BirthdayEntry {
+    const message = createBaseBirthdayEntry();
+    message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
+    message.person_type = object.person_type ?? undefined;
+    message.first_name = object.first_name ?? undefined;
+    message.last_name = object.last_name ?? undefined;
+    message.birthday_date = object.birthday_date ?? undefined;
+    message.turning_age = object.turning_age ?? undefined;
+    message.grade = object.grade ?? undefined;
+    message.gender = object.gender ?? undefined;
+    return message;
+  },
+};
+
+function createBaseListBirthdaysResponse(): ListBirthdaysResponse {
+  return { birthdays: [], next_up: [] };
+}
+
+export const ListBirthdaysResponse: MessageFns<ListBirthdaysResponse> = {
+  encode(message: ListBirthdaysResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.birthdays) {
+      BirthdayEntry.encode(v!, writer.uint32(10).fork()).join();
+    }
+    for (const v of message.next_up) {
+      BirthdayEntry.encode(v!, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListBirthdaysResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListBirthdaysResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.birthdays.push(BirthdayEntry.decode(reader, reader.uint32()));
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.next_up.push(BirthdayEntry.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListBirthdaysResponse {
+    return {
+      birthdays: globalThis.Array.isArray(object?.birthdays)
+        ? object.birthdays.map((e: any) => BirthdayEntry.fromJSON(e))
+        : [],
+      next_up: globalThis.Array.isArray(object?.nextUp) ? object.nextUp.map((e: any) => BirthdayEntry.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: ListBirthdaysResponse): unknown {
+    const obj: any = {};
+    if (message.birthdays?.length) {
+      obj.birthdays = message.birthdays.map((e) => BirthdayEntry.toJSON(e));
+    }
+    if (message.next_up?.length) {
+      obj.nextUp = message.next_up.map((e) => BirthdayEntry.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListBirthdaysResponse>, I>>(base?: I): ListBirthdaysResponse {
+    return ListBirthdaysResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListBirthdaysResponse>, I>>(object: I): ListBirthdaysResponse {
+    const message = createBaseListBirthdaysResponse();
+    message.birthdays = object.birthdays?.map((e) => BirthdayEntry.fromPartial(e)) || [];
+    message.next_up = object.next_up?.map((e) => BirthdayEntry.fromPartial(e)) || [];
+    return message;
+  },
+};
 
 function createBaseGetTeacherRequest(): GetTeacherRequest {
   return { context: undefined, teacher_id: undefined };

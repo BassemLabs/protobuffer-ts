@@ -5,7 +5,10 @@
 //   protoc               unknown
 // source: user_service/teacher_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.OrganizationAdminProvisioningRequest = exports.CheckCanRemoveOrgDomainResponse = exports.CheckCanRemoveOrgDomainRequest = exports.GetTeacherUploadHeaderResponse = exports.GetTeacherUploadHeaderRequest = exports.UploadTeachersResponse = exports.UploadTeachersRequest = exports.ReactivateTeacherRequest = exports.WithdrawTeacherRequest = exports.ValidateTeacherUsernameResponse = exports.ValidateTeacherUsernameRequest = exports.SuggestTeacherUsernameResponse = exports.SuggestTeacherUsernameRequest = exports.CreateTeacherRequest = exports.ChangeTeacherPasswordRequest = exports.UpdateTeacherProfileRequest = exports.DeleteTeacherSignatureRequest = exports.UpdateTeacherSignatureRequest = exports.ResolveTeacherSignatureUrlsResponse = exports.TeacherSignatureUrlResolution = exports.ResolveTeacherSignatureUrlsRequest = exports.GetTeacherSignatureUrlResponse = exports.SaveTeacherSignatureResponse = exports.SaveTeacherSignatureRequest = exports.GetTeacherSignatureResponse = exports.GetTeacherSignatureRequest = exports.GetFullTeachersByIdsResponse = exports.GetFullTeachersByIdsRequest = exports.GetTeachersByIdsResponse = exports.GetTeachersByIdsRequest = exports.GetAllTeachersForStagingResponse = exports.GetAllTeachersForStagingRequest = exports.GetTeachersListResponse = exports.GetTeachersListRequest = exports.GetTeacherByEmailRequest = exports.GetTeacherRequest = exports.TeacherSignatureResolutionStatus = exports.protobufPackage = void 0;
+exports.OrganizationAdminProvisioningRequest = exports.CheckCanRemoveOrgDomainResponse = exports.CheckCanRemoveOrgDomainRequest = exports.GetTeacherUploadHeaderResponse = exports.GetTeacherUploadHeaderRequest = exports.UploadTeachersResponse = exports.UploadTeachersRequest = exports.ReactivateTeacherRequest = exports.WithdrawTeacherRequest = exports.ValidateTeacherUsernameResponse = exports.ValidateTeacherUsernameRequest = exports.SuggestTeacherUsernameResponse = exports.SuggestTeacherUsernameRequest = exports.CreateTeacherRequest = exports.ChangeTeacherPasswordRequest = exports.UpdateTeacherProfileRequest = exports.DeleteTeacherSignatureRequest = exports.UpdateTeacherSignatureRequest = exports.ResolveTeacherSignatureUrlsResponse = exports.TeacherSignatureUrlResolution = exports.ResolveTeacherSignatureUrlsRequest = exports.GetTeacherSignatureUrlResponse = exports.SaveTeacherSignatureResponse = exports.SaveTeacherSignatureRequest = exports.GetTeacherSignatureResponse = exports.GetTeacherSignatureRequest = exports.GetFullTeachersByIdsResponse = exports.GetFullTeachersByIdsRequest = exports.GetTeachersByIdsResponse = exports.GetTeachersByIdsRequest = exports.GetAllTeachersForStagingResponse = exports.GetAllTeachersForStagingRequest = exports.GetTeachersListResponse = exports.GetTeachersListRequest = exports.GetTeacherByEmailRequest = exports.GetTeacherRequest = exports.ListBirthdaysResponse = exports.BirthdayEntry = exports.ListBirthdaysRequest = exports.TeacherSignatureResolutionStatus = exports.BirthdayPersonType = exports.protobufPackage = void 0;
+exports.birthdayPersonTypeFromJSON = birthdayPersonTypeFromJSON;
+exports.birthdayPersonTypeToJSON = birthdayPersonTypeToJSON;
+exports.birthdayPersonTypeToNumber = birthdayPersonTypeToNumber;
 exports.teacherSignatureResolutionStatusFromJSON = teacherSignatureResolutionStatusFromJSON;
 exports.teacherSignatureResolutionStatusToJSON = teacherSignatureResolutionStatusToJSON;
 exports.teacherSignatureResolutionStatusToNumber = teacherSignatureResolutionStatusToNumber;
@@ -14,8 +17,51 @@ const wire_1 = require("@bufbuild/protobuf/wire");
 const object_id_1 = require("../utils/object_id");
 const phone_number_1 = require("../utils/phone_number");
 const request_context_1 = require("../utils/request_context");
+const student_1 = require("./student");
 const teacher_1 = require("./teacher");
 exports.protobufPackage = "user_service";
+var BirthdayPersonType;
+(function (BirthdayPersonType) {
+    BirthdayPersonType["BIRTHDAY_PERSON_TYPE_STUDENT"] = "BIRTHDAY_PERSON_TYPE_STUDENT";
+    BirthdayPersonType["BIRTHDAY_PERSON_TYPE_STAFF"] = "BIRTHDAY_PERSON_TYPE_STAFF";
+    BirthdayPersonType["UNRECOGNIZED"] = "UNRECOGNIZED";
+})(BirthdayPersonType || (exports.BirthdayPersonType = BirthdayPersonType = {}));
+function birthdayPersonTypeFromJSON(object) {
+    switch (object) {
+        case 0:
+        case "BIRTHDAY_PERSON_TYPE_STUDENT":
+            return BirthdayPersonType.BIRTHDAY_PERSON_TYPE_STUDENT;
+        case 1:
+        case "BIRTHDAY_PERSON_TYPE_STAFF":
+            return BirthdayPersonType.BIRTHDAY_PERSON_TYPE_STAFF;
+        case -1:
+        case "UNRECOGNIZED":
+        default:
+            return BirthdayPersonType.UNRECOGNIZED;
+    }
+}
+function birthdayPersonTypeToJSON(object) {
+    switch (object) {
+        case BirthdayPersonType.BIRTHDAY_PERSON_TYPE_STUDENT:
+            return "BIRTHDAY_PERSON_TYPE_STUDENT";
+        case BirthdayPersonType.BIRTHDAY_PERSON_TYPE_STAFF:
+            return "BIRTHDAY_PERSON_TYPE_STAFF";
+        case BirthdayPersonType.UNRECOGNIZED:
+        default:
+            return "UNRECOGNIZED";
+    }
+}
+function birthdayPersonTypeToNumber(object) {
+    switch (object) {
+        case BirthdayPersonType.BIRTHDAY_PERSON_TYPE_STUDENT:
+            return 0;
+        case BirthdayPersonType.BIRTHDAY_PERSON_TYPE_STAFF:
+            return 1;
+        case BirthdayPersonType.UNRECOGNIZED:
+        default:
+            return -1;
+    }
+}
 var TeacherSignatureResolutionStatus;
 (function (TeacherSignatureResolutionStatus) {
     TeacherSignatureResolutionStatus["UNKNOWN"] = "UNKNOWN";
@@ -74,6 +120,331 @@ function teacherSignatureResolutionStatusToNumber(object) {
             return -1;
     }
 }
+function createBaseListBirthdaysRequest() {
+    return { context: undefined, start_date: undefined, end_date: undefined, school_year_id: undefined };
+}
+exports.ListBirthdaysRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.start_date !== undefined) {
+            writer.uint32(18).string(message.start_date);
+        }
+        if (message.end_date !== undefined) {
+            writer.uint32(26).string(message.end_date);
+        }
+        if (message.school_year_id !== undefined) {
+            object_id_1.ObjectId.encode(message.school_year_id, writer.uint32(34).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseListBirthdaysRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.start_date = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.end_date = reader.string();
+                    continue;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.school_year_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            start_date: isSet(object.startDate) ? globalThis.String(object.startDate) : undefined,
+            end_date: isSet(object.endDate) ? globalThis.String(object.endDate) : undefined,
+            school_year_id: isSet(object.schoolYearId) ? object_id_1.ObjectId.fromJSON(object.schoolYearId) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.start_date !== undefined) {
+            obj.startDate = message.start_date;
+        }
+        if (message.end_date !== undefined) {
+            obj.endDate = message.end_date;
+        }
+        if (message.school_year_id !== undefined) {
+            obj.schoolYearId = object_id_1.ObjectId.toJSON(message.school_year_id);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.ListBirthdaysRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseListBirthdaysRequest();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.start_date = object.start_date ?? undefined;
+        message.end_date = object.end_date ?? undefined;
+        message.school_year_id = (object.school_year_id !== undefined && object.school_year_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.school_year_id)
+            : undefined;
+        return message;
+    },
+};
+function createBaseBirthdayEntry() {
+    return {
+        id: undefined,
+        person_type: undefined,
+        first_name: undefined,
+        last_name: undefined,
+        birthday_date: undefined,
+        turning_age: undefined,
+        grade: undefined,
+        gender: undefined,
+    };
+}
+exports.BirthdayEntry = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.id !== undefined) {
+            object_id_1.ObjectId.encode(message.id, writer.uint32(10).fork()).join();
+        }
+        if (message.person_type !== undefined) {
+            writer.uint32(16).int32(birthdayPersonTypeToNumber(message.person_type));
+        }
+        if (message.first_name !== undefined) {
+            writer.uint32(26).string(message.first_name);
+        }
+        if (message.last_name !== undefined) {
+            writer.uint32(34).string(message.last_name);
+        }
+        if (message.birthday_date !== undefined) {
+            writer.uint32(42).string(message.birthday_date);
+        }
+        if (message.turning_age !== undefined) {
+            writer.uint32(48).uint32(message.turning_age);
+        }
+        if (message.grade !== undefined) {
+            writer.uint32(56).int32((0, student_1.studentGradeToNumber)(message.grade));
+        }
+        if (message.gender !== undefined) {
+            writer.uint32(66).string(message.gender);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseBirthdayEntry();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 16) {
+                        break;
+                    }
+                    message.person_type = birthdayPersonTypeFromJSON(reader.int32());
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.first_name = reader.string();
+                    continue;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.last_name = reader.string();
+                    continue;
+                case 5:
+                    if (tag !== 42) {
+                        break;
+                    }
+                    message.birthday_date = reader.string();
+                    continue;
+                case 6:
+                    if (tag !== 48) {
+                        break;
+                    }
+                    message.turning_age = reader.uint32();
+                    continue;
+                case 7:
+                    if (tag !== 56) {
+                        break;
+                    }
+                    message.grade = (0, student_1.studentGradeFromJSON)(reader.int32());
+                    continue;
+                case 8:
+                    if (tag !== 66) {
+                        break;
+                    }
+                    message.gender = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            id: isSet(object.id) ? object_id_1.ObjectId.fromJSON(object.id) : undefined,
+            person_type: isSet(object.personType) ? birthdayPersonTypeFromJSON(object.personType) : undefined,
+            first_name: isSet(object.firstName) ? globalThis.String(object.firstName) : undefined,
+            last_name: isSet(object.lastName) ? globalThis.String(object.lastName) : undefined,
+            birthday_date: isSet(object.birthdayDate) ? globalThis.String(object.birthdayDate) : undefined,
+            turning_age: isSet(object.turningAge) ? globalThis.Number(object.turningAge) : undefined,
+            grade: isSet(object.grade) ? (0, student_1.studentGradeFromJSON)(object.grade) : undefined,
+            gender: isSet(object.gender) ? globalThis.String(object.gender) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.id !== undefined) {
+            obj.id = object_id_1.ObjectId.toJSON(message.id);
+        }
+        if (message.person_type !== undefined) {
+            obj.personType = birthdayPersonTypeToJSON(message.person_type);
+        }
+        if (message.first_name !== undefined) {
+            obj.firstName = message.first_name;
+        }
+        if (message.last_name !== undefined) {
+            obj.lastName = message.last_name;
+        }
+        if (message.birthday_date !== undefined) {
+            obj.birthdayDate = message.birthday_date;
+        }
+        if (message.turning_age !== undefined) {
+            obj.turningAge = Math.round(message.turning_age);
+        }
+        if (message.grade !== undefined) {
+            obj.grade = (0, student_1.studentGradeToJSON)(message.grade);
+        }
+        if (message.gender !== undefined) {
+            obj.gender = message.gender;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.BirthdayEntry.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseBirthdayEntry();
+        message.id = (object.id !== undefined && object.id !== null) ? object_id_1.ObjectId.fromPartial(object.id) : undefined;
+        message.person_type = object.person_type ?? undefined;
+        message.first_name = object.first_name ?? undefined;
+        message.last_name = object.last_name ?? undefined;
+        message.birthday_date = object.birthday_date ?? undefined;
+        message.turning_age = object.turning_age ?? undefined;
+        message.grade = object.grade ?? undefined;
+        message.gender = object.gender ?? undefined;
+        return message;
+    },
+};
+function createBaseListBirthdaysResponse() {
+    return { birthdays: [], next_up: [] };
+}
+exports.ListBirthdaysResponse = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        for (const v of message.birthdays) {
+            exports.BirthdayEntry.encode(v, writer.uint32(10).fork()).join();
+        }
+        for (const v of message.next_up) {
+            exports.BirthdayEntry.encode(v, writer.uint32(18).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseListBirthdaysResponse();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.birthdays.push(exports.BirthdayEntry.decode(reader, reader.uint32()));
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.next_up.push(exports.BirthdayEntry.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            birthdays: globalThis.Array.isArray(object?.birthdays)
+                ? object.birthdays.map((e) => exports.BirthdayEntry.fromJSON(e))
+                : [],
+            next_up: globalThis.Array.isArray(object?.nextUp) ? object.nextUp.map((e) => exports.BirthdayEntry.fromJSON(e)) : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.birthdays?.length) {
+            obj.birthdays = message.birthdays.map((e) => exports.BirthdayEntry.toJSON(e));
+        }
+        if (message.next_up?.length) {
+            obj.nextUp = message.next_up.map((e) => exports.BirthdayEntry.toJSON(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.ListBirthdaysResponse.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseListBirthdaysResponse();
+        message.birthdays = object.birthdays?.map((e) => exports.BirthdayEntry.fromPartial(e)) || [];
+        message.next_up = object.next_up?.map((e) => exports.BirthdayEntry.fromPartial(e)) || [];
+        return message;
+    },
+};
 function createBaseGetTeacherRequest() {
     return { context: undefined, teacher_id: undefined };
 }
