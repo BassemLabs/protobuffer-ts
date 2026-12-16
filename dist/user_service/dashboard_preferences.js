@@ -23,6 +23,7 @@ exports.protobufPackage = "user_service";
 var DashboardWidgetName;
 (function (DashboardWidgetName) {
     DashboardWidgetName["DASHBOARD_WIDGET_ACTION_ITEMS"] = "DASHBOARD_WIDGET_ACTION_ITEMS";
+    /** DASHBOARD_WIDGET_SCHOOL_CALENDAR - Retired: no longer shown, but saved layouts still contain it. */
     DashboardWidgetName["DASHBOARD_WIDGET_SCHOOL_CALENDAR"] = "DASHBOARD_WIDGET_SCHOOL_CALENDAR";
     DashboardWidgetName["DASHBOARD_WIDGET_FINANCIAL_SNAPSHOT"] = "DASHBOARD_WIDGET_FINANCIAL_SNAPSHOT";
     DashboardWidgetName["DASHBOARD_WIDGET_ENROLLMENT_PIPELINE"] = "DASHBOARD_WIDGET_ENROLLMENT_PIPELINE";
@@ -37,6 +38,7 @@ var DashboardWidgetName;
     DashboardWidgetName["DASHBOARD_WIDGET_MY_SCHEDULE"] = "DASHBOARD_WIDGET_MY_SCHEDULE";
     DashboardWidgetName["DASHBOARD_WIDGET_SCHOOL_SCHEDULE"] = "DASHBOARD_WIDGET_SCHOOL_SCHEDULE";
     DashboardWidgetName["DASHBOARD_WIDGET_BIRTHDAYS"] = "DASHBOARD_WIDGET_BIRTHDAYS";
+    DashboardWidgetName["DASHBOARD_WIDGET_ANNOUNCEMENTS"] = "DASHBOARD_WIDGET_ANNOUNCEMENTS";
     DashboardWidgetName["UNRECOGNIZED"] = "UNRECOGNIZED";
 })(DashboardWidgetName || (exports.DashboardWidgetName = DashboardWidgetName = {}));
 function dashboardWidgetNameFromJSON(object) {
@@ -86,6 +88,9 @@ function dashboardWidgetNameFromJSON(object) {
         case 14:
         case "DASHBOARD_WIDGET_BIRTHDAYS":
             return DashboardWidgetName.DASHBOARD_WIDGET_BIRTHDAYS;
+        case 15:
+        case "DASHBOARD_WIDGET_ANNOUNCEMENTS":
+            return DashboardWidgetName.DASHBOARD_WIDGET_ANNOUNCEMENTS;
         case -1:
         case "UNRECOGNIZED":
         default:
@@ -124,6 +129,8 @@ function dashboardWidgetNameToJSON(object) {
             return "DASHBOARD_WIDGET_SCHOOL_SCHEDULE";
         case DashboardWidgetName.DASHBOARD_WIDGET_BIRTHDAYS:
             return "DASHBOARD_WIDGET_BIRTHDAYS";
+        case DashboardWidgetName.DASHBOARD_WIDGET_ANNOUNCEMENTS:
+            return "DASHBOARD_WIDGET_ANNOUNCEMENTS";
         case DashboardWidgetName.UNRECOGNIZED:
         default:
             return "UNRECOGNIZED";
@@ -161,6 +168,8 @@ function dashboardWidgetNameToNumber(object) {
             return 13;
         case DashboardWidgetName.DASHBOARD_WIDGET_BIRTHDAYS:
             return 14;
+        case DashboardWidgetName.DASHBOARD_WIDGET_ANNOUNCEMENTS:
+            return 15;
         case DashboardWidgetName.UNRECOGNIZED:
         default:
             return -1;

@@ -13,6 +13,7 @@ export const protobufPackage = "user_service";
 
 export enum DashboardWidgetName {
   DASHBOARD_WIDGET_ACTION_ITEMS = "DASHBOARD_WIDGET_ACTION_ITEMS",
+  /** DASHBOARD_WIDGET_SCHOOL_CALENDAR - Retired: no longer shown, but saved layouts still contain it. */
   DASHBOARD_WIDGET_SCHOOL_CALENDAR = "DASHBOARD_WIDGET_SCHOOL_CALENDAR",
   DASHBOARD_WIDGET_FINANCIAL_SNAPSHOT = "DASHBOARD_WIDGET_FINANCIAL_SNAPSHOT",
   DASHBOARD_WIDGET_ENROLLMENT_PIPELINE = "DASHBOARD_WIDGET_ENROLLMENT_PIPELINE",
@@ -27,6 +28,7 @@ export enum DashboardWidgetName {
   DASHBOARD_WIDGET_MY_SCHEDULE = "DASHBOARD_WIDGET_MY_SCHEDULE",
   DASHBOARD_WIDGET_SCHOOL_SCHEDULE = "DASHBOARD_WIDGET_SCHOOL_SCHEDULE",
   DASHBOARD_WIDGET_BIRTHDAYS = "DASHBOARD_WIDGET_BIRTHDAYS",
+  DASHBOARD_WIDGET_ANNOUNCEMENTS = "DASHBOARD_WIDGET_ANNOUNCEMENTS",
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
@@ -77,6 +79,9 @@ export function dashboardWidgetNameFromJSON(object: any): DashboardWidgetName {
     case 14:
     case "DASHBOARD_WIDGET_BIRTHDAYS":
       return DashboardWidgetName.DASHBOARD_WIDGET_BIRTHDAYS;
+    case 15:
+    case "DASHBOARD_WIDGET_ANNOUNCEMENTS":
+      return DashboardWidgetName.DASHBOARD_WIDGET_ANNOUNCEMENTS;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -116,6 +121,8 @@ export function dashboardWidgetNameToJSON(object: DashboardWidgetName): string {
       return "DASHBOARD_WIDGET_SCHOOL_SCHEDULE";
     case DashboardWidgetName.DASHBOARD_WIDGET_BIRTHDAYS:
       return "DASHBOARD_WIDGET_BIRTHDAYS";
+    case DashboardWidgetName.DASHBOARD_WIDGET_ANNOUNCEMENTS:
+      return "DASHBOARD_WIDGET_ANNOUNCEMENTS";
     case DashboardWidgetName.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";
@@ -154,6 +161,8 @@ export function dashboardWidgetNameToNumber(object: DashboardWidgetName): number
       return 13;
     case DashboardWidgetName.DASHBOARD_WIDGET_BIRTHDAYS:
       return 14;
+    case DashboardWidgetName.DASHBOARD_WIDGET_ANNOUNCEMENTS:
+      return 15;
     case DashboardWidgetName.UNRECOGNIZED:
     default:
       return -1;
