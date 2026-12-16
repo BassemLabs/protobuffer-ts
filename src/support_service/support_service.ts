@@ -48,7 +48,11 @@ export interface ListSupportTicketsRequest {
     | boolean
     | undefined;
   /** Staff only: tickets waiting on a staff public reply, oldest wait first. */
-  awaiting_reply?: boolean | undefined;
+  awaiting_reply?:
+    | boolean
+    | undefined;
+  /** Staff only: tickets that were forwarded to a school, including any that reopened. */
+  forwarded_to_school?: boolean | undefined;
 }
 
 export interface GetSupportTicketRequest {
@@ -173,6 +177,46 @@ export interface RetrySupportEmailJobRequest {
   confirm_possible_duplicate?: boolean | undefined;
 }
 
+export interface GetSchoolSupportContactRequest {
+  context:
+    | RequestContext
+    | undefined;
+  /** Required for BassemLabs staff; school staff always use their own school. */
+  organization?: ObjectId | undefined;
+}
+
+export interface SetSchoolSupportContactRequest {
+  context: RequestContext | undefined;
+  organization?:
+    | ObjectId
+    | undefined;
+  /** A new address is used only after it is confirmed. Empty turns forwarding off. */
+  email?: string | undefined;
+}
+
+export interface ConfirmSchoolSupportContactRequest {
+  token?: string | undefined;
+}
+
+export interface PreviewSchoolForwardRequest {
+  context: RequestContext | undefined;
+  ticket_id: ObjectId | undefined;
+  organization: ObjectId | undefined;
+}
+
+export interface ForwardSupportTicketToSchoolRequest {
+  context: RequestContext | undefined;
+  ticket_id: ObjectId | undefined;
+  operation_id?: string | undefined;
+  expected_revision?: number | undefined;
+  organization:
+    | ObjectId
+    | undefined;
+  /** The address shown in the preview. Rejected if the school's confirmed address has changed. */
+  recipient?: string | undefined;
+  note?: string | undefined;
+}
+
 function createBaseSupportContextRequest(): SupportContextRequest {
   return { context: undefined };
 }
@@ -244,6 +288,7 @@ function createBaseListSupportTicketsRequest(): ListSupportTicketsRequest {
     unassigned: undefined,
     unread_only: undefined,
     awaiting_reply: undefined,
+    forwarded_to_school: undefined,
   };
 }
 
@@ -278,6 +323,9 @@ export const ListSupportTicketsRequest: MessageFns<ListSupportTicketsRequest> = 
     }
     if (message.awaiting_reply !== undefined) {
       writer.uint32(80).bool(message.awaiting_reply);
+    }
+    if (message.forwarded_to_school !== undefined) {
+      writer.uint32(88).bool(message.forwarded_to_school);
     }
     return writer;
   },
@@ -359,6 +407,13 @@ export const ListSupportTicketsRequest: MessageFns<ListSupportTicketsRequest> = 
 
           message.awaiting_reply = reader.bool();
           continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.forwarded_to_school = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -380,6 +435,7 @@ export const ListSupportTicketsRequest: MessageFns<ListSupportTicketsRequest> = 
       unassigned: isSet(object.unassigned) ? globalThis.Boolean(object.unassigned) : undefined,
       unread_only: isSet(object.unreadOnly) ? globalThis.Boolean(object.unreadOnly) : undefined,
       awaiting_reply: isSet(object.awaitingReply) ? globalThis.Boolean(object.awaitingReply) : undefined,
+      forwarded_to_school: isSet(object.forwardedToSchool) ? globalThis.Boolean(object.forwardedToSchool) : undefined,
     };
   },
 
@@ -415,6 +471,9 @@ export const ListSupportTicketsRequest: MessageFns<ListSupportTicketsRequest> = 
     if (message.awaiting_reply !== undefined) {
       obj.awaitingReply = message.awaiting_reply;
     }
+    if (message.forwarded_to_school !== undefined) {
+      obj.forwardedToSchool = message.forwarded_to_school;
+    }
     return obj;
   },
 
@@ -437,6 +496,7 @@ export const ListSupportTicketsRequest: MessageFns<ListSupportTicketsRequest> = 
     message.unassigned = object.unassigned ?? undefined;
     message.unread_only = object.unread_only ?? undefined;
     message.awaiting_reply = object.awaiting_reply ?? undefined;
+    message.forwarded_to_school = object.forwarded_to_school ?? undefined;
     return message;
   },
 };
@@ -2329,6 +2389,504 @@ export const RetrySupportEmailJobRequest: MessageFns<RetrySupportEmailJobRequest
     message.id = object.id ?? undefined;
     message.operation_id = object.operation_id ?? undefined;
     message.confirm_possible_duplicate = object.confirm_possible_duplicate ?? undefined;
+    return message;
+  },
+};
+
+function createBaseGetSchoolSupportContactRequest(): GetSchoolSupportContactRequest {
+  return { context: undefined, organization: undefined };
+}
+
+export const GetSchoolSupportContactRequest: MessageFns<GetSchoolSupportContactRequest> = {
+  encode(message: GetSchoolSupportContactRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.organization !== undefined) {
+      ObjectId.encode(message.organization, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetSchoolSupportContactRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetSchoolSupportContactRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.organization = ObjectId.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetSchoolSupportContactRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      organization: isSet(object.organization) ? ObjectId.fromJSON(object.organization) : undefined,
+    };
+  },
+
+  toJSON(message: GetSchoolSupportContactRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.organization !== undefined) {
+      obj.organization = ObjectId.toJSON(message.organization);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetSchoolSupportContactRequest>, I>>(base?: I): GetSchoolSupportContactRequest {
+    return GetSchoolSupportContactRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetSchoolSupportContactRequest>, I>>(
+    object: I,
+  ): GetSchoolSupportContactRequest {
+    const message = createBaseGetSchoolSupportContactRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.organization = (object.organization !== undefined && object.organization !== null)
+      ? ObjectId.fromPartial(object.organization)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseSetSchoolSupportContactRequest(): SetSchoolSupportContactRequest {
+  return { context: undefined, organization: undefined, email: undefined };
+}
+
+export const SetSchoolSupportContactRequest: MessageFns<SetSchoolSupportContactRequest> = {
+  encode(message: SetSchoolSupportContactRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.organization !== undefined) {
+      ObjectId.encode(message.organization, writer.uint32(18).fork()).join();
+    }
+    if (message.email !== undefined) {
+      writer.uint32(26).string(message.email);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SetSchoolSupportContactRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseSetSchoolSupportContactRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.organization = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.email = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): SetSchoolSupportContactRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      organization: isSet(object.organization) ? ObjectId.fromJSON(object.organization) : undefined,
+      email: isSet(object.email) ? globalThis.String(object.email) : undefined,
+    };
+  },
+
+  toJSON(message: SetSchoolSupportContactRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.organization !== undefined) {
+      obj.organization = ObjectId.toJSON(message.organization);
+    }
+    if (message.email !== undefined) {
+      obj.email = message.email;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<SetSchoolSupportContactRequest>, I>>(base?: I): SetSchoolSupportContactRequest {
+    return SetSchoolSupportContactRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SetSchoolSupportContactRequest>, I>>(
+    object: I,
+  ): SetSchoolSupportContactRequest {
+    const message = createBaseSetSchoolSupportContactRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.organization = (object.organization !== undefined && object.organization !== null)
+      ? ObjectId.fromPartial(object.organization)
+      : undefined;
+    message.email = object.email ?? undefined;
+    return message;
+  },
+};
+
+function createBaseConfirmSchoolSupportContactRequest(): ConfirmSchoolSupportContactRequest {
+  return { token: undefined };
+}
+
+export const ConfirmSchoolSupportContactRequest: MessageFns<ConfirmSchoolSupportContactRequest> = {
+  encode(message: ConfirmSchoolSupportContactRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.token !== undefined) {
+      writer.uint32(10).string(message.token);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ConfirmSchoolSupportContactRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseConfirmSchoolSupportContactRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.token = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ConfirmSchoolSupportContactRequest {
+    return { token: isSet(object.token) ? globalThis.String(object.token) : undefined };
+  },
+
+  toJSON(message: ConfirmSchoolSupportContactRequest): unknown {
+    const obj: any = {};
+    if (message.token !== undefined) {
+      obj.token = message.token;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ConfirmSchoolSupportContactRequest>, I>>(
+    base?: I,
+  ): ConfirmSchoolSupportContactRequest {
+    return ConfirmSchoolSupportContactRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ConfirmSchoolSupportContactRequest>, I>>(
+    object: I,
+  ): ConfirmSchoolSupportContactRequest {
+    const message = createBaseConfirmSchoolSupportContactRequest();
+    message.token = object.token ?? undefined;
+    return message;
+  },
+};
+
+function createBasePreviewSchoolForwardRequest(): PreviewSchoolForwardRequest {
+  return { context: undefined, ticket_id: undefined, organization: undefined };
+}
+
+export const PreviewSchoolForwardRequest: MessageFns<PreviewSchoolForwardRequest> = {
+  encode(message: PreviewSchoolForwardRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.ticket_id !== undefined) {
+      ObjectId.encode(message.ticket_id, writer.uint32(18).fork()).join();
+    }
+    if (message.organization !== undefined) {
+      ObjectId.encode(message.organization, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): PreviewSchoolForwardRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePreviewSchoolForwardRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.ticket_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.organization = ObjectId.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): PreviewSchoolForwardRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      ticket_id: isSet(object.ticketId) ? ObjectId.fromJSON(object.ticketId) : undefined,
+      organization: isSet(object.organization) ? ObjectId.fromJSON(object.organization) : undefined,
+    };
+  },
+
+  toJSON(message: PreviewSchoolForwardRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.ticket_id !== undefined) {
+      obj.ticketId = ObjectId.toJSON(message.ticket_id);
+    }
+    if (message.organization !== undefined) {
+      obj.organization = ObjectId.toJSON(message.organization);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<PreviewSchoolForwardRequest>, I>>(base?: I): PreviewSchoolForwardRequest {
+    return PreviewSchoolForwardRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PreviewSchoolForwardRequest>, I>>(object: I): PreviewSchoolForwardRequest {
+    const message = createBasePreviewSchoolForwardRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.ticket_id = (object.ticket_id !== undefined && object.ticket_id !== null)
+      ? ObjectId.fromPartial(object.ticket_id)
+      : undefined;
+    message.organization = (object.organization !== undefined && object.organization !== null)
+      ? ObjectId.fromPartial(object.organization)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseForwardSupportTicketToSchoolRequest(): ForwardSupportTicketToSchoolRequest {
+  return {
+    context: undefined,
+    ticket_id: undefined,
+    operation_id: undefined,
+    expected_revision: undefined,
+    organization: undefined,
+    recipient: undefined,
+    note: undefined,
+  };
+}
+
+export const ForwardSupportTicketToSchoolRequest: MessageFns<ForwardSupportTicketToSchoolRequest> = {
+  encode(message: ForwardSupportTicketToSchoolRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.ticket_id !== undefined) {
+      ObjectId.encode(message.ticket_id, writer.uint32(18).fork()).join();
+    }
+    if (message.operation_id !== undefined) {
+      writer.uint32(26).string(message.operation_id);
+    }
+    if (message.expected_revision !== undefined) {
+      writer.uint32(32).uint64(message.expected_revision);
+    }
+    if (message.organization !== undefined) {
+      ObjectId.encode(message.organization, writer.uint32(42).fork()).join();
+    }
+    if (message.recipient !== undefined) {
+      writer.uint32(50).string(message.recipient);
+    }
+    if (message.note !== undefined) {
+      writer.uint32(58).string(message.note);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ForwardSupportTicketToSchoolRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseForwardSupportTicketToSchoolRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.ticket_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.operation_id = reader.string();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.expected_revision = longToNumber(reader.uint64());
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.organization = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.recipient = reader.string();
+          continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.note = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ForwardSupportTicketToSchoolRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      ticket_id: isSet(object.ticketId) ? ObjectId.fromJSON(object.ticketId) : undefined,
+      operation_id: isSet(object.operationId) ? globalThis.String(object.operationId) : undefined,
+      expected_revision: isSet(object.expectedRevision) ? globalThis.Number(object.expectedRevision) : undefined,
+      organization: isSet(object.organization) ? ObjectId.fromJSON(object.organization) : undefined,
+      recipient: isSet(object.recipient) ? globalThis.String(object.recipient) : undefined,
+      note: isSet(object.note) ? globalThis.String(object.note) : undefined,
+    };
+  },
+
+  toJSON(message: ForwardSupportTicketToSchoolRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.ticket_id !== undefined) {
+      obj.ticketId = ObjectId.toJSON(message.ticket_id);
+    }
+    if (message.operation_id !== undefined) {
+      obj.operationId = message.operation_id;
+    }
+    if (message.expected_revision !== undefined) {
+      obj.expectedRevision = Math.round(message.expected_revision);
+    }
+    if (message.organization !== undefined) {
+      obj.organization = ObjectId.toJSON(message.organization);
+    }
+    if (message.recipient !== undefined) {
+      obj.recipient = message.recipient;
+    }
+    if (message.note !== undefined) {
+      obj.note = message.note;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ForwardSupportTicketToSchoolRequest>, I>>(
+    base?: I,
+  ): ForwardSupportTicketToSchoolRequest {
+    return ForwardSupportTicketToSchoolRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ForwardSupportTicketToSchoolRequest>, I>>(
+    object: I,
+  ): ForwardSupportTicketToSchoolRequest {
+    const message = createBaseForwardSupportTicketToSchoolRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.ticket_id = (object.ticket_id !== undefined && object.ticket_id !== null)
+      ? ObjectId.fromPartial(object.ticket_id)
+      : undefined;
+    message.operation_id = object.operation_id ?? undefined;
+    message.expected_revision = object.expected_revision ?? undefined;
+    message.organization = (object.organization !== undefined && object.organization !== null)
+      ? ObjectId.fromPartial(object.organization)
+      : undefined;
+    message.recipient = object.recipient ?? undefined;
+    message.note = object.note ?? undefined;
     return message;
   },
 };

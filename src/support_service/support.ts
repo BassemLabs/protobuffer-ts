@@ -314,6 +314,69 @@ export function supportAudienceToNumber(object: SupportAudience): number {
   }
 }
 
+export enum SupportForwardStatus {
+  SUPPORT_FORWARD_SENDING = "SUPPORT_FORWARD_SENDING",
+  /** SUPPORT_FORWARD_SENT - The email provider accepted the email, so the ticket was closed. */
+  SUPPORT_FORWARD_SENT = "SUPPORT_FORWARD_SENT",
+  SUPPORT_FORWARD_FAILED = "SUPPORT_FORWARD_FAILED",
+  /** SUPPORT_FORWARD_UNCERTAIN - The provider may have accepted the email. Review before retrying. */
+  SUPPORT_FORWARD_UNCERTAIN = "SUPPORT_FORWARD_UNCERTAIN",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function supportForwardStatusFromJSON(object: any): SupportForwardStatus {
+  switch (object) {
+    case 0:
+    case "SUPPORT_FORWARD_SENDING":
+      return SupportForwardStatus.SUPPORT_FORWARD_SENDING;
+    case 1:
+    case "SUPPORT_FORWARD_SENT":
+      return SupportForwardStatus.SUPPORT_FORWARD_SENT;
+    case 2:
+    case "SUPPORT_FORWARD_FAILED":
+      return SupportForwardStatus.SUPPORT_FORWARD_FAILED;
+    case 3:
+    case "SUPPORT_FORWARD_UNCERTAIN":
+      return SupportForwardStatus.SUPPORT_FORWARD_UNCERTAIN;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return SupportForwardStatus.UNRECOGNIZED;
+  }
+}
+
+export function supportForwardStatusToJSON(object: SupportForwardStatus): string {
+  switch (object) {
+    case SupportForwardStatus.SUPPORT_FORWARD_SENDING:
+      return "SUPPORT_FORWARD_SENDING";
+    case SupportForwardStatus.SUPPORT_FORWARD_SENT:
+      return "SUPPORT_FORWARD_SENT";
+    case SupportForwardStatus.SUPPORT_FORWARD_FAILED:
+      return "SUPPORT_FORWARD_FAILED";
+    case SupportForwardStatus.SUPPORT_FORWARD_UNCERTAIN:
+      return "SUPPORT_FORWARD_UNCERTAIN";
+    case SupportForwardStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export function supportForwardStatusToNumber(object: SupportForwardStatus): number {
+  switch (object) {
+    case SupportForwardStatus.SUPPORT_FORWARD_SENDING:
+      return 0;
+    case SupportForwardStatus.SUPPORT_FORWARD_SENT:
+      return 1;
+    case SupportForwardStatus.SUPPORT_FORWARD_FAILED:
+      return 2;
+    case SupportForwardStatus.SUPPORT_FORWARD_UNCERTAIN:
+      return 3;
+    case SupportForwardStatus.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
 export interface SupportIdentity {
   user_id?: ObjectId | undefined;
   name?: string | undefined;
@@ -369,7 +432,11 @@ export interface SupportTicket {
     | string
     | undefined;
   /** Staff only: when the oldest customer message without a staff public reply arrived. */
-  awaiting_reply_since?: Date | undefined;
+  awaiting_reply_since?:
+    | Date
+    | undefined;
+  /** Staff only: the latest forward to a school. It stays after the ticket reopens. */
+  school_forward?: SupportSchoolForward | undefined;
 }
 
 export interface SupportTicketDetails {
@@ -429,6 +496,58 @@ export interface SupportEmailAttachment {
 export interface SupportOrganizationOption {
   organization: ObjectId | undefined;
   name?: string | undefined;
+}
+
+export interface SupportSchoolForward {
+  organization: ObjectId | undefined;
+  organization_name?: string | undefined;
+  recipient?: string | undefined;
+  forwarded_by: SupportIdentity | undefined;
+  requested_at: Date | undefined;
+  status?: SupportForwardStatus | undefined;
+}
+
+/** Where a school receives requests that only it can act on. */
+export interface SchoolSupportContact {
+  organization:
+    | ObjectId
+    | undefined;
+  /** Confirmed address in use. Absent means forwarding is off for this school. */
+  email?:
+    | string
+    | undefined;
+  /** New address waiting for someone to open its confirmation link. */
+  pending_email?: string | undefined;
+  pending_sent_at?:
+    | Date
+    | undefined;
+  /** The confirmation email could not be sent to the pending address. */
+  pending_delivery_failed?:
+    | boolean
+    | undefined;
+  /** The confirmation link is too old to use. Save the address again to send a new one. */
+  pending_expired?: boolean | undefined;
+}
+
+/** Exactly what the school would receive, built by the server. */
+export interface SchoolForwardPreview {
+  contact: SchoolSupportContact | undefined;
+  organization_name?:
+    | string
+    | undefined;
+  /** Why this ticket cannot be forwarded to this school now. Absent means it can be. */
+  unavailable_reason?: string | undefined;
+  subject?:
+    | string
+    | undefined;
+  /** The customer's own messages. Staff replies and private notes are never included. */
+  body?: string | undefined;
+  body_html?: string | undefined;
+  attachments: SupportAttachment[];
+  /** Files left out because an email holds up to five files and 5 MiB. */
+  omitted_file_names: string[];
+  reply_to?: string | undefined;
+  revision?: number | undefined;
 }
 
 function createBaseSupportIdentity(): SupportIdentity {
@@ -932,6 +1051,7 @@ function createBaseSupportTicket(): SupportTicket {
     organization_matches: [],
     assignment_error: undefined,
     awaiting_reply_since: undefined,
+    school_forward: undefined,
   };
 }
 
@@ -999,6 +1119,9 @@ export const SupportTicket: MessageFns<SupportTicket> = {
     }
     if (message.awaiting_reply_since !== undefined) {
       Timestamp.encode(toTimestamp(message.awaiting_reply_since), writer.uint32(178).fork()).join();
+    }
+    if (message.school_forward !== undefined) {
+      SupportSchoolForward.encode(message.school_forward, writer.uint32(186).fork()).join();
     }
     return writer;
   },
@@ -1157,6 +1280,13 @@ export const SupportTicket: MessageFns<SupportTicket> = {
 
           message.awaiting_reply_since = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
+        case 23:
+          if (tag !== 186) {
+            break;
+          }
+
+          message.school_forward = SupportSchoolForward.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1191,6 +1321,7 @@ export const SupportTicket: MessageFns<SupportTicket> = {
         : [],
       assignment_error: isSet(object.assignmentError) ? globalThis.String(object.assignmentError) : undefined,
       awaiting_reply_since: isSet(object.awaitingReplySince) ? fromJsonTimestamp(object.awaitingReplySince) : undefined,
+      school_forward: isSet(object.schoolForward) ? SupportSchoolForward.fromJSON(object.schoolForward) : undefined,
     };
   },
 
@@ -1259,6 +1390,9 @@ export const SupportTicket: MessageFns<SupportTicket> = {
     if (message.awaiting_reply_since !== undefined) {
       obj.awaitingReplySince = message.awaiting_reply_since.toISOString();
     }
+    if (message.school_forward !== undefined) {
+      obj.schoolForward = SupportSchoolForward.toJSON(message.school_forward);
+    }
     return obj;
   },
 
@@ -1295,6 +1429,9 @@ export const SupportTicket: MessageFns<SupportTicket> = {
       [];
     message.assignment_error = object.assignment_error ?? undefined;
     message.awaiting_reply_since = object.awaiting_reply_since ?? undefined;
+    message.school_forward = (object.school_forward !== undefined && object.school_forward !== null)
+      ? SupportSchoolForward.fromPartial(object.school_forward)
+      : undefined;
     return message;
   },
 };
@@ -2200,6 +2337,507 @@ export const SupportOrganizationOption: MessageFns<SupportOrganizationOption> = 
       ? ObjectId.fromPartial(object.organization)
       : undefined;
     message.name = object.name ?? undefined;
+    return message;
+  },
+};
+
+function createBaseSupportSchoolForward(): SupportSchoolForward {
+  return {
+    organization: undefined,
+    organization_name: undefined,
+    recipient: undefined,
+    forwarded_by: undefined,
+    requested_at: undefined,
+    status: undefined,
+  };
+}
+
+export const SupportSchoolForward: MessageFns<SupportSchoolForward> = {
+  encode(message: SupportSchoolForward, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.organization !== undefined) {
+      ObjectId.encode(message.organization, writer.uint32(10).fork()).join();
+    }
+    if (message.organization_name !== undefined) {
+      writer.uint32(18).string(message.organization_name);
+    }
+    if (message.recipient !== undefined) {
+      writer.uint32(26).string(message.recipient);
+    }
+    if (message.forwarded_by !== undefined) {
+      SupportIdentity.encode(message.forwarded_by, writer.uint32(34).fork()).join();
+    }
+    if (message.requested_at !== undefined) {
+      Timestamp.encode(toTimestamp(message.requested_at), writer.uint32(42).fork()).join();
+    }
+    if (message.status !== undefined) {
+      writer.uint32(48).int32(supportForwardStatusToNumber(message.status));
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SupportSchoolForward {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseSupportSchoolForward();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.organization = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.organization_name = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.recipient = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.forwarded_by = SupportIdentity.decode(reader, reader.uint32());
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.requested_at = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.status = supportForwardStatusFromJSON(reader.int32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): SupportSchoolForward {
+    return {
+      organization: isSet(object.organization) ? ObjectId.fromJSON(object.organization) : undefined,
+      organization_name: isSet(object.organizationName) ? globalThis.String(object.organizationName) : undefined,
+      recipient: isSet(object.recipient) ? globalThis.String(object.recipient) : undefined,
+      forwarded_by: isSet(object.forwardedBy) ? SupportIdentity.fromJSON(object.forwardedBy) : undefined,
+      requested_at: isSet(object.requestedAt) ? fromJsonTimestamp(object.requestedAt) : undefined,
+      status: isSet(object.status) ? supportForwardStatusFromJSON(object.status) : undefined,
+    };
+  },
+
+  toJSON(message: SupportSchoolForward): unknown {
+    const obj: any = {};
+    if (message.organization !== undefined) {
+      obj.organization = ObjectId.toJSON(message.organization);
+    }
+    if (message.organization_name !== undefined) {
+      obj.organizationName = message.organization_name;
+    }
+    if (message.recipient !== undefined) {
+      obj.recipient = message.recipient;
+    }
+    if (message.forwarded_by !== undefined) {
+      obj.forwardedBy = SupportIdentity.toJSON(message.forwarded_by);
+    }
+    if (message.requested_at !== undefined) {
+      obj.requestedAt = message.requested_at.toISOString();
+    }
+    if (message.status !== undefined) {
+      obj.status = supportForwardStatusToJSON(message.status);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<SupportSchoolForward>, I>>(base?: I): SupportSchoolForward {
+    return SupportSchoolForward.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SupportSchoolForward>, I>>(object: I): SupportSchoolForward {
+    const message = createBaseSupportSchoolForward();
+    message.organization = (object.organization !== undefined && object.organization !== null)
+      ? ObjectId.fromPartial(object.organization)
+      : undefined;
+    message.organization_name = object.organization_name ?? undefined;
+    message.recipient = object.recipient ?? undefined;
+    message.forwarded_by = (object.forwarded_by !== undefined && object.forwarded_by !== null)
+      ? SupportIdentity.fromPartial(object.forwarded_by)
+      : undefined;
+    message.requested_at = object.requested_at ?? undefined;
+    message.status = object.status ?? undefined;
+    return message;
+  },
+};
+
+function createBaseSchoolSupportContact(): SchoolSupportContact {
+  return {
+    organization: undefined,
+    email: undefined,
+    pending_email: undefined,
+    pending_sent_at: undefined,
+    pending_delivery_failed: undefined,
+    pending_expired: undefined,
+  };
+}
+
+export const SchoolSupportContact: MessageFns<SchoolSupportContact> = {
+  encode(message: SchoolSupportContact, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.organization !== undefined) {
+      ObjectId.encode(message.organization, writer.uint32(10).fork()).join();
+    }
+    if (message.email !== undefined) {
+      writer.uint32(18).string(message.email);
+    }
+    if (message.pending_email !== undefined) {
+      writer.uint32(26).string(message.pending_email);
+    }
+    if (message.pending_sent_at !== undefined) {
+      Timestamp.encode(toTimestamp(message.pending_sent_at), writer.uint32(34).fork()).join();
+    }
+    if (message.pending_delivery_failed !== undefined) {
+      writer.uint32(40).bool(message.pending_delivery_failed);
+    }
+    if (message.pending_expired !== undefined) {
+      writer.uint32(48).bool(message.pending_expired);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SchoolSupportContact {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseSchoolSupportContact();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.organization = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.email = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.pending_email = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.pending_sent_at = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.pending_delivery_failed = reader.bool();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.pending_expired = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): SchoolSupportContact {
+    return {
+      organization: isSet(object.organization) ? ObjectId.fromJSON(object.organization) : undefined,
+      email: isSet(object.email) ? globalThis.String(object.email) : undefined,
+      pending_email: isSet(object.pendingEmail) ? globalThis.String(object.pendingEmail) : undefined,
+      pending_sent_at: isSet(object.pendingSentAt) ? fromJsonTimestamp(object.pendingSentAt) : undefined,
+      pending_delivery_failed: isSet(object.pendingDeliveryFailed)
+        ? globalThis.Boolean(object.pendingDeliveryFailed)
+        : undefined,
+      pending_expired: isSet(object.pendingExpired) ? globalThis.Boolean(object.pendingExpired) : undefined,
+    };
+  },
+
+  toJSON(message: SchoolSupportContact): unknown {
+    const obj: any = {};
+    if (message.organization !== undefined) {
+      obj.organization = ObjectId.toJSON(message.organization);
+    }
+    if (message.email !== undefined) {
+      obj.email = message.email;
+    }
+    if (message.pending_email !== undefined) {
+      obj.pendingEmail = message.pending_email;
+    }
+    if (message.pending_sent_at !== undefined) {
+      obj.pendingSentAt = message.pending_sent_at.toISOString();
+    }
+    if (message.pending_delivery_failed !== undefined) {
+      obj.pendingDeliveryFailed = message.pending_delivery_failed;
+    }
+    if (message.pending_expired !== undefined) {
+      obj.pendingExpired = message.pending_expired;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<SchoolSupportContact>, I>>(base?: I): SchoolSupportContact {
+    return SchoolSupportContact.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SchoolSupportContact>, I>>(object: I): SchoolSupportContact {
+    const message = createBaseSchoolSupportContact();
+    message.organization = (object.organization !== undefined && object.organization !== null)
+      ? ObjectId.fromPartial(object.organization)
+      : undefined;
+    message.email = object.email ?? undefined;
+    message.pending_email = object.pending_email ?? undefined;
+    message.pending_sent_at = object.pending_sent_at ?? undefined;
+    message.pending_delivery_failed = object.pending_delivery_failed ?? undefined;
+    message.pending_expired = object.pending_expired ?? undefined;
+    return message;
+  },
+};
+
+function createBaseSchoolForwardPreview(): SchoolForwardPreview {
+  return {
+    contact: undefined,
+    organization_name: undefined,
+    unavailable_reason: undefined,
+    subject: undefined,
+    body: undefined,
+    body_html: undefined,
+    attachments: [],
+    omitted_file_names: [],
+    reply_to: undefined,
+    revision: undefined,
+  };
+}
+
+export const SchoolForwardPreview: MessageFns<SchoolForwardPreview> = {
+  encode(message: SchoolForwardPreview, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.contact !== undefined) {
+      SchoolSupportContact.encode(message.contact, writer.uint32(10).fork()).join();
+    }
+    if (message.organization_name !== undefined) {
+      writer.uint32(18).string(message.organization_name);
+    }
+    if (message.unavailable_reason !== undefined) {
+      writer.uint32(26).string(message.unavailable_reason);
+    }
+    if (message.subject !== undefined) {
+      writer.uint32(34).string(message.subject);
+    }
+    if (message.body !== undefined) {
+      writer.uint32(42).string(message.body);
+    }
+    if (message.body_html !== undefined) {
+      writer.uint32(50).string(message.body_html);
+    }
+    for (const v of message.attachments) {
+      SupportAttachment.encode(v!, writer.uint32(58).fork()).join();
+    }
+    for (const v of message.omitted_file_names) {
+      writer.uint32(66).string(v!);
+    }
+    if (message.reply_to !== undefined) {
+      writer.uint32(74).string(message.reply_to);
+    }
+    if (message.revision !== undefined) {
+      writer.uint32(80).uint64(message.revision);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SchoolForwardPreview {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseSchoolForwardPreview();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.contact = SchoolSupportContact.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.organization_name = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.unavailable_reason = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.subject = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.body = reader.string();
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.body_html = reader.string();
+          continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.attachments.push(SupportAttachment.decode(reader, reader.uint32()));
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.omitted_file_names.push(reader.string());
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.reply_to = reader.string();
+          continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.revision = longToNumber(reader.uint64());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): SchoolForwardPreview {
+    return {
+      contact: isSet(object.contact) ? SchoolSupportContact.fromJSON(object.contact) : undefined,
+      organization_name: isSet(object.organizationName) ? globalThis.String(object.organizationName) : undefined,
+      unavailable_reason: isSet(object.unavailableReason) ? globalThis.String(object.unavailableReason) : undefined,
+      subject: isSet(object.subject) ? globalThis.String(object.subject) : undefined,
+      body: isSet(object.body) ? globalThis.String(object.body) : undefined,
+      body_html: isSet(object.bodyHtml) ? globalThis.String(object.bodyHtml) : undefined,
+      attachments: globalThis.Array.isArray(object?.attachments)
+        ? object.attachments.map((e: any) => SupportAttachment.fromJSON(e))
+        : [],
+      omitted_file_names: globalThis.Array.isArray(object?.omittedFileNames)
+        ? object.omittedFileNames.map((e: any) => globalThis.String(e))
+        : [],
+      reply_to: isSet(object.replyTo) ? globalThis.String(object.replyTo) : undefined,
+      revision: isSet(object.revision) ? globalThis.Number(object.revision) : undefined,
+    };
+  },
+
+  toJSON(message: SchoolForwardPreview): unknown {
+    const obj: any = {};
+    if (message.contact !== undefined) {
+      obj.contact = SchoolSupportContact.toJSON(message.contact);
+    }
+    if (message.organization_name !== undefined) {
+      obj.organizationName = message.organization_name;
+    }
+    if (message.unavailable_reason !== undefined) {
+      obj.unavailableReason = message.unavailable_reason;
+    }
+    if (message.subject !== undefined) {
+      obj.subject = message.subject;
+    }
+    if (message.body !== undefined) {
+      obj.body = message.body;
+    }
+    if (message.body_html !== undefined) {
+      obj.bodyHtml = message.body_html;
+    }
+    if (message.attachments?.length) {
+      obj.attachments = message.attachments.map((e) => SupportAttachment.toJSON(e));
+    }
+    if (message.omitted_file_names?.length) {
+      obj.omittedFileNames = message.omitted_file_names;
+    }
+    if (message.reply_to !== undefined) {
+      obj.replyTo = message.reply_to;
+    }
+    if (message.revision !== undefined) {
+      obj.revision = Math.round(message.revision);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<SchoolForwardPreview>, I>>(base?: I): SchoolForwardPreview {
+    return SchoolForwardPreview.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SchoolForwardPreview>, I>>(object: I): SchoolForwardPreview {
+    const message = createBaseSchoolForwardPreview();
+    message.contact = (object.contact !== undefined && object.contact !== null)
+      ? SchoolSupportContact.fromPartial(object.contact)
+      : undefined;
+    message.organization_name = object.organization_name ?? undefined;
+    message.unavailable_reason = object.unavailable_reason ?? undefined;
+    message.subject = object.subject ?? undefined;
+    message.body = object.body ?? undefined;
+    message.body_html = object.body_html ?? undefined;
+    message.attachments = object.attachments?.map((e) => SupportAttachment.fromPartial(e)) || [];
+    message.omitted_file_names = object.omitted_file_names?.map((e) => e) || [];
+    message.reply_to = object.reply_to ?? undefined;
+    message.revision = object.revision ?? undefined;
     return message;
   },
 };

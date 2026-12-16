@@ -18,6 +18,8 @@ export interface ListSupportTicketsRequest {
     unread_only?: boolean | undefined;
     /** Staff only: tickets waiting on a staff public reply, oldest wait first. */
     awaiting_reply?: boolean | undefined;
+    /** Staff only: tickets that were forwarded to a school, including any that reopened. */
+    forwarded_to_school?: boolean | undefined;
 }
 export interface GetSupportTicketRequest {
     context: RequestContext | undefined;
@@ -124,6 +126,35 @@ export interface RetrySupportEmailJobRequest {
     operation_id?: string | undefined;
     confirm_possible_duplicate?: boolean | undefined;
 }
+export interface GetSchoolSupportContactRequest {
+    context: RequestContext | undefined;
+    /** Required for BassemLabs staff; school staff always use their own school. */
+    organization?: ObjectId | undefined;
+}
+export interface SetSchoolSupportContactRequest {
+    context: RequestContext | undefined;
+    organization?: ObjectId | undefined;
+    /** A new address is used only after it is confirmed. Empty turns forwarding off. */
+    email?: string | undefined;
+}
+export interface ConfirmSchoolSupportContactRequest {
+    token?: string | undefined;
+}
+export interface PreviewSchoolForwardRequest {
+    context: RequestContext | undefined;
+    ticket_id: ObjectId | undefined;
+    organization: ObjectId | undefined;
+}
+export interface ForwardSupportTicketToSchoolRequest {
+    context: RequestContext | undefined;
+    ticket_id: ObjectId | undefined;
+    operation_id?: string | undefined;
+    expected_revision?: number | undefined;
+    organization: ObjectId | undefined;
+    /** The address shown in the preview. Rejected if the school's confirmed address has changed. */
+    recipient?: string | undefined;
+    note?: string | undefined;
+}
 export declare const SupportContextRequest: MessageFns<SupportContextRequest>;
 export declare const ListSupportTicketsRequest: MessageFns<ListSupportTicketsRequest>;
 export declare const GetSupportTicketRequest: MessageFns<GetSupportTicketRequest>;
@@ -141,6 +172,11 @@ export declare const CompleteSupportEmailJobRequest: MessageFns<CompleteSupportE
 export declare const SetSupportOncallRequest: MessageFns<SetSupportOncallRequest>;
 export declare const ListOverdueSupportTicketsRequest: MessageFns<ListOverdueSupportTicketsRequest>;
 export declare const RetrySupportEmailJobRequest: MessageFns<RetrySupportEmailJobRequest>;
+export declare const GetSchoolSupportContactRequest: MessageFns<GetSchoolSupportContactRequest>;
+export declare const SetSchoolSupportContactRequest: MessageFns<SetSchoolSupportContactRequest>;
+export declare const ConfirmSchoolSupportContactRequest: MessageFns<ConfirmSchoolSupportContactRequest>;
+export declare const PreviewSchoolForwardRequest: MessageFns<PreviewSchoolForwardRequest>;
+export declare const ForwardSupportTicketToSchoolRequest: MessageFns<ForwardSupportTicketToSchoolRequest>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 export type DeepPartial<T> = T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>> : T extends {} ? {
     [K in keyof T]?: DeepPartial<T[K]>;

@@ -54,6 +54,18 @@ export declare enum SupportAudience {
 export declare function supportAudienceFromJSON(object: any): SupportAudience;
 export declare function supportAudienceToJSON(object: SupportAudience): string;
 export declare function supportAudienceToNumber(object: SupportAudience): number;
+export declare enum SupportForwardStatus {
+    SUPPORT_FORWARD_SENDING = "SUPPORT_FORWARD_SENDING",
+    /** SUPPORT_FORWARD_SENT - The email provider accepted the email, so the ticket was closed. */
+    SUPPORT_FORWARD_SENT = "SUPPORT_FORWARD_SENT",
+    SUPPORT_FORWARD_FAILED = "SUPPORT_FORWARD_FAILED",
+    /** SUPPORT_FORWARD_UNCERTAIN - The provider may have accepted the email. Review before retrying. */
+    SUPPORT_FORWARD_UNCERTAIN = "SUPPORT_FORWARD_UNCERTAIN",
+    UNRECOGNIZED = "UNRECOGNIZED"
+}
+export declare function supportForwardStatusFromJSON(object: any): SupportForwardStatus;
+export declare function supportForwardStatusToJSON(object: SupportForwardStatus): string;
+export declare function supportForwardStatusToNumber(object: SupportForwardStatus): number;
 export interface SupportIdentity {
     user_id?: ObjectId | undefined;
     name?: string | undefined;
@@ -104,6 +116,8 @@ export interface SupportTicket {
     assignment_error?: string | undefined;
     /** Staff only: when the oldest customer message without a staff public reply arrived. */
     awaiting_reply_since?: Date | undefined;
+    /** Staff only: the latest forward to a school. It stays after the ticket reopens. */
+    school_forward?: SupportSchoolForward | undefined;
 }
 export interface SupportTicketDetails {
     ticket: SupportTicket | undefined;
@@ -155,6 +169,43 @@ export interface SupportOrganizationOption {
     organization: ObjectId | undefined;
     name?: string | undefined;
 }
+export interface SupportSchoolForward {
+    organization: ObjectId | undefined;
+    organization_name?: string | undefined;
+    recipient?: string | undefined;
+    forwarded_by: SupportIdentity | undefined;
+    requested_at: Date | undefined;
+    status?: SupportForwardStatus | undefined;
+}
+/** Where a school receives requests that only it can act on. */
+export interface SchoolSupportContact {
+    organization: ObjectId | undefined;
+    /** Confirmed address in use. Absent means forwarding is off for this school. */
+    email?: string | undefined;
+    /** New address waiting for someone to open its confirmation link. */
+    pending_email?: string | undefined;
+    pending_sent_at?: Date | undefined;
+    /** The confirmation email could not be sent to the pending address. */
+    pending_delivery_failed?: boolean | undefined;
+    /** The confirmation link is too old to use. Save the address again to send a new one. */
+    pending_expired?: boolean | undefined;
+}
+/** Exactly what the school would receive, built by the server. */
+export interface SchoolForwardPreview {
+    contact: SchoolSupportContact | undefined;
+    organization_name?: string | undefined;
+    /** Why this ticket cannot be forwarded to this school now. Absent means it can be. */
+    unavailable_reason?: string | undefined;
+    subject?: string | undefined;
+    /** The customer's own messages. Staff replies and private notes are never included. */
+    body?: string | undefined;
+    body_html?: string | undefined;
+    attachments: SupportAttachment[];
+    /** Files left out because an email holds up to five files and 5 MiB. */
+    omitted_file_names: string[];
+    reply_to?: string | undefined;
+    revision?: number | undefined;
+}
 export declare const SupportIdentity: MessageFns<SupportIdentity>;
 export declare const SupportOrganizationMatch: MessageFns<SupportOrganizationMatch>;
 export declare const SupportAttachment: MessageFns<SupportAttachment>;
@@ -169,6 +220,9 @@ export declare const SupportEmailJobList: MessageFns<SupportEmailJobList>;
 export declare const SupportDelivery: MessageFns<SupportDelivery>;
 export declare const SupportEmailAttachment: MessageFns<SupportEmailAttachment>;
 export declare const SupportOrganizationOption: MessageFns<SupportOrganizationOption>;
+export declare const SupportSchoolForward: MessageFns<SupportSchoolForward>;
+export declare const SchoolSupportContact: MessageFns<SchoolSupportContact>;
+export declare const SchoolForwardPreview: MessageFns<SchoolForwardPreview>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 export type DeepPartial<T> = T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>> : T extends {} ? {
     [K in keyof T]?: DeepPartial<T[K]>;

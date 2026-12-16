@@ -5,7 +5,7 @@
 //   protoc               unknown
 // source: support_service/support.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SupportOrganizationOption = exports.SupportEmailAttachment = exports.SupportDelivery = exports.SupportEmailJobList = exports.SupportEmailJob = exports.SupportAttachmentDownload = exports.SupportContext = exports.SupportTicketList = exports.SupportTicketDetails = exports.SupportTicket = exports.SupportMessage = exports.SupportAttachment = exports.SupportOrganizationMatch = exports.SupportIdentity = exports.SupportAudience = exports.SupportSource = exports.SupportMessageKind = exports.SupportCategory = exports.SupportPriority = exports.SupportStatus = exports.protobufPackage = void 0;
+exports.SchoolForwardPreview = exports.SchoolSupportContact = exports.SupportSchoolForward = exports.SupportOrganizationOption = exports.SupportEmailAttachment = exports.SupportDelivery = exports.SupportEmailJobList = exports.SupportEmailJob = exports.SupportAttachmentDownload = exports.SupportContext = exports.SupportTicketList = exports.SupportTicketDetails = exports.SupportTicket = exports.SupportMessage = exports.SupportAttachment = exports.SupportOrganizationMatch = exports.SupportIdentity = exports.SupportForwardStatus = exports.SupportAudience = exports.SupportSource = exports.SupportMessageKind = exports.SupportCategory = exports.SupportPriority = exports.SupportStatus = exports.protobufPackage = void 0;
 exports.supportStatusFromJSON = supportStatusFromJSON;
 exports.supportStatusToJSON = supportStatusToJSON;
 exports.supportStatusToNumber = supportStatusToNumber;
@@ -24,6 +24,9 @@ exports.supportSourceToNumber = supportSourceToNumber;
 exports.supportAudienceFromJSON = supportAudienceFromJSON;
 exports.supportAudienceToJSON = supportAudienceToJSON;
 exports.supportAudienceToNumber = supportAudienceToNumber;
+exports.supportForwardStatusFromJSON = supportForwardStatusFromJSON;
+exports.supportForwardStatusToJSON = supportForwardStatusToJSON;
+exports.supportForwardStatusToNumber = supportForwardStatusToNumber;
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
 const timestamp_1 = require("../google/protobuf/timestamp");
@@ -310,6 +313,66 @@ function supportAudienceToNumber(object) {
         case SupportAudience.SUPPORT_PRIVATE_CONTACT:
             return 1;
         case SupportAudience.UNRECOGNIZED:
+        default:
+            return -1;
+    }
+}
+var SupportForwardStatus;
+(function (SupportForwardStatus) {
+    SupportForwardStatus["SUPPORT_FORWARD_SENDING"] = "SUPPORT_FORWARD_SENDING";
+    /** SUPPORT_FORWARD_SENT - The email provider accepted the email, so the ticket was closed. */
+    SupportForwardStatus["SUPPORT_FORWARD_SENT"] = "SUPPORT_FORWARD_SENT";
+    SupportForwardStatus["SUPPORT_FORWARD_FAILED"] = "SUPPORT_FORWARD_FAILED";
+    /** SUPPORT_FORWARD_UNCERTAIN - The provider may have accepted the email. Review before retrying. */
+    SupportForwardStatus["SUPPORT_FORWARD_UNCERTAIN"] = "SUPPORT_FORWARD_UNCERTAIN";
+    SupportForwardStatus["UNRECOGNIZED"] = "UNRECOGNIZED";
+})(SupportForwardStatus || (exports.SupportForwardStatus = SupportForwardStatus = {}));
+function supportForwardStatusFromJSON(object) {
+    switch (object) {
+        case 0:
+        case "SUPPORT_FORWARD_SENDING":
+            return SupportForwardStatus.SUPPORT_FORWARD_SENDING;
+        case 1:
+        case "SUPPORT_FORWARD_SENT":
+            return SupportForwardStatus.SUPPORT_FORWARD_SENT;
+        case 2:
+        case "SUPPORT_FORWARD_FAILED":
+            return SupportForwardStatus.SUPPORT_FORWARD_FAILED;
+        case 3:
+        case "SUPPORT_FORWARD_UNCERTAIN":
+            return SupportForwardStatus.SUPPORT_FORWARD_UNCERTAIN;
+        case -1:
+        case "UNRECOGNIZED":
+        default:
+            return SupportForwardStatus.UNRECOGNIZED;
+    }
+}
+function supportForwardStatusToJSON(object) {
+    switch (object) {
+        case SupportForwardStatus.SUPPORT_FORWARD_SENDING:
+            return "SUPPORT_FORWARD_SENDING";
+        case SupportForwardStatus.SUPPORT_FORWARD_SENT:
+            return "SUPPORT_FORWARD_SENT";
+        case SupportForwardStatus.SUPPORT_FORWARD_FAILED:
+            return "SUPPORT_FORWARD_FAILED";
+        case SupportForwardStatus.SUPPORT_FORWARD_UNCERTAIN:
+            return "SUPPORT_FORWARD_UNCERTAIN";
+        case SupportForwardStatus.UNRECOGNIZED:
+        default:
+            return "UNRECOGNIZED";
+    }
+}
+function supportForwardStatusToNumber(object) {
+    switch (object) {
+        case SupportForwardStatus.SUPPORT_FORWARD_SENDING:
+            return 0;
+        case SupportForwardStatus.SUPPORT_FORWARD_SENT:
+            return 1;
+        case SupportForwardStatus.SUPPORT_FORWARD_FAILED:
+            return 2;
+        case SupportForwardStatus.SUPPORT_FORWARD_UNCERTAIN:
+            return 3;
+        case SupportForwardStatus.UNRECOGNIZED:
         default:
             return -1;
     }
@@ -772,6 +835,7 @@ function createBaseSupportTicket() {
         organization_matches: [],
         assignment_error: undefined,
         awaiting_reply_since: undefined,
+        school_forward: undefined,
     };
 }
 exports.SupportTicket = {
@@ -838,6 +902,9 @@ exports.SupportTicket = {
         }
         if (message.awaiting_reply_since !== undefined) {
             timestamp_1.Timestamp.encode(toTimestamp(message.awaiting_reply_since), writer.uint32(178).fork()).join();
+        }
+        if (message.school_forward !== undefined) {
+            exports.SupportSchoolForward.encode(message.school_forward, writer.uint32(186).fork()).join();
         }
         return writer;
     },
@@ -974,6 +1041,12 @@ exports.SupportTicket = {
                     }
                     message.awaiting_reply_since = fromTimestamp(timestamp_1.Timestamp.decode(reader, reader.uint32()));
                     continue;
+                case 23:
+                    if (tag !== 186) {
+                        break;
+                    }
+                    message.school_forward = exports.SupportSchoolForward.decode(reader, reader.uint32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -1007,6 +1080,7 @@ exports.SupportTicket = {
                 : [],
             assignment_error: isSet(object.assignmentError) ? globalThis.String(object.assignmentError) : undefined,
             awaiting_reply_since: isSet(object.awaitingReplySince) ? fromJsonTimestamp(object.awaitingReplySince) : undefined,
+            school_forward: isSet(object.schoolForward) ? exports.SupportSchoolForward.fromJSON(object.schoolForward) : undefined,
         };
     },
     toJSON(message) {
@@ -1074,6 +1148,9 @@ exports.SupportTicket = {
         if (message.awaiting_reply_since !== undefined) {
             obj.awaitingReplySince = message.awaiting_reply_since.toISOString();
         }
+        if (message.school_forward !== undefined) {
+            obj.schoolForward = exports.SupportSchoolForward.toJSON(message.school_forward);
+        }
         return obj;
     },
     create(base) {
@@ -1109,6 +1186,9 @@ exports.SupportTicket = {
             [];
         message.assignment_error = object.assignment_error ?? undefined;
         message.awaiting_reply_since = object.awaiting_reply_since ?? undefined;
+        message.school_forward = (object.school_forward !== undefined && object.school_forward !== null)
+            ? exports.SupportSchoolForward.fromPartial(object.school_forward)
+            : undefined;
         return message;
     },
 };
@@ -1928,6 +2008,467 @@ exports.SupportOrganizationOption = {
             ? object_id_1.ObjectId.fromPartial(object.organization)
             : undefined;
         message.name = object.name ?? undefined;
+        return message;
+    },
+};
+function createBaseSupportSchoolForward() {
+    return {
+        organization: undefined,
+        organization_name: undefined,
+        recipient: undefined,
+        forwarded_by: undefined,
+        requested_at: undefined,
+        status: undefined,
+    };
+}
+exports.SupportSchoolForward = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.organization !== undefined) {
+            object_id_1.ObjectId.encode(message.organization, writer.uint32(10).fork()).join();
+        }
+        if (message.organization_name !== undefined) {
+            writer.uint32(18).string(message.organization_name);
+        }
+        if (message.recipient !== undefined) {
+            writer.uint32(26).string(message.recipient);
+        }
+        if (message.forwarded_by !== undefined) {
+            exports.SupportIdentity.encode(message.forwarded_by, writer.uint32(34).fork()).join();
+        }
+        if (message.requested_at !== undefined) {
+            timestamp_1.Timestamp.encode(toTimestamp(message.requested_at), writer.uint32(42).fork()).join();
+        }
+        if (message.status !== undefined) {
+            writer.uint32(48).int32(supportForwardStatusToNumber(message.status));
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseSupportSchoolForward();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.organization = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.organization_name = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.recipient = reader.string();
+                    continue;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.forwarded_by = exports.SupportIdentity.decode(reader, reader.uint32());
+                    continue;
+                case 5:
+                    if (tag !== 42) {
+                        break;
+                    }
+                    message.requested_at = fromTimestamp(timestamp_1.Timestamp.decode(reader, reader.uint32()));
+                    continue;
+                case 6:
+                    if (tag !== 48) {
+                        break;
+                    }
+                    message.status = supportForwardStatusFromJSON(reader.int32());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            organization: isSet(object.organization) ? object_id_1.ObjectId.fromJSON(object.organization) : undefined,
+            organization_name: isSet(object.organizationName) ? globalThis.String(object.organizationName) : undefined,
+            recipient: isSet(object.recipient) ? globalThis.String(object.recipient) : undefined,
+            forwarded_by: isSet(object.forwardedBy) ? exports.SupportIdentity.fromJSON(object.forwardedBy) : undefined,
+            requested_at: isSet(object.requestedAt) ? fromJsonTimestamp(object.requestedAt) : undefined,
+            status: isSet(object.status) ? supportForwardStatusFromJSON(object.status) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.organization !== undefined) {
+            obj.organization = object_id_1.ObjectId.toJSON(message.organization);
+        }
+        if (message.organization_name !== undefined) {
+            obj.organizationName = message.organization_name;
+        }
+        if (message.recipient !== undefined) {
+            obj.recipient = message.recipient;
+        }
+        if (message.forwarded_by !== undefined) {
+            obj.forwardedBy = exports.SupportIdentity.toJSON(message.forwarded_by);
+        }
+        if (message.requested_at !== undefined) {
+            obj.requestedAt = message.requested_at.toISOString();
+        }
+        if (message.status !== undefined) {
+            obj.status = supportForwardStatusToJSON(message.status);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.SupportSchoolForward.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseSupportSchoolForward();
+        message.organization = (object.organization !== undefined && object.organization !== null)
+            ? object_id_1.ObjectId.fromPartial(object.organization)
+            : undefined;
+        message.organization_name = object.organization_name ?? undefined;
+        message.recipient = object.recipient ?? undefined;
+        message.forwarded_by = (object.forwarded_by !== undefined && object.forwarded_by !== null)
+            ? exports.SupportIdentity.fromPartial(object.forwarded_by)
+            : undefined;
+        message.requested_at = object.requested_at ?? undefined;
+        message.status = object.status ?? undefined;
+        return message;
+    },
+};
+function createBaseSchoolSupportContact() {
+    return {
+        organization: undefined,
+        email: undefined,
+        pending_email: undefined,
+        pending_sent_at: undefined,
+        pending_delivery_failed: undefined,
+        pending_expired: undefined,
+    };
+}
+exports.SchoolSupportContact = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.organization !== undefined) {
+            object_id_1.ObjectId.encode(message.organization, writer.uint32(10).fork()).join();
+        }
+        if (message.email !== undefined) {
+            writer.uint32(18).string(message.email);
+        }
+        if (message.pending_email !== undefined) {
+            writer.uint32(26).string(message.pending_email);
+        }
+        if (message.pending_sent_at !== undefined) {
+            timestamp_1.Timestamp.encode(toTimestamp(message.pending_sent_at), writer.uint32(34).fork()).join();
+        }
+        if (message.pending_delivery_failed !== undefined) {
+            writer.uint32(40).bool(message.pending_delivery_failed);
+        }
+        if (message.pending_expired !== undefined) {
+            writer.uint32(48).bool(message.pending_expired);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseSchoolSupportContact();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.organization = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.email = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.pending_email = reader.string();
+                    continue;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.pending_sent_at = fromTimestamp(timestamp_1.Timestamp.decode(reader, reader.uint32()));
+                    continue;
+                case 5:
+                    if (tag !== 40) {
+                        break;
+                    }
+                    message.pending_delivery_failed = reader.bool();
+                    continue;
+                case 6:
+                    if (tag !== 48) {
+                        break;
+                    }
+                    message.pending_expired = reader.bool();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            organization: isSet(object.organization) ? object_id_1.ObjectId.fromJSON(object.organization) : undefined,
+            email: isSet(object.email) ? globalThis.String(object.email) : undefined,
+            pending_email: isSet(object.pendingEmail) ? globalThis.String(object.pendingEmail) : undefined,
+            pending_sent_at: isSet(object.pendingSentAt) ? fromJsonTimestamp(object.pendingSentAt) : undefined,
+            pending_delivery_failed: isSet(object.pendingDeliveryFailed)
+                ? globalThis.Boolean(object.pendingDeliveryFailed)
+                : undefined,
+            pending_expired: isSet(object.pendingExpired) ? globalThis.Boolean(object.pendingExpired) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.organization !== undefined) {
+            obj.organization = object_id_1.ObjectId.toJSON(message.organization);
+        }
+        if (message.email !== undefined) {
+            obj.email = message.email;
+        }
+        if (message.pending_email !== undefined) {
+            obj.pendingEmail = message.pending_email;
+        }
+        if (message.pending_sent_at !== undefined) {
+            obj.pendingSentAt = message.pending_sent_at.toISOString();
+        }
+        if (message.pending_delivery_failed !== undefined) {
+            obj.pendingDeliveryFailed = message.pending_delivery_failed;
+        }
+        if (message.pending_expired !== undefined) {
+            obj.pendingExpired = message.pending_expired;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.SchoolSupportContact.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseSchoolSupportContact();
+        message.organization = (object.organization !== undefined && object.organization !== null)
+            ? object_id_1.ObjectId.fromPartial(object.organization)
+            : undefined;
+        message.email = object.email ?? undefined;
+        message.pending_email = object.pending_email ?? undefined;
+        message.pending_sent_at = object.pending_sent_at ?? undefined;
+        message.pending_delivery_failed = object.pending_delivery_failed ?? undefined;
+        message.pending_expired = object.pending_expired ?? undefined;
+        return message;
+    },
+};
+function createBaseSchoolForwardPreview() {
+    return {
+        contact: undefined,
+        organization_name: undefined,
+        unavailable_reason: undefined,
+        subject: undefined,
+        body: undefined,
+        body_html: undefined,
+        attachments: [],
+        omitted_file_names: [],
+        reply_to: undefined,
+        revision: undefined,
+    };
+}
+exports.SchoolForwardPreview = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.contact !== undefined) {
+            exports.SchoolSupportContact.encode(message.contact, writer.uint32(10).fork()).join();
+        }
+        if (message.organization_name !== undefined) {
+            writer.uint32(18).string(message.organization_name);
+        }
+        if (message.unavailable_reason !== undefined) {
+            writer.uint32(26).string(message.unavailable_reason);
+        }
+        if (message.subject !== undefined) {
+            writer.uint32(34).string(message.subject);
+        }
+        if (message.body !== undefined) {
+            writer.uint32(42).string(message.body);
+        }
+        if (message.body_html !== undefined) {
+            writer.uint32(50).string(message.body_html);
+        }
+        for (const v of message.attachments) {
+            exports.SupportAttachment.encode(v, writer.uint32(58).fork()).join();
+        }
+        for (const v of message.omitted_file_names) {
+            writer.uint32(66).string(v);
+        }
+        if (message.reply_to !== undefined) {
+            writer.uint32(74).string(message.reply_to);
+        }
+        if (message.revision !== undefined) {
+            writer.uint32(80).uint64(message.revision);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseSchoolForwardPreview();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.contact = exports.SchoolSupportContact.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.organization_name = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.unavailable_reason = reader.string();
+                    continue;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.subject = reader.string();
+                    continue;
+                case 5:
+                    if (tag !== 42) {
+                        break;
+                    }
+                    message.body = reader.string();
+                    continue;
+                case 6:
+                    if (tag !== 50) {
+                        break;
+                    }
+                    message.body_html = reader.string();
+                    continue;
+                case 7:
+                    if (tag !== 58) {
+                        break;
+                    }
+                    message.attachments.push(exports.SupportAttachment.decode(reader, reader.uint32()));
+                    continue;
+                case 8:
+                    if (tag !== 66) {
+                        break;
+                    }
+                    message.omitted_file_names.push(reader.string());
+                    continue;
+                case 9:
+                    if (tag !== 74) {
+                        break;
+                    }
+                    message.reply_to = reader.string();
+                    continue;
+                case 10:
+                    if (tag !== 80) {
+                        break;
+                    }
+                    message.revision = longToNumber(reader.uint64());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            contact: isSet(object.contact) ? exports.SchoolSupportContact.fromJSON(object.contact) : undefined,
+            organization_name: isSet(object.organizationName) ? globalThis.String(object.organizationName) : undefined,
+            unavailable_reason: isSet(object.unavailableReason) ? globalThis.String(object.unavailableReason) : undefined,
+            subject: isSet(object.subject) ? globalThis.String(object.subject) : undefined,
+            body: isSet(object.body) ? globalThis.String(object.body) : undefined,
+            body_html: isSet(object.bodyHtml) ? globalThis.String(object.bodyHtml) : undefined,
+            attachments: globalThis.Array.isArray(object?.attachments)
+                ? object.attachments.map((e) => exports.SupportAttachment.fromJSON(e))
+                : [],
+            omitted_file_names: globalThis.Array.isArray(object?.omittedFileNames)
+                ? object.omittedFileNames.map((e) => globalThis.String(e))
+                : [],
+            reply_to: isSet(object.replyTo) ? globalThis.String(object.replyTo) : undefined,
+            revision: isSet(object.revision) ? globalThis.Number(object.revision) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.contact !== undefined) {
+            obj.contact = exports.SchoolSupportContact.toJSON(message.contact);
+        }
+        if (message.organization_name !== undefined) {
+            obj.organizationName = message.organization_name;
+        }
+        if (message.unavailable_reason !== undefined) {
+            obj.unavailableReason = message.unavailable_reason;
+        }
+        if (message.subject !== undefined) {
+            obj.subject = message.subject;
+        }
+        if (message.body !== undefined) {
+            obj.body = message.body;
+        }
+        if (message.body_html !== undefined) {
+            obj.bodyHtml = message.body_html;
+        }
+        if (message.attachments?.length) {
+            obj.attachments = message.attachments.map((e) => exports.SupportAttachment.toJSON(e));
+        }
+        if (message.omitted_file_names?.length) {
+            obj.omittedFileNames = message.omitted_file_names;
+        }
+        if (message.reply_to !== undefined) {
+            obj.replyTo = message.reply_to;
+        }
+        if (message.revision !== undefined) {
+            obj.revision = Math.round(message.revision);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.SchoolForwardPreview.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseSchoolForwardPreview();
+        message.contact = (object.contact !== undefined && object.contact !== null)
+            ? exports.SchoolSupportContact.fromPartial(object.contact)
+            : undefined;
+        message.organization_name = object.organization_name ?? undefined;
+        message.unavailable_reason = object.unavailable_reason ?? undefined;
+        message.subject = object.subject ?? undefined;
+        message.body = object.body ?? undefined;
+        message.body_html = object.body_html ?? undefined;
+        message.attachments = object.attachments?.map((e) => exports.SupportAttachment.fromPartial(e)) || [];
+        message.omitted_file_names = object.omitted_file_names?.map((e) => e) || [];
+        message.reply_to = object.reply_to ?? undefined;
+        message.revision = object.revision ?? undefined;
         return message;
     },
 };
