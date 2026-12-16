@@ -141,7 +141,11 @@ export interface ListBirthdaysRequest {
     | string
     | undefined;
   /** Required when the caller can view all students */
-  school_year_id?: ObjectId | undefined;
+  school_year_id?:
+    | ObjectId
+    | undefined;
+  /** Only the caller's own students, even with view-all access; excludes staff */
+  own_students_only?: boolean | undefined;
 }
 
 export interface BirthdayEntry {
@@ -378,7 +382,13 @@ export interface OrganizationAdminProvisioningRequest {
 }
 
 function createBaseListBirthdaysRequest(): ListBirthdaysRequest {
-  return { context: undefined, start_date: undefined, end_date: undefined, school_year_id: undefined };
+  return {
+    context: undefined,
+    start_date: undefined,
+    end_date: undefined,
+    school_year_id: undefined,
+    own_students_only: undefined,
+  };
 }
 
 export const ListBirthdaysRequest: MessageFns<ListBirthdaysRequest> = {
@@ -394,6 +404,9 @@ export const ListBirthdaysRequest: MessageFns<ListBirthdaysRequest> = {
     }
     if (message.school_year_id !== undefined) {
       ObjectId.encode(message.school_year_id, writer.uint32(34).fork()).join();
+    }
+    if (message.own_students_only !== undefined) {
+      writer.uint32(40).bool(message.own_students_only);
     }
     return writer;
   },
@@ -433,6 +446,13 @@ export const ListBirthdaysRequest: MessageFns<ListBirthdaysRequest> = {
 
           message.school_year_id = ObjectId.decode(reader, reader.uint32());
           continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.own_students_only = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -448,6 +468,7 @@ export const ListBirthdaysRequest: MessageFns<ListBirthdaysRequest> = {
       start_date: isSet(object.startDate) ? globalThis.String(object.startDate) : undefined,
       end_date: isSet(object.endDate) ? globalThis.String(object.endDate) : undefined,
       school_year_id: isSet(object.schoolYearId) ? ObjectId.fromJSON(object.schoolYearId) : undefined,
+      own_students_only: isSet(object.ownStudentsOnly) ? globalThis.Boolean(object.ownStudentsOnly) : undefined,
     };
   },
 
@@ -465,6 +486,9 @@ export const ListBirthdaysRequest: MessageFns<ListBirthdaysRequest> = {
     if (message.school_year_id !== undefined) {
       obj.schoolYearId = ObjectId.toJSON(message.school_year_id);
     }
+    if (message.own_students_only !== undefined) {
+      obj.ownStudentsOnly = message.own_students_only;
+    }
     return obj;
   },
 
@@ -481,6 +505,7 @@ export const ListBirthdaysRequest: MessageFns<ListBirthdaysRequest> = {
     message.school_year_id = (object.school_year_id !== undefined && object.school_year_id !== null)
       ? ObjectId.fromPartial(object.school_year_id)
       : undefined;
+    message.own_students_only = object.own_students_only ?? undefined;
     return message;
   },
 };

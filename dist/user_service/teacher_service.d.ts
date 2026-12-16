@@ -31,6 +31,8 @@ export interface ListBirthdaysRequest {
     end_date?: string | undefined;
     /** Required when the caller can view all students */
     school_year_id?: ObjectId | undefined;
+    /** Only the caller's own students, even with view-all access; excludes staff */
+    own_students_only?: boolean | undefined;
 }
 export interface BirthdayEntry {
     id: ObjectId | undefined;

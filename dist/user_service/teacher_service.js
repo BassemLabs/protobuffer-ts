@@ -121,7 +121,13 @@ function teacherSignatureResolutionStatusToNumber(object) {
     }
 }
 function createBaseListBirthdaysRequest() {
-    return { context: undefined, start_date: undefined, end_date: undefined, school_year_id: undefined };
+    return {
+        context: undefined,
+        start_date: undefined,
+        end_date: undefined,
+        school_year_id: undefined,
+        own_students_only: undefined,
+    };
 }
 exports.ListBirthdaysRequest = {
     encode(message, writer = new wire_1.BinaryWriter()) {
@@ -136,6 +142,9 @@ exports.ListBirthdaysRequest = {
         }
         if (message.school_year_id !== undefined) {
             object_id_1.ObjectId.encode(message.school_year_id, writer.uint32(34).fork()).join();
+        }
+        if (message.own_students_only !== undefined) {
+            writer.uint32(40).bool(message.own_students_only);
         }
         return writer;
     },
@@ -170,6 +179,12 @@ exports.ListBirthdaysRequest = {
                     }
                     message.school_year_id = object_id_1.ObjectId.decode(reader, reader.uint32());
                     continue;
+                case 5:
+                    if (tag !== 40) {
+                        break;
+                    }
+                    message.own_students_only = reader.bool();
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -184,6 +199,7 @@ exports.ListBirthdaysRequest = {
             start_date: isSet(object.startDate) ? globalThis.String(object.startDate) : undefined,
             end_date: isSet(object.endDate) ? globalThis.String(object.endDate) : undefined,
             school_year_id: isSet(object.schoolYearId) ? object_id_1.ObjectId.fromJSON(object.schoolYearId) : undefined,
+            own_students_only: isSet(object.ownStudentsOnly) ? globalThis.Boolean(object.ownStudentsOnly) : undefined,
         };
     },
     toJSON(message) {
@@ -200,6 +216,9 @@ exports.ListBirthdaysRequest = {
         if (message.school_year_id !== undefined) {
             obj.schoolYearId = object_id_1.ObjectId.toJSON(message.school_year_id);
         }
+        if (message.own_students_only !== undefined) {
+            obj.ownStudentsOnly = message.own_students_only;
+        }
         return obj;
     },
     create(base) {
@@ -215,6 +234,7 @@ exports.ListBirthdaysRequest = {
         message.school_year_id = (object.school_year_id !== undefined && object.school_year_id !== null)
             ? object_id_1.ObjectId.fromPartial(object.school_year_id)
             : undefined;
+        message.own_students_only = object.own_students_only ?? undefined;
         return message;
     },
 };
