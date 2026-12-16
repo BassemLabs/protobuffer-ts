@@ -365,7 +365,11 @@ export interface SupportTicket {
   can_reply?: boolean | undefined;
   revision?: number | undefined;
   organization_matches: SupportOrganizationMatch[];
-  assignment_error?: string | undefined;
+  assignment_error?:
+    | string
+    | undefined;
+  /** Staff only: when the oldest customer message without a staff public reply arrived. */
+  awaiting_reply_since?: Date | undefined;
 }
 
 export interface SupportTicketDetails {
@@ -927,6 +931,7 @@ function createBaseSupportTicket(): SupportTicket {
     revision: undefined,
     organization_matches: [],
     assignment_error: undefined,
+    awaiting_reply_since: undefined,
   };
 }
 
@@ -991,6 +996,9 @@ export const SupportTicket: MessageFns<SupportTicket> = {
     }
     if (message.assignment_error !== undefined) {
       writer.uint32(170).string(message.assignment_error);
+    }
+    if (message.awaiting_reply_since !== undefined) {
+      Timestamp.encode(toTimestamp(message.awaiting_reply_since), writer.uint32(178).fork()).join();
     }
     return writer;
   },
@@ -1142,6 +1150,13 @@ export const SupportTicket: MessageFns<SupportTicket> = {
 
           message.assignment_error = reader.string();
           continue;
+        case 22:
+          if (tag !== 178) {
+            break;
+          }
+
+          message.awaiting_reply_since = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1175,6 +1190,7 @@ export const SupportTicket: MessageFns<SupportTicket> = {
         ? object.organizationMatches.map((e: any) => SupportOrganizationMatch.fromJSON(e))
         : [],
       assignment_error: isSet(object.assignmentError) ? globalThis.String(object.assignmentError) : undefined,
+      awaiting_reply_since: isSet(object.awaitingReplySince) ? fromJsonTimestamp(object.awaitingReplySince) : undefined,
     };
   },
 
@@ -1240,6 +1256,9 @@ export const SupportTicket: MessageFns<SupportTicket> = {
     if (message.assignment_error !== undefined) {
       obj.assignmentError = message.assignment_error;
     }
+    if (message.awaiting_reply_since !== undefined) {
+      obj.awaitingReplySince = message.awaiting_reply_since.toISOString();
+    }
     return obj;
   },
 
@@ -1275,6 +1294,7 @@ export const SupportTicket: MessageFns<SupportTicket> = {
     message.organization_matches = object.organization_matches?.map((e) => SupportOrganizationMatch.fromPartial(e)) ||
       [];
     message.assignment_error = object.assignment_error ?? undefined;
+    message.awaiting_reply_since = object.awaiting_reply_since ?? undefined;
     return message;
   },
 };

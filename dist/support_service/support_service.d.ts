@@ -16,6 +16,8 @@ export interface ListSupportTicketsRequest {
     mine?: boolean | undefined;
     unassigned?: boolean | undefined;
     unread_only?: boolean | undefined;
+    /** Staff only: tickets waiting on a staff public reply, oldest wait first. */
+    awaiting_reply?: boolean | undefined;
 }
 export interface GetSupportTicketRequest {
     context: RequestContext | undefined;
@@ -113,6 +115,9 @@ export interface SetSupportOncallRequest {
     valid_until: Date | undefined;
     failure?: string | undefined;
 }
+export interface ListOverdueSupportTicketsRequest {
+    awaiting_reply_before: Date | undefined;
+}
 export interface RetrySupportEmailJobRequest {
     context: RequestContext | undefined;
     id?: string | undefined;
@@ -134,6 +139,7 @@ export declare const IngestSupportEmailRequest: MessageFns<IngestSupportEmailReq
 export declare const LeaseSupportEmailJobsRequest: MessageFns<LeaseSupportEmailJobsRequest>;
 export declare const CompleteSupportEmailJobRequest: MessageFns<CompleteSupportEmailJobRequest>;
 export declare const SetSupportOncallRequest: MessageFns<SetSupportOncallRequest>;
+export declare const ListOverdueSupportTicketsRequest: MessageFns<ListOverdueSupportTicketsRequest>;
 export declare const RetrySupportEmailJobRequest: MessageFns<RetrySupportEmailJobRequest>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 export type DeepPartial<T> = T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>> : T extends {} ? {

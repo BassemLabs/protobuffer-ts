@@ -44,7 +44,11 @@ export interface ListSupportTicketsRequest {
   organization?: ObjectId | undefined;
   mine?: boolean | undefined;
   unassigned?: boolean | undefined;
-  unread_only?: boolean | undefined;
+  unread_only?:
+    | boolean
+    | undefined;
+  /** Staff only: tickets waiting on a staff public reply, oldest wait first. */
+  awaiting_reply?: boolean | undefined;
 }
 
 export interface GetSupportTicketRequest {
@@ -158,6 +162,10 @@ export interface SetSupportOncallRequest {
   failure?: string | undefined;
 }
 
+export interface ListOverdueSupportTicketsRequest {
+  awaiting_reply_before: Date | undefined;
+}
+
 export interface RetrySupportEmailJobRequest {
   context: RequestContext | undefined;
   id?: string | undefined;
@@ -235,6 +243,7 @@ function createBaseListSupportTicketsRequest(): ListSupportTicketsRequest {
     mine: undefined,
     unassigned: undefined,
     unread_only: undefined,
+    awaiting_reply: undefined,
   };
 }
 
@@ -266,6 +275,9 @@ export const ListSupportTicketsRequest: MessageFns<ListSupportTicketsRequest> = 
     }
     if (message.unread_only !== undefined) {
       writer.uint32(72).bool(message.unread_only);
+    }
+    if (message.awaiting_reply !== undefined) {
+      writer.uint32(80).bool(message.awaiting_reply);
     }
     return writer;
   },
@@ -340,6 +352,13 @@ export const ListSupportTicketsRequest: MessageFns<ListSupportTicketsRequest> = 
 
           message.unread_only = reader.bool();
           continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.awaiting_reply = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -360,6 +379,7 @@ export const ListSupportTicketsRequest: MessageFns<ListSupportTicketsRequest> = 
       mine: isSet(object.mine) ? globalThis.Boolean(object.mine) : undefined,
       unassigned: isSet(object.unassigned) ? globalThis.Boolean(object.unassigned) : undefined,
       unread_only: isSet(object.unreadOnly) ? globalThis.Boolean(object.unreadOnly) : undefined,
+      awaiting_reply: isSet(object.awaitingReply) ? globalThis.Boolean(object.awaitingReply) : undefined,
     };
   },
 
@@ -392,6 +412,9 @@ export const ListSupportTicketsRequest: MessageFns<ListSupportTicketsRequest> = 
     if (message.unread_only !== undefined) {
       obj.unreadOnly = message.unread_only;
     }
+    if (message.awaiting_reply !== undefined) {
+      obj.awaitingReply = message.awaiting_reply;
+    }
     return obj;
   },
 
@@ -413,6 +436,7 @@ export const ListSupportTicketsRequest: MessageFns<ListSupportTicketsRequest> = 
     message.mine = object.mine ?? undefined;
     message.unassigned = object.unassigned ?? undefined;
     message.unread_only = object.unread_only ?? undefined;
+    message.awaiting_reply = object.awaiting_reply ?? undefined;
     return message;
   },
 };
@@ -2132,6 +2156,71 @@ export const SetSupportOncallRequest: MessageFns<SetSupportOncallRequest> = {
     message.observed_at = object.observed_at ?? undefined;
     message.valid_until = object.valid_until ?? undefined;
     message.failure = object.failure ?? undefined;
+    return message;
+  },
+};
+
+function createBaseListOverdueSupportTicketsRequest(): ListOverdueSupportTicketsRequest {
+  return { awaiting_reply_before: undefined };
+}
+
+export const ListOverdueSupportTicketsRequest: MessageFns<ListOverdueSupportTicketsRequest> = {
+  encode(message: ListOverdueSupportTicketsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.awaiting_reply_before !== undefined) {
+      Timestamp.encode(toTimestamp(message.awaiting_reply_before), writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListOverdueSupportTicketsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListOverdueSupportTicketsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.awaiting_reply_before = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListOverdueSupportTicketsRequest {
+    return {
+      awaiting_reply_before: isSet(object.awaitingReplyBefore)
+        ? fromJsonTimestamp(object.awaitingReplyBefore)
+        : undefined,
+    };
+  },
+
+  toJSON(message: ListOverdueSupportTicketsRequest): unknown {
+    const obj: any = {};
+    if (message.awaiting_reply_before !== undefined) {
+      obj.awaitingReplyBefore = message.awaiting_reply_before.toISOString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListOverdueSupportTicketsRequest>, I>>(
+    base?: I,
+  ): ListOverdueSupportTicketsRequest {
+    return ListOverdueSupportTicketsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListOverdueSupportTicketsRequest>, I>>(
+    object: I,
+  ): ListOverdueSupportTicketsRequest {
+    const message = createBaseListOverdueSupportTicketsRequest();
+    message.awaiting_reply_before = object.awaiting_reply_before ?? undefined;
     return message;
   },
 };

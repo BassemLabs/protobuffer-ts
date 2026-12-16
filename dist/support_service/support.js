@@ -771,6 +771,7 @@ function createBaseSupportTicket() {
         revision: undefined,
         organization_matches: [],
         assignment_error: undefined,
+        awaiting_reply_since: undefined,
     };
 }
 exports.SupportTicket = {
@@ -834,6 +835,9 @@ exports.SupportTicket = {
         }
         if (message.assignment_error !== undefined) {
             writer.uint32(170).string(message.assignment_error);
+        }
+        if (message.awaiting_reply_since !== undefined) {
+            timestamp_1.Timestamp.encode(toTimestamp(message.awaiting_reply_since), writer.uint32(178).fork()).join();
         }
         return writer;
     },
@@ -964,6 +968,12 @@ exports.SupportTicket = {
                     }
                     message.assignment_error = reader.string();
                     continue;
+                case 22:
+                    if (tag !== 178) {
+                        break;
+                    }
+                    message.awaiting_reply_since = fromTimestamp(timestamp_1.Timestamp.decode(reader, reader.uint32()));
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -996,6 +1006,7 @@ exports.SupportTicket = {
                 ? object.organizationMatches.map((e) => exports.SupportOrganizationMatch.fromJSON(e))
                 : [],
             assignment_error: isSet(object.assignmentError) ? globalThis.String(object.assignmentError) : undefined,
+            awaiting_reply_since: isSet(object.awaitingReplySince) ? fromJsonTimestamp(object.awaitingReplySince) : undefined,
         };
     },
     toJSON(message) {
@@ -1060,6 +1071,9 @@ exports.SupportTicket = {
         if (message.assignment_error !== undefined) {
             obj.assignmentError = message.assignment_error;
         }
+        if (message.awaiting_reply_since !== undefined) {
+            obj.awaitingReplySince = message.awaiting_reply_since.toISOString();
+        }
         return obj;
     },
     create(base) {
@@ -1094,6 +1108,7 @@ exports.SupportTicket = {
         message.organization_matches = object.organization_matches?.map((e) => exports.SupportOrganizationMatch.fromPartial(e)) ||
             [];
         message.assignment_error = object.assignment_error ?? undefined;
+        message.awaiting_reply_since = object.awaiting_reply_since ?? undefined;
         return message;
     },
 };

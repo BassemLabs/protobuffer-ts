@@ -102,6 +102,8 @@ export interface SupportTicket {
     revision?: number | undefined;
     organization_matches: SupportOrganizationMatch[];
     assignment_error?: string | undefined;
+    /** Staff only: when the oldest customer message without a staff public reply arrived. */
+    awaiting_reply_since?: Date | undefined;
 }
 export interface SupportTicketDetails {
     ticket: SupportTicket | undefined;

@@ -5,7 +5,7 @@
 //   protoc               unknown
 // source: support_service/support_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.RetrySupportEmailJobRequest = exports.SetSupportOncallRequest = exports.CompleteSupportEmailJobRequest = exports.LeaseSupportEmailJobsRequest = exports.IngestSupportEmailRequest = exports.AddSupportParticipantRequest = exports.LinkSupportOrganizationRequest = exports.DownloadSupportAttachmentRequest = exports.UploadSupportAttachmentRequest = exports.MarkSupportTicketReadRequest = exports.UpdateSupportTicketRequest = exports.SendSupportMessageRequest = exports.CreateSupportTicketRequest = exports.GetSupportTicketRequest = exports.ListSupportTicketsRequest = exports.SupportContextRequest = exports.protobufPackage = void 0;
+exports.RetrySupportEmailJobRequest = exports.ListOverdueSupportTicketsRequest = exports.SetSupportOncallRequest = exports.CompleteSupportEmailJobRequest = exports.LeaseSupportEmailJobsRequest = exports.IngestSupportEmailRequest = exports.AddSupportParticipantRequest = exports.LinkSupportOrganizationRequest = exports.DownloadSupportAttachmentRequest = exports.UploadSupportAttachmentRequest = exports.MarkSupportTicketReadRequest = exports.UpdateSupportTicketRequest = exports.SendSupportMessageRequest = exports.CreateSupportTicketRequest = exports.GetSupportTicketRequest = exports.ListSupportTicketsRequest = exports.SupportContextRequest = exports.protobufPackage = void 0;
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
 const timestamp_1 = require("../google/protobuf/timestamp");
@@ -76,6 +76,7 @@ function createBaseListSupportTicketsRequest() {
         mine: undefined,
         unassigned: undefined,
         unread_only: undefined,
+        awaiting_reply: undefined,
     };
 }
 exports.ListSupportTicketsRequest = {
@@ -106,6 +107,9 @@ exports.ListSupportTicketsRequest = {
         }
         if (message.unread_only !== undefined) {
             writer.uint32(72).bool(message.unread_only);
+        }
+        if (message.awaiting_reply !== undefined) {
+            writer.uint32(80).bool(message.awaiting_reply);
         }
         return writer;
     },
@@ -170,6 +174,12 @@ exports.ListSupportTicketsRequest = {
                     }
                     message.unread_only = reader.bool();
                     continue;
+                case 10:
+                    if (tag !== 80) {
+                        break;
+                    }
+                    message.awaiting_reply = reader.bool();
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -189,6 +199,7 @@ exports.ListSupportTicketsRequest = {
             mine: isSet(object.mine) ? globalThis.Boolean(object.mine) : undefined,
             unassigned: isSet(object.unassigned) ? globalThis.Boolean(object.unassigned) : undefined,
             unread_only: isSet(object.unreadOnly) ? globalThis.Boolean(object.unreadOnly) : undefined,
+            awaiting_reply: isSet(object.awaitingReply) ? globalThis.Boolean(object.awaitingReply) : undefined,
         };
     },
     toJSON(message) {
@@ -220,6 +231,9 @@ exports.ListSupportTicketsRequest = {
         if (message.unread_only !== undefined) {
             obj.unreadOnly = message.unread_only;
         }
+        if (message.awaiting_reply !== undefined) {
+            obj.awaitingReply = message.awaiting_reply;
+        }
         return obj;
     },
     create(base) {
@@ -240,6 +254,7 @@ exports.ListSupportTicketsRequest = {
         message.mine = object.mine ?? undefined;
         message.unassigned = object.unassigned ?? undefined;
         message.unread_only = object.unread_only ?? undefined;
+        message.awaiting_reply = object.awaiting_reply ?? undefined;
         return message;
     },
 };
@@ -1802,6 +1817,60 @@ exports.SetSupportOncallRequest = {
         message.observed_at = object.observed_at ?? undefined;
         message.valid_until = object.valid_until ?? undefined;
         message.failure = object.failure ?? undefined;
+        return message;
+    },
+};
+function createBaseListOverdueSupportTicketsRequest() {
+    return { awaiting_reply_before: undefined };
+}
+exports.ListOverdueSupportTicketsRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.awaiting_reply_before !== undefined) {
+            timestamp_1.Timestamp.encode(toTimestamp(message.awaiting_reply_before), writer.uint32(10).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseListOverdueSupportTicketsRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.awaiting_reply_before = fromTimestamp(timestamp_1.Timestamp.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            awaiting_reply_before: isSet(object.awaitingReplyBefore)
+                ? fromJsonTimestamp(object.awaitingReplyBefore)
+                : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.awaiting_reply_before !== undefined) {
+            obj.awaitingReplyBefore = message.awaiting_reply_before.toISOString();
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.ListOverdueSupportTicketsRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseListOverdueSupportTicketsRequest();
+        message.awaiting_reply_before = object.awaiting_reply_before ?? undefined;
         return message;
     },
 };
