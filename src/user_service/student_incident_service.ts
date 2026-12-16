@@ -6,8 +6,10 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { Timestamp } from "../google/protobuf/timestamp";
 import { ObjectId } from "../utils/object_id";
 import { RequestContext } from "../utils/request_context";
+import { StudentGrade, studentGradeFromJSON, studentGradeToJSON, studentGradeToNumber } from "./student";
 import { IncidentReport, IncidentReportInput } from "./student_incident";
 
 export const protobufPackage = "user_service";
@@ -36,6 +38,27 @@ export interface ListIncidentReportsResponse {
 export interface GetIncidentParentEmailDraftRequest {
   context: RequestContext | undefined;
   incident_id: ObjectId | undefined;
+}
+
+export interface ListOrganizationIncidentReportsRequest {
+  context:
+    | RequestContext
+    | undefined;
+  /** Inclusive start and exclusive end of the occurrence window. */
+  occurred_from: Date | undefined;
+  occurred_to: Date | undefined;
+}
+
+export interface OrganizationIncidentReport {
+  incident:
+    | IncidentReport
+    | undefined;
+  /** The assigned student's grade in the caller's active school year, when enrolled in it. */
+  student_grade?: StudentGrade | undefined;
+}
+
+export interface ListOrganizationIncidentReportsResponse {
+  incidents: OrganizationIncidentReport[];
 }
 
 function createBaseCreateIncidentReportRequest(): CreateIncidentReportRequest {
@@ -449,6 +472,242 @@ export const GetIncidentParentEmailDraftRequest: MessageFns<GetIncidentParentEma
   },
 };
 
+function createBaseListOrganizationIncidentReportsRequest(): ListOrganizationIncidentReportsRequest {
+  return { context: undefined, occurred_from: undefined, occurred_to: undefined };
+}
+
+export const ListOrganizationIncidentReportsRequest: MessageFns<ListOrganizationIncidentReportsRequest> = {
+  encode(message: ListOrganizationIncidentReportsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.occurred_from !== undefined) {
+      Timestamp.encode(toTimestamp(message.occurred_from), writer.uint32(18).fork()).join();
+    }
+    if (message.occurred_to !== undefined) {
+      Timestamp.encode(toTimestamp(message.occurred_to), writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListOrganizationIncidentReportsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListOrganizationIncidentReportsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.occurred_from = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.occurred_to = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListOrganizationIncidentReportsRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      occurred_from: isSet(object.occurredFrom) ? fromJsonTimestamp(object.occurredFrom) : undefined,
+      occurred_to: isSet(object.occurredTo) ? fromJsonTimestamp(object.occurredTo) : undefined,
+    };
+  },
+
+  toJSON(message: ListOrganizationIncidentReportsRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.occurred_from !== undefined) {
+      obj.occurredFrom = message.occurred_from.toISOString();
+    }
+    if (message.occurred_to !== undefined) {
+      obj.occurredTo = message.occurred_to.toISOString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListOrganizationIncidentReportsRequest>, I>>(
+    base?: I,
+  ): ListOrganizationIncidentReportsRequest {
+    return ListOrganizationIncidentReportsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListOrganizationIncidentReportsRequest>, I>>(
+    object: I,
+  ): ListOrganizationIncidentReportsRequest {
+    const message = createBaseListOrganizationIncidentReportsRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.occurred_from = object.occurred_from ?? undefined;
+    message.occurred_to = object.occurred_to ?? undefined;
+    return message;
+  },
+};
+
+function createBaseOrganizationIncidentReport(): OrganizationIncidentReport {
+  return { incident: undefined, student_grade: undefined };
+}
+
+export const OrganizationIncidentReport: MessageFns<OrganizationIncidentReport> = {
+  encode(message: OrganizationIncidentReport, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.incident !== undefined) {
+      IncidentReport.encode(message.incident, writer.uint32(10).fork()).join();
+    }
+    if (message.student_grade !== undefined) {
+      writer.uint32(16).int32(studentGradeToNumber(message.student_grade));
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): OrganizationIncidentReport {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseOrganizationIncidentReport();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.incident = IncidentReport.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.student_grade = studentGradeFromJSON(reader.int32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): OrganizationIncidentReport {
+    return {
+      incident: isSet(object.incident) ? IncidentReport.fromJSON(object.incident) : undefined,
+      student_grade: isSet(object.studentGrade) ? studentGradeFromJSON(object.studentGrade) : undefined,
+    };
+  },
+
+  toJSON(message: OrganizationIncidentReport): unknown {
+    const obj: any = {};
+    if (message.incident !== undefined) {
+      obj.incident = IncidentReport.toJSON(message.incident);
+    }
+    if (message.student_grade !== undefined) {
+      obj.studentGrade = studentGradeToJSON(message.student_grade);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<OrganizationIncidentReport>, I>>(base?: I): OrganizationIncidentReport {
+    return OrganizationIncidentReport.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<OrganizationIncidentReport>, I>>(object: I): OrganizationIncidentReport {
+    const message = createBaseOrganizationIncidentReport();
+    message.incident = (object.incident !== undefined && object.incident !== null)
+      ? IncidentReport.fromPartial(object.incident)
+      : undefined;
+    message.student_grade = object.student_grade ?? undefined;
+    return message;
+  },
+};
+
+function createBaseListOrganizationIncidentReportsResponse(): ListOrganizationIncidentReportsResponse {
+  return { incidents: [] };
+}
+
+export const ListOrganizationIncidentReportsResponse: MessageFns<ListOrganizationIncidentReportsResponse> = {
+  encode(message: ListOrganizationIncidentReportsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.incidents) {
+      OrganizationIncidentReport.encode(v!, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListOrganizationIncidentReportsResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListOrganizationIncidentReportsResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.incidents.push(OrganizationIncidentReport.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListOrganizationIncidentReportsResponse {
+    return {
+      incidents: globalThis.Array.isArray(object?.incidents)
+        ? object.incidents.map((e: any) => OrganizationIncidentReport.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListOrganizationIncidentReportsResponse): unknown {
+    const obj: any = {};
+    if (message.incidents?.length) {
+      obj.incidents = message.incidents.map((e) => OrganizationIncidentReport.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListOrganizationIncidentReportsResponse>, I>>(
+    base?: I,
+  ): ListOrganizationIncidentReportsResponse {
+    return ListOrganizationIncidentReportsResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListOrganizationIncidentReportsResponse>, I>>(
+    object: I,
+  ): ListOrganizationIncidentReportsResponse {
+    const message = createBaseListOrganizationIncidentReportsResponse();
+    message.incidents = object.incidents?.map((e) => OrganizationIncidentReport.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 export type DeepPartial<T> = T extends Builtin ? T
@@ -460,6 +719,28 @@ export type DeepPartial<T> = T extends Builtin ? T
 type KeysOfUnion<T> = T extends T ? keyof T : never;
 export type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function toTimestamp(date: Date): Timestamp {
+  const seconds = Math.trunc(date.getTime() / 1_000);
+  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  return { seconds, nanos };
+}
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;

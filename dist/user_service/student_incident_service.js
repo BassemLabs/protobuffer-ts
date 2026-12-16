@@ -5,11 +5,13 @@
 //   protoc               unknown
 // source: user_service/student_incident_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GetIncidentParentEmailDraftRequest = exports.ListIncidentReportsResponse = exports.ListIncidentReportsRequest = exports.UpdateIncidentReportRequest = exports.CreateIncidentReportRequest = exports.protobufPackage = void 0;
+exports.ListOrganizationIncidentReportsResponse = exports.OrganizationIncidentReport = exports.ListOrganizationIncidentReportsRequest = exports.GetIncidentParentEmailDraftRequest = exports.ListIncidentReportsResponse = exports.ListIncidentReportsRequest = exports.UpdateIncidentReportRequest = exports.CreateIncidentReportRequest = exports.protobufPackage = void 0;
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
+const timestamp_1 = require("../google/protobuf/timestamp");
 const object_id_1 = require("../utils/object_id");
 const request_context_1 = require("../utils/request_context");
+const student_1 = require("./student");
 const student_incident_1 = require("./student_incident");
 exports.protobufPackage = "user_service";
 function createBaseCreateIncidentReportRequest() {
@@ -378,6 +380,231 @@ exports.GetIncidentParentEmailDraftRequest = {
         return message;
     },
 };
+function createBaseListOrganizationIncidentReportsRequest() {
+    return { context: undefined, occurred_from: undefined, occurred_to: undefined };
+}
+exports.ListOrganizationIncidentReportsRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.occurred_from !== undefined) {
+            timestamp_1.Timestamp.encode(toTimestamp(message.occurred_from), writer.uint32(18).fork()).join();
+        }
+        if (message.occurred_to !== undefined) {
+            timestamp_1.Timestamp.encode(toTimestamp(message.occurred_to), writer.uint32(26).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseListOrganizationIncidentReportsRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.occurred_from = fromTimestamp(timestamp_1.Timestamp.decode(reader, reader.uint32()));
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.occurred_to = fromTimestamp(timestamp_1.Timestamp.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            occurred_from: isSet(object.occurredFrom) ? fromJsonTimestamp(object.occurredFrom) : undefined,
+            occurred_to: isSet(object.occurredTo) ? fromJsonTimestamp(object.occurredTo) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.occurred_from !== undefined) {
+            obj.occurredFrom = message.occurred_from.toISOString();
+        }
+        if (message.occurred_to !== undefined) {
+            obj.occurredTo = message.occurred_to.toISOString();
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.ListOrganizationIncidentReportsRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseListOrganizationIncidentReportsRequest();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.occurred_from = object.occurred_from ?? undefined;
+        message.occurred_to = object.occurred_to ?? undefined;
+        return message;
+    },
+};
+function createBaseOrganizationIncidentReport() {
+    return { incident: undefined, student_grade: undefined };
+}
+exports.OrganizationIncidentReport = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.incident !== undefined) {
+            student_incident_1.IncidentReport.encode(message.incident, writer.uint32(10).fork()).join();
+        }
+        if (message.student_grade !== undefined) {
+            writer.uint32(16).int32((0, student_1.studentGradeToNumber)(message.student_grade));
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseOrganizationIncidentReport();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.incident = student_incident_1.IncidentReport.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 16) {
+                        break;
+                    }
+                    message.student_grade = (0, student_1.studentGradeFromJSON)(reader.int32());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            incident: isSet(object.incident) ? student_incident_1.IncidentReport.fromJSON(object.incident) : undefined,
+            student_grade: isSet(object.studentGrade) ? (0, student_1.studentGradeFromJSON)(object.studentGrade) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.incident !== undefined) {
+            obj.incident = student_incident_1.IncidentReport.toJSON(message.incident);
+        }
+        if (message.student_grade !== undefined) {
+            obj.studentGrade = (0, student_1.studentGradeToJSON)(message.student_grade);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.OrganizationIncidentReport.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseOrganizationIncidentReport();
+        message.incident = (object.incident !== undefined && object.incident !== null)
+            ? student_incident_1.IncidentReport.fromPartial(object.incident)
+            : undefined;
+        message.student_grade = object.student_grade ?? undefined;
+        return message;
+    },
+};
+function createBaseListOrganizationIncidentReportsResponse() {
+    return { incidents: [] };
+}
+exports.ListOrganizationIncidentReportsResponse = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        for (const v of message.incidents) {
+            exports.OrganizationIncidentReport.encode(v, writer.uint32(10).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseListOrganizationIncidentReportsResponse();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.incidents.push(exports.OrganizationIncidentReport.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            incidents: globalThis.Array.isArray(object?.incidents)
+                ? object.incidents.map((e) => exports.OrganizationIncidentReport.fromJSON(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.incidents?.length) {
+            obj.incidents = message.incidents.map((e) => exports.OrganizationIncidentReport.toJSON(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.ListOrganizationIncidentReportsResponse.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseListOrganizationIncidentReportsResponse();
+        message.incidents = object.incidents?.map((e) => exports.OrganizationIncidentReport.fromPartial(e)) || [];
+        return message;
+    },
+};
+function toTimestamp(date) {
+    const seconds = Math.trunc(date.getTime() / 1_000);
+    const nanos = (date.getTime() % 1_000) * 1_000_000;
+    return { seconds, nanos };
+}
+function fromTimestamp(t) {
+    let millis = (t.seconds || 0) * 1_000;
+    millis += (t.nanos || 0) / 1_000_000;
+    return new globalThis.Date(millis);
+}
+function fromJsonTimestamp(o) {
+    if (o instanceof globalThis.Date) {
+        return o;
+    }
+    else if (typeof o === "string") {
+        return new globalThis.Date(o);
+    }
+    else {
+        return fromTimestamp(timestamp_1.Timestamp.fromJSON(o));
+    }
+}
 function isSet(value) {
     return value !== null && value !== undefined;
 }
