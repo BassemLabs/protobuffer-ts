@@ -5,7 +5,7 @@
 //   protoc               unknown
 // source: class_service/evaluation_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GetPrincipalDashboardAcademicSummaryResponse = exports.PrincipalDashboardLowStudentAverage = exports.PrincipalDashboardLowestMark = exports.PrincipalDashboardLowMarkCourse = exports.PrincipalDashboardGradeDistributionBucket = exports.GetPrincipalDashboardAcademicSummaryRequest = exports.ExportMarkbookExcelResponse = exports.ExportMarkbookExcelRequest = exports.StudentCourseMarkOverview = exports.GetStudentCoursesMarkOverviewResponse = exports.GetStudentCoursesMarkOverviewRequest = exports.StudentCoursePerformance = exports.GetStudentCoursePerformanceRequest = exports.GetStudentsCoursePerformanceResponse = exports.GetStudentsCoursePerformanceRequest = exports.GetCourseDetailedMarkCategoriesAndEvaluationsRequest = exports.DetailedMarkCategoriesAndEvaluationsResponse = exports.GetCourseMarkCategoriesRequest = exports.DeleteMarkCategoryRequest = exports.UpdateMarkCategoryRequest = exports.CreateMarkCategoryRequest = exports.UpdateEvaluationMarksRequest = exports.StudentMarkUpdate = exports.GetEvaluationEntriesFillCountsResponse = exports.EvaluationEntryFillCount = exports.GetEvaluationEntriesFillCountsRequest = exports.GetStudentCourseEvaluationEntriesRequest = exports.GetEvaluationEntriesResponse = exports.GetEvaluationEntriesRequest = exports.UnpublishEvaluationRequest = exports.PublishEvaluationRequest = exports.GetCourseEvaluationsResponse = exports.GetCourseDetailedEvaluationsResponse = exports.DeleteEvaluationRequest = exports.UpdateEvaluationRequest = exports.CreateEvaluationRequest = exports.PrincipalDashboardGradeBucket = exports.protobufPackage = void 0;
+exports.GetPrincipalDashboardAcademicSummaryResponse = exports.PrincipalDashboardLowStudentAverage = exports.PrincipalDashboardLowestMark = exports.PrincipalDashboardLowMarkCourse = exports.PrincipalDashboardGradeDistributionBucket = exports.GetPrincipalDashboardAcademicSummaryRequest = exports.ExportMarkbookExcelResponse = exports.ExportMarkbookExcelRequest = exports.StudentCourseMarkOverview = exports.GetStudentCoursesMarkOverviewResponse = exports.GetStudentCoursesMarkOverviewRequest = exports.StudentCoursePerformance = exports.GetStudentCoursePerformanceRequest = exports.CourseFinalMark = exports.GetCourseFinalMarksResponse = exports.GetStudentsCoursePerformanceResponse = exports.GetStudentsCoursePerformanceRequest = exports.GetCourseDetailedMarkCategoriesAndEvaluationsRequest = exports.DetailedMarkCategoriesAndEvaluationsResponse = exports.GetCourseMarkCategoriesRequest = exports.DeleteMarkCategoryRequest = exports.UpdateMarkCategoryRequest = exports.CreateMarkCategoryRequest = exports.UpdateEvaluationMarksRequest = exports.StudentMarkUpdate = exports.GetEvaluationEntriesFillCountsResponse = exports.EvaluationEntryFillCount = exports.GetEvaluationEntriesFillCountsRequest = exports.GetStudentCourseEvaluationEntriesRequest = exports.GetEvaluationEntriesResponse = exports.GetEvaluationEntriesRequest = exports.UnpublishEvaluationRequest = exports.PublishEvaluationRequest = exports.GetCourseEvaluationsResponse = exports.GetCourseDetailedEvaluationsResponse = exports.DeleteEvaluationRequest = exports.UpdateEvaluationRequest = exports.CreateEvaluationRequest = exports.PrincipalDashboardGradeBucket = exports.protobufPackage = void 0;
 exports.principalDashboardGradeBucketFromJSON = principalDashboardGradeBucketFromJSON;
 exports.principalDashboardGradeBucketToJSON = principalDashboardGradeBucketToJSON;
 exports.principalDashboardGradeBucketToNumber = principalDashboardGradeBucketToNumber;
@@ -1878,6 +1878,156 @@ exports.GetStudentsCoursePerformanceResponse = {
     fromPartial(object) {
         const message = createBaseGetStudentsCoursePerformanceResponse();
         message.student_performanes = object.student_performanes?.map((e) => exports.StudentCoursePerformance.fromPartial(e)) || [];
+        return message;
+    },
+};
+function createBaseGetCourseFinalMarksResponse() {
+    return { marks: [] };
+}
+exports.GetCourseFinalMarksResponse = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        for (const v of message.marks) {
+            exports.CourseFinalMark.encode(v, writer.uint32(10).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseGetCourseFinalMarksResponse();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.marks.push(exports.CourseFinalMark.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            marks: globalThis.Array.isArray(object?.marks) ? object.marks.map((e) => exports.CourseFinalMark.fromJSON(e)) : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.marks?.length) {
+            obj.marks = message.marks.map((e) => exports.CourseFinalMark.toJSON(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.GetCourseFinalMarksResponse.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseGetCourseFinalMarksResponse();
+        message.marks = object.marks?.map((e) => exports.CourseFinalMark.fromPartial(e)) || [];
+        return message;
+    },
+};
+function createBaseCourseFinalMark() {
+    return { student_id: undefined, student_name: undefined, final_mark: undefined, maximum_potential_mark: undefined };
+}
+exports.CourseFinalMark = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.student_id !== undefined) {
+            object_id_1.ObjectId.encode(message.student_id, writer.uint32(10).fork()).join();
+        }
+        if (message.student_name !== undefined) {
+            writer.uint32(18).string(message.student_name);
+        }
+        if (message.final_mark !== undefined) {
+            writer.uint32(25).double(message.final_mark);
+        }
+        if (message.maximum_potential_mark !== undefined) {
+            writer.uint32(33).double(message.maximum_potential_mark);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseCourseFinalMark();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.student_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.student_name = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 25) {
+                        break;
+                    }
+                    message.final_mark = reader.double();
+                    continue;
+                case 4:
+                    if (tag !== 33) {
+                        break;
+                    }
+                    message.maximum_potential_mark = reader.double();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            student_id: isSet(object.studentId) ? object_id_1.ObjectId.fromJSON(object.studentId) : undefined,
+            student_name: isSet(object.studentName) ? globalThis.String(object.studentName) : undefined,
+            final_mark: isSet(object.finalMark) ? globalThis.Number(object.finalMark) : undefined,
+            maximum_potential_mark: isSet(object.maximumPotentialMark)
+                ? globalThis.Number(object.maximumPotentialMark)
+                : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.student_id !== undefined) {
+            obj.studentId = object_id_1.ObjectId.toJSON(message.student_id);
+        }
+        if (message.student_name !== undefined) {
+            obj.studentName = message.student_name;
+        }
+        if (message.final_mark !== undefined) {
+            obj.finalMark = message.final_mark;
+        }
+        if (message.maximum_potential_mark !== undefined) {
+            obj.maximumPotentialMark = message.maximum_potential_mark;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.CourseFinalMark.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseCourseFinalMark();
+        message.student_id = (object.student_id !== undefined && object.student_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.student_id)
+            : undefined;
+        message.student_name = object.student_name ?? undefined;
+        message.final_mark = object.final_mark ?? undefined;
+        message.maximum_potential_mark = object.maximum_potential_mark ?? undefined;
         return message;
     },
 };

@@ -237,6 +237,17 @@ export interface GetStudentsCoursePerformanceResponse {
   student_performanes: StudentCoursePerformance[];
 }
 
+export interface GetCourseFinalMarksResponse {
+  marks: CourseFinalMark[];
+}
+
+export interface CourseFinalMark {
+  student_id: ObjectId | undefined;
+  student_name?: string | undefined;
+  final_mark?: number | undefined;
+  maximum_potential_mark?: number | undefined;
+}
+
 export interface GetStudentCoursePerformanceRequest {
   context: RequestContext | undefined;
   student_id: ObjectId | undefined;
@@ -2378,6 +2389,173 @@ export const GetStudentsCoursePerformanceResponse: MessageFns<GetStudentsCourseP
   ): GetStudentsCoursePerformanceResponse {
     const message = createBaseGetStudentsCoursePerformanceResponse();
     message.student_performanes = object.student_performanes?.map((e) => StudentCoursePerformance.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseGetCourseFinalMarksResponse(): GetCourseFinalMarksResponse {
+  return { marks: [] };
+}
+
+export const GetCourseFinalMarksResponse: MessageFns<GetCourseFinalMarksResponse> = {
+  encode(message: GetCourseFinalMarksResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.marks) {
+      CourseFinalMark.encode(v!, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetCourseFinalMarksResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetCourseFinalMarksResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.marks.push(CourseFinalMark.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetCourseFinalMarksResponse {
+    return {
+      marks: globalThis.Array.isArray(object?.marks) ? object.marks.map((e: any) => CourseFinalMark.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: GetCourseFinalMarksResponse): unknown {
+    const obj: any = {};
+    if (message.marks?.length) {
+      obj.marks = message.marks.map((e) => CourseFinalMark.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetCourseFinalMarksResponse>, I>>(base?: I): GetCourseFinalMarksResponse {
+    return GetCourseFinalMarksResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetCourseFinalMarksResponse>, I>>(object: I): GetCourseFinalMarksResponse {
+    const message = createBaseGetCourseFinalMarksResponse();
+    message.marks = object.marks?.map((e) => CourseFinalMark.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseCourseFinalMark(): CourseFinalMark {
+  return { student_id: undefined, student_name: undefined, final_mark: undefined, maximum_potential_mark: undefined };
+}
+
+export const CourseFinalMark: MessageFns<CourseFinalMark> = {
+  encode(message: CourseFinalMark, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.student_id !== undefined) {
+      ObjectId.encode(message.student_id, writer.uint32(10).fork()).join();
+    }
+    if (message.student_name !== undefined) {
+      writer.uint32(18).string(message.student_name);
+    }
+    if (message.final_mark !== undefined) {
+      writer.uint32(25).double(message.final_mark);
+    }
+    if (message.maximum_potential_mark !== undefined) {
+      writer.uint32(33).double(message.maximum_potential_mark);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CourseFinalMark {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCourseFinalMark();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.student_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.student_name = reader.string();
+          continue;
+        case 3:
+          if (tag !== 25) {
+            break;
+          }
+
+          message.final_mark = reader.double();
+          continue;
+        case 4:
+          if (tag !== 33) {
+            break;
+          }
+
+          message.maximum_potential_mark = reader.double();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CourseFinalMark {
+    return {
+      student_id: isSet(object.studentId) ? ObjectId.fromJSON(object.studentId) : undefined,
+      student_name: isSet(object.studentName) ? globalThis.String(object.studentName) : undefined,
+      final_mark: isSet(object.finalMark) ? globalThis.Number(object.finalMark) : undefined,
+      maximum_potential_mark: isSet(object.maximumPotentialMark)
+        ? globalThis.Number(object.maximumPotentialMark)
+        : undefined,
+    };
+  },
+
+  toJSON(message: CourseFinalMark): unknown {
+    const obj: any = {};
+    if (message.student_id !== undefined) {
+      obj.studentId = ObjectId.toJSON(message.student_id);
+    }
+    if (message.student_name !== undefined) {
+      obj.studentName = message.student_name;
+    }
+    if (message.final_mark !== undefined) {
+      obj.finalMark = message.final_mark;
+    }
+    if (message.maximum_potential_mark !== undefined) {
+      obj.maximumPotentialMark = message.maximum_potential_mark;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CourseFinalMark>, I>>(base?: I): CourseFinalMark {
+    return CourseFinalMark.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CourseFinalMark>, I>>(object: I): CourseFinalMark {
+    const message = createBaseCourseFinalMark();
+    message.student_id = (object.student_id !== undefined && object.student_id !== null)
+      ? ObjectId.fromPartial(object.student_id)
+      : undefined;
+    message.student_name = object.student_name ?? undefined;
+    message.final_mark = object.final_mark ?? undefined;
+    message.maximum_potential_mark = object.maximum_potential_mark ?? undefined;
     return message;
   },
 };

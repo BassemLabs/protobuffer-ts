@@ -136,6 +136,15 @@ export interface GetStudentsCoursePerformanceRequest {
 export interface GetStudentsCoursePerformanceResponse {
     student_performanes: StudentCoursePerformance[];
 }
+export interface GetCourseFinalMarksResponse {
+    marks: CourseFinalMark[];
+}
+export interface CourseFinalMark {
+    student_id: ObjectId | undefined;
+    student_name?: string | undefined;
+    final_mark?: number | undefined;
+    maximum_potential_mark?: number | undefined;
+}
 export interface GetStudentCoursePerformanceRequest {
     context: RequestContext | undefined;
     student_id: ObjectId | undefined;
@@ -251,6 +260,8 @@ export declare const DetailedMarkCategoriesAndEvaluationsResponse: MessageFns<De
 export declare const GetCourseDetailedMarkCategoriesAndEvaluationsRequest: MessageFns<GetCourseDetailedMarkCategoriesAndEvaluationsRequest>;
 export declare const GetStudentsCoursePerformanceRequest: MessageFns<GetStudentsCoursePerformanceRequest>;
 export declare const GetStudentsCoursePerformanceResponse: MessageFns<GetStudentsCoursePerformanceResponse>;
+export declare const GetCourseFinalMarksResponse: MessageFns<GetCourseFinalMarksResponse>;
+export declare const CourseFinalMark: MessageFns<CourseFinalMark>;
 export declare const GetStudentCoursePerformanceRequest: MessageFns<GetStudentCoursePerformanceRequest>;
 export declare const StudentCoursePerformance: MessageFns<StudentCoursePerformance>;
 export declare const GetStudentCoursesMarkOverviewRequest: MessageFns<GetStudentCoursesMarkOverviewRequest>;
