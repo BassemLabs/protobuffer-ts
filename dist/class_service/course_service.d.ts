@@ -109,6 +109,12 @@ export interface GetRecipientClassMembershipsResponse {
     courses: RecipientClassMembership[];
     homerooms: RecipientClassMembership[];
 }
+export interface GetTeacherOwnedStudentsRequest {
+    /** Organization root only. */
+    context: RequestContext | undefined;
+    teacher_id: ObjectId | undefined;
+    student_ids: ObjectId[];
+}
 export interface GetTeacherStudentScopeRequest {
     context: RequestContext | undefined;
     teacher_id: ObjectId | undefined;
@@ -298,6 +304,7 @@ export declare const GetStudentsLoginMembershipsResponse: MessageFns<GetStudents
 export declare const GetRecipientClassMembershipsRequest: MessageFns<GetRecipientClassMembershipsRequest>;
 export declare const RecipientClassMembership: MessageFns<RecipientClassMembership>;
 export declare const GetRecipientClassMembershipsResponse: MessageFns<GetRecipientClassMembershipsResponse>;
+export declare const GetTeacherOwnedStudentsRequest: MessageFns<GetTeacherOwnedStudentsRequest>;
 export declare const GetTeacherStudentScopeRequest: MessageFns<GetTeacherStudentScopeRequest>;
 export declare const GetTeacherStudentScopeResponse: MessageFns<GetTeacherStudentScopeResponse>;
 export declare const GetStudentProfileClassScopeRequest: MessageFns<GetStudentProfileClassScopeRequest>;

@@ -196,6 +196,32 @@ export interface HomeroomEntryStatus {
     expected_count?: number | undefined;
     marked_count?: number | undefined;
 }
+export interface GetAttendanceRosterRequest {
+    context: RequestContext | undefined;
+    class_id: ObjectId | undefined;
+    date?: string | undefined;
+    period_number?: number | undefined;
+    include_id_number?: boolean | undefined;
+}
+export interface AttendanceRosterStudent {
+    id: ObjectId | undefined;
+    first_name?: string | undefined;
+    last_name?: string | undefined;
+    is_birthday?: boolean | undefined;
+    id_number?: string | undefined;
+}
+export interface AttendanceRosterEntry {
+    student: AttendanceRosterStudent | undefined;
+    attendance_entry: Attendance | undefined;
+}
+export interface AttendanceRoster {
+    class_id: ObjectId | undefined;
+    class_name?: string | undefined;
+    semester_start_date: Date | undefined;
+    semester_end_date: Date | undefined;
+    is_school_day?: boolean | undefined;
+    entries: AttendanceRosterEntry[];
+}
 export interface GetHomeroomAttendanceDetailsRequest {
     context: RequestContext | undefined;
     homeroom_id: ObjectId | undefined;
@@ -401,6 +427,10 @@ export declare const CourseEntryStatus: MessageFns<CourseEntryStatus>;
 export declare const GetHomeroomsAttendanceOverviewRequest: MessageFns<GetHomeroomsAttendanceOverviewRequest>;
 export declare const GetHomeroomsAttendanceOverviewResponse: MessageFns<GetHomeroomsAttendanceOverviewResponse>;
 export declare const HomeroomEntryStatus: MessageFns<HomeroomEntryStatus>;
+export declare const GetAttendanceRosterRequest: MessageFns<GetAttendanceRosterRequest>;
+export declare const AttendanceRosterStudent: MessageFns<AttendanceRosterStudent>;
+export declare const AttendanceRosterEntry: MessageFns<AttendanceRosterEntry>;
+export declare const AttendanceRoster: MessageFns<AttendanceRoster>;
 export declare const GetHomeroomAttendanceDetailsRequest: MessageFns<GetHomeroomAttendanceDetailsRequest>;
 export declare const GetHomeroomAttendanceDetailsResponse: MessageFns<GetHomeroomAttendanceDetailsResponse>;
 export declare const GetSingleStudentHomeroomAttendanceEntryRequest: MessageFns<GetSingleStudentHomeroomAttendanceEntryRequest>;

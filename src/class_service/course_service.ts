@@ -190,6 +190,13 @@ export interface GetRecipientClassMembershipsResponse {
   homerooms: RecipientClassMembership[];
 }
 
+export interface GetTeacherOwnedStudentsRequest {
+  /** Organization root only. */
+  context: RequestContext | undefined;
+  teacher_id: ObjectId | undefined;
+  student_ids: ObjectId[];
+}
+
 export interface GetTeacherStudentScopeRequest {
   context: RequestContext | undefined;
   teacher_id: ObjectId | undefined;
@@ -1948,6 +1955,103 @@ export const GetRecipientClassMembershipsResponse: MessageFns<GetRecipientClassM
     const message = createBaseGetRecipientClassMembershipsResponse();
     message.courses = object.courses?.map((e) => RecipientClassMembership.fromPartial(e)) || [];
     message.homerooms = object.homerooms?.map((e) => RecipientClassMembership.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseGetTeacherOwnedStudentsRequest(): GetTeacherOwnedStudentsRequest {
+  return { context: undefined, teacher_id: undefined, student_ids: [] };
+}
+
+export const GetTeacherOwnedStudentsRequest: MessageFns<GetTeacherOwnedStudentsRequest> = {
+  encode(message: GetTeacherOwnedStudentsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.teacher_id !== undefined) {
+      ObjectId.encode(message.teacher_id, writer.uint32(18).fork()).join();
+    }
+    for (const v of message.student_ids) {
+      ObjectId.encode(v!, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetTeacherOwnedStudentsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetTeacherOwnedStudentsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.teacher_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.student_ids.push(ObjectId.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetTeacherOwnedStudentsRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      teacher_id: isSet(object.teacherId) ? ObjectId.fromJSON(object.teacherId) : undefined,
+      student_ids: globalThis.Array.isArray(object?.studentIds)
+        ? object.studentIds.map((e: any) => ObjectId.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GetTeacherOwnedStudentsRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.teacher_id !== undefined) {
+      obj.teacherId = ObjectId.toJSON(message.teacher_id);
+    }
+    if (message.student_ids?.length) {
+      obj.studentIds = message.student_ids.map((e) => ObjectId.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetTeacherOwnedStudentsRequest>, I>>(base?: I): GetTeacherOwnedStudentsRequest {
+    return GetTeacherOwnedStudentsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetTeacherOwnedStudentsRequest>, I>>(
+    object: I,
+  ): GetTeacherOwnedStudentsRequest {
+    const message = createBaseGetTeacherOwnedStudentsRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.teacher_id = (object.teacher_id !== undefined && object.teacher_id !== null)
+      ? ObjectId.fromPartial(object.teacher_id)
+      : undefined;
+    message.student_ids = object.student_ids?.map((e) => ObjectId.fromPartial(e)) || [];
     return message;
   },
 };

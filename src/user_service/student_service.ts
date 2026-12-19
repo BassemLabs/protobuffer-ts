@@ -385,6 +385,29 @@ export interface GetStudentsByIdsWithSchoolYearRequest {
   school_year_id: ObjectId | undefined;
 }
 
+export interface GetAttendanceStudentsRequest {
+  context: RequestContext | undefined;
+  student_ids: ObjectId[];
+  school_year_id:
+    | ObjectId
+    | undefined;
+  /** Attendance day in YYYY-MM-DD format. */
+  date?: string | undefined;
+  include_id_number?: boolean | undefined;
+}
+
+export interface AttendanceStudent {
+  id: ObjectId | undefined;
+  first_name?: string | undefined;
+  last_name?: string | undefined;
+  is_birthday?: boolean | undefined;
+  id_number?: string | undefined;
+}
+
+export interface GetAttendanceStudentsResponse {
+  students: AttendanceStudent[];
+}
+
 export interface GetStudentsByIdsWithSchoolYearResponse {
   students: SchoolYearStudent[];
 }
@@ -5634,6 +5657,319 @@ export const GetStudentsByIdsWithSchoolYearRequest: MessageFns<GetStudentsByIdsW
     message.school_year_id = (object.school_year_id !== undefined && object.school_year_id !== null)
       ? ObjectId.fromPartial(object.school_year_id)
       : undefined;
+    return message;
+  },
+};
+
+function createBaseGetAttendanceStudentsRequest(): GetAttendanceStudentsRequest {
+  return {
+    context: undefined,
+    student_ids: [],
+    school_year_id: undefined,
+    date: undefined,
+    include_id_number: undefined,
+  };
+}
+
+export const GetAttendanceStudentsRequest: MessageFns<GetAttendanceStudentsRequest> = {
+  encode(message: GetAttendanceStudentsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    for (const v of message.student_ids) {
+      ObjectId.encode(v!, writer.uint32(18).fork()).join();
+    }
+    if (message.school_year_id !== undefined) {
+      ObjectId.encode(message.school_year_id, writer.uint32(26).fork()).join();
+    }
+    if (message.date !== undefined) {
+      writer.uint32(34).string(message.date);
+    }
+    if (message.include_id_number !== undefined) {
+      writer.uint32(40).bool(message.include_id_number);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetAttendanceStudentsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetAttendanceStudentsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.student_ids.push(ObjectId.decode(reader, reader.uint32()));
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.school_year_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.date = reader.string();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.include_id_number = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetAttendanceStudentsRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      student_ids: globalThis.Array.isArray(object?.studentIds)
+        ? object.studentIds.map((e: any) => ObjectId.fromJSON(e))
+        : [],
+      school_year_id: isSet(object.schoolYearId) ? ObjectId.fromJSON(object.schoolYearId) : undefined,
+      date: isSet(object.date) ? globalThis.String(object.date) : undefined,
+      include_id_number: isSet(object.includeIdNumber) ? globalThis.Boolean(object.includeIdNumber) : undefined,
+    };
+  },
+
+  toJSON(message: GetAttendanceStudentsRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.student_ids?.length) {
+      obj.studentIds = message.student_ids.map((e) => ObjectId.toJSON(e));
+    }
+    if (message.school_year_id !== undefined) {
+      obj.schoolYearId = ObjectId.toJSON(message.school_year_id);
+    }
+    if (message.date !== undefined) {
+      obj.date = message.date;
+    }
+    if (message.include_id_number !== undefined) {
+      obj.includeIdNumber = message.include_id_number;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetAttendanceStudentsRequest>, I>>(base?: I): GetAttendanceStudentsRequest {
+    return GetAttendanceStudentsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetAttendanceStudentsRequest>, I>>(object: I): GetAttendanceStudentsRequest {
+    const message = createBaseGetAttendanceStudentsRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.student_ids = object.student_ids?.map((e) => ObjectId.fromPartial(e)) || [];
+    message.school_year_id = (object.school_year_id !== undefined && object.school_year_id !== null)
+      ? ObjectId.fromPartial(object.school_year_id)
+      : undefined;
+    message.date = object.date ?? undefined;
+    message.include_id_number = object.include_id_number ?? undefined;
+    return message;
+  },
+};
+
+function createBaseAttendanceStudent(): AttendanceStudent {
+  return { id: undefined, first_name: undefined, last_name: undefined, is_birthday: undefined, id_number: undefined };
+}
+
+export const AttendanceStudent: MessageFns<AttendanceStudent> = {
+  encode(message: AttendanceStudent, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== undefined) {
+      ObjectId.encode(message.id, writer.uint32(10).fork()).join();
+    }
+    if (message.first_name !== undefined) {
+      writer.uint32(18).string(message.first_name);
+    }
+    if (message.last_name !== undefined) {
+      writer.uint32(26).string(message.last_name);
+    }
+    if (message.is_birthday !== undefined) {
+      writer.uint32(32).bool(message.is_birthday);
+    }
+    if (message.id_number !== undefined) {
+      writer.uint32(42).string(message.id_number);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): AttendanceStudent {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseAttendanceStudent();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.first_name = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.last_name = reader.string();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.is_birthday = reader.bool();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.id_number = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): AttendanceStudent {
+    return {
+      id: isSet(object.id) ? ObjectId.fromJSON(object.id) : undefined,
+      first_name: isSet(object.firstName) ? globalThis.String(object.firstName) : undefined,
+      last_name: isSet(object.lastName) ? globalThis.String(object.lastName) : undefined,
+      is_birthday: isSet(object.isBirthday) ? globalThis.Boolean(object.isBirthday) : undefined,
+      id_number: isSet(object.idNumber) ? globalThis.String(object.idNumber) : undefined,
+    };
+  },
+
+  toJSON(message: AttendanceStudent): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = ObjectId.toJSON(message.id);
+    }
+    if (message.first_name !== undefined) {
+      obj.firstName = message.first_name;
+    }
+    if (message.last_name !== undefined) {
+      obj.lastName = message.last_name;
+    }
+    if (message.is_birthday !== undefined) {
+      obj.isBirthday = message.is_birthday;
+    }
+    if (message.id_number !== undefined) {
+      obj.idNumber = message.id_number;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<AttendanceStudent>, I>>(base?: I): AttendanceStudent {
+    return AttendanceStudent.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<AttendanceStudent>, I>>(object: I): AttendanceStudent {
+    const message = createBaseAttendanceStudent();
+    message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
+    message.first_name = object.first_name ?? undefined;
+    message.last_name = object.last_name ?? undefined;
+    message.is_birthday = object.is_birthday ?? undefined;
+    message.id_number = object.id_number ?? undefined;
+    return message;
+  },
+};
+
+function createBaseGetAttendanceStudentsResponse(): GetAttendanceStudentsResponse {
+  return { students: [] };
+}
+
+export const GetAttendanceStudentsResponse: MessageFns<GetAttendanceStudentsResponse> = {
+  encode(message: GetAttendanceStudentsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.students) {
+      AttendanceStudent.encode(v!, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetAttendanceStudentsResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetAttendanceStudentsResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.students.push(AttendanceStudent.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetAttendanceStudentsResponse {
+    return {
+      students: globalThis.Array.isArray(object?.students)
+        ? object.students.map((e: any) => AttendanceStudent.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GetAttendanceStudentsResponse): unknown {
+    const obj: any = {};
+    if (message.students?.length) {
+      obj.students = message.students.map((e) => AttendanceStudent.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetAttendanceStudentsResponse>, I>>(base?: I): GetAttendanceStudentsResponse {
+    return GetAttendanceStudentsResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetAttendanceStudentsResponse>, I>>(
+    object: I,
+  ): GetAttendanceStudentsResponse {
+    const message = createBaseGetAttendanceStudentsResponse();
+    message.students = object.students?.map((e) => AttendanceStudent.fromPartial(e)) || [];
     return message;
   },
 };

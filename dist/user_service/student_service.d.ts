@@ -287,6 +287,24 @@ export interface GetStudentsByIdsWithSchoolYearRequest {
     student_ids: ObjectId[];
     school_year_id: ObjectId | undefined;
 }
+export interface GetAttendanceStudentsRequest {
+    context: RequestContext | undefined;
+    student_ids: ObjectId[];
+    school_year_id: ObjectId | undefined;
+    /** Attendance day in YYYY-MM-DD format. */
+    date?: string | undefined;
+    include_id_number?: boolean | undefined;
+}
+export interface AttendanceStudent {
+    id: ObjectId | undefined;
+    first_name?: string | undefined;
+    last_name?: string | undefined;
+    is_birthday?: boolean | undefined;
+    id_number?: string | undefined;
+}
+export interface GetAttendanceStudentsResponse {
+    students: AttendanceStudent[];
+}
 export interface GetStudentsByIdsWithSchoolYearResponse {
     students: SchoolYearStudent[];
 }
@@ -433,6 +451,9 @@ export declare const GetStudentsListWithFiltersResponse: MessageFns<GetStudentsL
 export declare const GetCourseOrHomeroomStudentsRequest: MessageFns<GetCourseOrHomeroomStudentsRequest>;
 export declare const GetCourseOrHomeroomStudentsResponse: MessageFns<GetCourseOrHomeroomStudentsResponse>;
 export declare const GetStudentsByIdsWithSchoolYearRequest: MessageFns<GetStudentsByIdsWithSchoolYearRequest>;
+export declare const GetAttendanceStudentsRequest: MessageFns<GetAttendanceStudentsRequest>;
+export declare const AttendanceStudent: MessageFns<AttendanceStudent>;
+export declare const GetAttendanceStudentsResponse: MessageFns<GetAttendanceStudentsResponse>;
 export declare const GetStudentsByIdsWithSchoolYearResponse: MessageFns<GetStudentsByIdsWithSchoolYearResponse>;
 export declare const GetStudentsByIdsRequest: MessageFns<GetStudentsByIdsRequest>;
 export declare const GetStudentsByIdsResponse: MessageFns<GetStudentsByIdsResponse>;

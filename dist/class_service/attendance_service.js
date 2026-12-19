@@ -5,8 +5,8 @@
 //   protoc               unknown
 // source: class_service/attendance_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ReplyToAbsenceRequestInput = exports.GetAbsenceRequestInput = exports.AbsenceRequestsPage = exports.ListAbsenceRequestsInput = exports.SubmitAbsenceRequestInput = exports.AbsenceRequest = exports.AbsenceRequestAttendanceDay = exports.AbsenceRequestEvent = exports.AbsenceRequestFileContent = exports.AbsenceRequestFile = exports.AbsenceRequestUpload = exports.GetSingleStudentCourseAttendanceEntryResponse = exports.GetSingleStudentCourseAttendanceEntryRequest = exports.GetCourseAttendanceDetailsResponse = exports.GetCourseAttendanceDetailsRequest = exports.GetAttendanceCsvDataResponse = exports.GetAttendanceCsvDataRequest = exports.AttendanceDateMapEntry = exports.GetAttendanceDateMapResponse = exports.GetAttendanceDateMapRequest = exports.GetSingleStudentHomeroomAttendanceEntryResponse = exports.GetSingleStudentHomeroomAttendanceEntryRequest = exports.GetHomeroomAttendanceDetailsResponse = exports.GetHomeroomAttendanceDetailsRequest = exports.HomeroomEntryStatus = exports.GetHomeroomsAttendanceOverviewResponse = exports.GetHomeroomsAttendanceOverviewRequest = exports.CourseEntryStatus = exports.GetCoursesAttendanceOverviewResponse = exports.GetCoursesAttendanceOverviewRequest = exports.StudentsAttendanceCountsResponse = exports.StudentAttendanceCounts = exports.AttendanceCounts = exports.UpdateExcuseStudentRequest = exports.UpdateReasonRequest = exports.UpdateTimeRequest = exports.UpdateStatusRequest = exports.GetStudentsEntriesCountRequest = exports.GetStudentEntriesRequest = exports.AttendanceResponse = exports.GetPrincipalDashboardAttendanceSummaryResponse = exports.PrincipalDashboardChronicAbsentee = exports.PrincipalDashboardAttendanceTodayRow = exports.PrincipalDashboardAttendanceTrendPoint = exports.GetPrincipalDashboardAttendanceSummaryRequest = exports.AbsenceRequestStatus = exports.AttendanceCompletionStatus = exports.TimeType = exports.PrincipalDashboardAttendanceScopeType = exports.protobufPackage = void 0;
-exports.GetAttendanceScopeAvailabilityResponse = exports.GetAttendanceScopeAvailabilityRequest = exports.GetHomeroomsAttendanceSummaryResponse = exports.GetCoursesAttendanceSummaryResponse = exports.DownloadAbsenceRequestFileInput = exports.ReviewAbsenceRequestInput = void 0;
+exports.SubmitAbsenceRequestInput = exports.AbsenceRequest = exports.AbsenceRequestAttendanceDay = exports.AbsenceRequestEvent = exports.AbsenceRequestFileContent = exports.AbsenceRequestFile = exports.AbsenceRequestUpload = exports.GetSingleStudentCourseAttendanceEntryResponse = exports.GetSingleStudentCourseAttendanceEntryRequest = exports.GetCourseAttendanceDetailsResponse = exports.GetCourseAttendanceDetailsRequest = exports.GetAttendanceCsvDataResponse = exports.GetAttendanceCsvDataRequest = exports.AttendanceDateMapEntry = exports.GetAttendanceDateMapResponse = exports.GetAttendanceDateMapRequest = exports.GetSingleStudentHomeroomAttendanceEntryResponse = exports.GetSingleStudentHomeroomAttendanceEntryRequest = exports.GetHomeroomAttendanceDetailsResponse = exports.GetHomeroomAttendanceDetailsRequest = exports.AttendanceRoster = exports.AttendanceRosterEntry = exports.AttendanceRosterStudent = exports.GetAttendanceRosterRequest = exports.HomeroomEntryStatus = exports.GetHomeroomsAttendanceOverviewResponse = exports.GetHomeroomsAttendanceOverviewRequest = exports.CourseEntryStatus = exports.GetCoursesAttendanceOverviewResponse = exports.GetCoursesAttendanceOverviewRequest = exports.StudentsAttendanceCountsResponse = exports.StudentAttendanceCounts = exports.AttendanceCounts = exports.UpdateExcuseStudentRequest = exports.UpdateReasonRequest = exports.UpdateTimeRequest = exports.UpdateStatusRequest = exports.GetStudentsEntriesCountRequest = exports.GetStudentEntriesRequest = exports.AttendanceResponse = exports.GetPrincipalDashboardAttendanceSummaryResponse = exports.PrincipalDashboardChronicAbsentee = exports.PrincipalDashboardAttendanceTodayRow = exports.PrincipalDashboardAttendanceTrendPoint = exports.GetPrincipalDashboardAttendanceSummaryRequest = exports.AbsenceRequestStatus = exports.AttendanceCompletionStatus = exports.TimeType = exports.PrincipalDashboardAttendanceScopeType = exports.protobufPackage = void 0;
+exports.GetAttendanceScopeAvailabilityResponse = exports.GetAttendanceScopeAvailabilityRequest = exports.GetHomeroomsAttendanceSummaryResponse = exports.GetCoursesAttendanceSummaryResponse = exports.DownloadAbsenceRequestFileInput = exports.ReviewAbsenceRequestInput = exports.ReplyToAbsenceRequestInput = exports.GetAbsenceRequestInput = exports.AbsenceRequestsPage = exports.ListAbsenceRequestsInput = void 0;
 exports.principalDashboardAttendanceScopeTypeFromJSON = principalDashboardAttendanceScopeTypeFromJSON;
 exports.principalDashboardAttendanceScopeTypeToJSON = principalDashboardAttendanceScopeTypeToJSON;
 exports.principalDashboardAttendanceScopeTypeToNumber = principalDashboardAttendanceScopeTypeToNumber;
@@ -2438,6 +2438,435 @@ exports.HomeroomEntryStatus = {
         message.is_complete = object.is_complete ?? undefined;
         message.expected_count = object.expected_count ?? undefined;
         message.marked_count = object.marked_count ?? undefined;
+        return message;
+    },
+};
+function createBaseGetAttendanceRosterRequest() {
+    return {
+        context: undefined,
+        class_id: undefined,
+        date: undefined,
+        period_number: undefined,
+        include_id_number: undefined,
+    };
+}
+exports.GetAttendanceRosterRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.class_id !== undefined) {
+            object_id_1.ObjectId.encode(message.class_id, writer.uint32(18).fork()).join();
+        }
+        if (message.date !== undefined) {
+            writer.uint32(26).string(message.date);
+        }
+        if (message.period_number !== undefined) {
+            writer.uint32(32).uint32(message.period_number);
+        }
+        if (message.include_id_number !== undefined) {
+            writer.uint32(40).bool(message.include_id_number);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseGetAttendanceRosterRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.class_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.date = reader.string();
+                    continue;
+                case 4:
+                    if (tag !== 32) {
+                        break;
+                    }
+                    message.period_number = reader.uint32();
+                    continue;
+                case 5:
+                    if (tag !== 40) {
+                        break;
+                    }
+                    message.include_id_number = reader.bool();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            class_id: isSet(object.classId) ? object_id_1.ObjectId.fromJSON(object.classId) : undefined,
+            date: isSet(object.date) ? globalThis.String(object.date) : undefined,
+            period_number: isSet(object.periodNumber) ? globalThis.Number(object.periodNumber) : undefined,
+            include_id_number: isSet(object.includeIdNumber) ? globalThis.Boolean(object.includeIdNumber) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.class_id !== undefined) {
+            obj.classId = object_id_1.ObjectId.toJSON(message.class_id);
+        }
+        if (message.date !== undefined) {
+            obj.date = message.date;
+        }
+        if (message.period_number !== undefined) {
+            obj.periodNumber = Math.round(message.period_number);
+        }
+        if (message.include_id_number !== undefined) {
+            obj.includeIdNumber = message.include_id_number;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.GetAttendanceRosterRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseGetAttendanceRosterRequest();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.class_id = (object.class_id !== undefined && object.class_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.class_id)
+            : undefined;
+        message.date = object.date ?? undefined;
+        message.period_number = object.period_number ?? undefined;
+        message.include_id_number = object.include_id_number ?? undefined;
+        return message;
+    },
+};
+function createBaseAttendanceRosterStudent() {
+    return { id: undefined, first_name: undefined, last_name: undefined, is_birthday: undefined, id_number: undefined };
+}
+exports.AttendanceRosterStudent = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.id !== undefined) {
+            object_id_1.ObjectId.encode(message.id, writer.uint32(10).fork()).join();
+        }
+        if (message.first_name !== undefined) {
+            writer.uint32(18).string(message.first_name);
+        }
+        if (message.last_name !== undefined) {
+            writer.uint32(26).string(message.last_name);
+        }
+        if (message.is_birthday !== undefined) {
+            writer.uint32(32).bool(message.is_birthday);
+        }
+        if (message.id_number !== undefined) {
+            writer.uint32(42).string(message.id_number);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseAttendanceRosterStudent();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.first_name = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.last_name = reader.string();
+                    continue;
+                case 4:
+                    if (tag !== 32) {
+                        break;
+                    }
+                    message.is_birthday = reader.bool();
+                    continue;
+                case 5:
+                    if (tag !== 42) {
+                        break;
+                    }
+                    message.id_number = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            id: isSet(object.id) ? object_id_1.ObjectId.fromJSON(object.id) : undefined,
+            first_name: isSet(object.firstName) ? globalThis.String(object.firstName) : undefined,
+            last_name: isSet(object.lastName) ? globalThis.String(object.lastName) : undefined,
+            is_birthday: isSet(object.isBirthday) ? globalThis.Boolean(object.isBirthday) : undefined,
+            id_number: isSet(object.idNumber) ? globalThis.String(object.idNumber) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.id !== undefined) {
+            obj.id = object_id_1.ObjectId.toJSON(message.id);
+        }
+        if (message.first_name !== undefined) {
+            obj.firstName = message.first_name;
+        }
+        if (message.last_name !== undefined) {
+            obj.lastName = message.last_name;
+        }
+        if (message.is_birthday !== undefined) {
+            obj.isBirthday = message.is_birthday;
+        }
+        if (message.id_number !== undefined) {
+            obj.idNumber = message.id_number;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.AttendanceRosterStudent.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseAttendanceRosterStudent();
+        message.id = (object.id !== undefined && object.id !== null) ? object_id_1.ObjectId.fromPartial(object.id) : undefined;
+        message.first_name = object.first_name ?? undefined;
+        message.last_name = object.last_name ?? undefined;
+        message.is_birthday = object.is_birthday ?? undefined;
+        message.id_number = object.id_number ?? undefined;
+        return message;
+    },
+};
+function createBaseAttendanceRosterEntry() {
+    return { student: undefined, attendance_entry: undefined };
+}
+exports.AttendanceRosterEntry = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.student !== undefined) {
+            exports.AttendanceRosterStudent.encode(message.student, writer.uint32(10).fork()).join();
+        }
+        if (message.attendance_entry !== undefined) {
+            attendance_1.Attendance.encode(message.attendance_entry, writer.uint32(18).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseAttendanceRosterEntry();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.student = exports.AttendanceRosterStudent.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.attendance_entry = attendance_1.Attendance.decode(reader, reader.uint32());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            student: isSet(object.student) ? exports.AttendanceRosterStudent.fromJSON(object.student) : undefined,
+            attendance_entry: isSet(object.attendanceEntry) ? attendance_1.Attendance.fromJSON(object.attendanceEntry) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.student !== undefined) {
+            obj.student = exports.AttendanceRosterStudent.toJSON(message.student);
+        }
+        if (message.attendance_entry !== undefined) {
+            obj.attendanceEntry = attendance_1.Attendance.toJSON(message.attendance_entry);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.AttendanceRosterEntry.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseAttendanceRosterEntry();
+        message.student = (object.student !== undefined && object.student !== null)
+            ? exports.AttendanceRosterStudent.fromPartial(object.student)
+            : undefined;
+        message.attendance_entry = (object.attendance_entry !== undefined && object.attendance_entry !== null)
+            ? attendance_1.Attendance.fromPartial(object.attendance_entry)
+            : undefined;
+        return message;
+    },
+};
+function createBaseAttendanceRoster() {
+    return {
+        class_id: undefined,
+        class_name: undefined,
+        semester_start_date: undefined,
+        semester_end_date: undefined,
+        is_school_day: undefined,
+        entries: [],
+    };
+}
+exports.AttendanceRoster = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.class_id !== undefined) {
+            object_id_1.ObjectId.encode(message.class_id, writer.uint32(10).fork()).join();
+        }
+        if (message.class_name !== undefined) {
+            writer.uint32(18).string(message.class_name);
+        }
+        if (message.semester_start_date !== undefined) {
+            timestamp_1.Timestamp.encode(toTimestamp(message.semester_start_date), writer.uint32(26).fork()).join();
+        }
+        if (message.semester_end_date !== undefined) {
+            timestamp_1.Timestamp.encode(toTimestamp(message.semester_end_date), writer.uint32(34).fork()).join();
+        }
+        if (message.is_school_day !== undefined) {
+            writer.uint32(40).bool(message.is_school_day);
+        }
+        for (const v of message.entries) {
+            exports.AttendanceRosterEntry.encode(v, writer.uint32(50).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseAttendanceRoster();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.class_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.class_name = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.semester_start_date = fromTimestamp(timestamp_1.Timestamp.decode(reader, reader.uint32()));
+                    continue;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.semester_end_date = fromTimestamp(timestamp_1.Timestamp.decode(reader, reader.uint32()));
+                    continue;
+                case 5:
+                    if (tag !== 40) {
+                        break;
+                    }
+                    message.is_school_day = reader.bool();
+                    continue;
+                case 6:
+                    if (tag !== 50) {
+                        break;
+                    }
+                    message.entries.push(exports.AttendanceRosterEntry.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            class_id: isSet(object.classId) ? object_id_1.ObjectId.fromJSON(object.classId) : undefined,
+            class_name: isSet(object.className) ? globalThis.String(object.className) : undefined,
+            semester_start_date: isSet(object.semesterStartDate) ? fromJsonTimestamp(object.semesterStartDate) : undefined,
+            semester_end_date: isSet(object.semesterEndDate) ? fromJsonTimestamp(object.semesterEndDate) : undefined,
+            is_school_day: isSet(object.isSchoolDay) ? globalThis.Boolean(object.isSchoolDay) : undefined,
+            entries: globalThis.Array.isArray(object?.entries)
+                ? object.entries.map((e) => exports.AttendanceRosterEntry.fromJSON(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.class_id !== undefined) {
+            obj.classId = object_id_1.ObjectId.toJSON(message.class_id);
+        }
+        if (message.class_name !== undefined) {
+            obj.className = message.class_name;
+        }
+        if (message.semester_start_date !== undefined) {
+            obj.semesterStartDate = message.semester_start_date.toISOString();
+        }
+        if (message.semester_end_date !== undefined) {
+            obj.semesterEndDate = message.semester_end_date.toISOString();
+        }
+        if (message.is_school_day !== undefined) {
+            obj.isSchoolDay = message.is_school_day;
+        }
+        if (message.entries?.length) {
+            obj.entries = message.entries.map((e) => exports.AttendanceRosterEntry.toJSON(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.AttendanceRoster.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseAttendanceRoster();
+        message.class_id = (object.class_id !== undefined && object.class_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.class_id)
+            : undefined;
+        message.class_name = object.class_name ?? undefined;
+        message.semester_start_date = object.semester_start_date ?? undefined;
+        message.semester_end_date = object.semester_end_date ?? undefined;
+        message.is_school_day = object.is_school_day ?? undefined;
+        message.entries = object.entries?.map((e) => exports.AttendanceRosterEntry.fromPartial(e)) || [];
         return message;
     },
 };
