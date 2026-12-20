@@ -24,11 +24,11 @@ export interface NewsletterVariant {
     /** Canonical PNG/JPEG data URI, at most 384 KiB decoded. */
     image_data_url?: string | undefined;
     image_alt?: string | undefined;
+    /** HTTPS article or video for this audience. */
+    link_url?: string | undefined;
 }
 export interface NewsletterContent {
     title?: string | undefined;
-    /** Absolute HTTPS article or video destination. */
-    link_url?: string | undefined;
     variants: NewsletterVariant[];
     audience?: NewsletterAudience | undefined;
 }

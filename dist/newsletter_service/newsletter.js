@@ -96,6 +96,7 @@ function createBaseNewsletterVariant() {
         body: undefined,
         image_data_url: undefined,
         image_alt: undefined,
+        link_url: undefined,
     };
 }
 exports.NewsletterVariant = {
@@ -114,6 +115,9 @@ exports.NewsletterVariant = {
         }
         if (message.image_alt !== undefined) {
             writer.uint32(42).string(message.image_alt);
+        }
+        if (message.link_url !== undefined) {
+            writer.uint32(50).string(message.link_url);
         }
         return writer;
     },
@@ -154,6 +158,12 @@ exports.NewsletterVariant = {
                     }
                     message.image_alt = reader.string();
                     continue;
+                case 6:
+                    if (tag !== 50) {
+                        break;
+                    }
+                    message.link_url = reader.string();
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -169,6 +179,7 @@ exports.NewsletterVariant = {
             body: isSet(object.body) ? globalThis.String(object.body) : undefined,
             image_data_url: isSet(object.imageDataUrl) ? globalThis.String(object.imageDataUrl) : undefined,
             image_alt: isSet(object.imageAlt) ? globalThis.String(object.imageAlt) : undefined,
+            link_url: isSet(object.linkUrl) ? globalThis.String(object.linkUrl) : undefined,
         };
     },
     toJSON(message) {
@@ -188,6 +199,9 @@ exports.NewsletterVariant = {
         if (message.image_alt !== undefined) {
             obj.imageAlt = message.image_alt;
         }
+        if (message.link_url !== undefined) {
+            obj.linkUrl = message.link_url;
+        }
         return obj;
     },
     create(base) {
@@ -200,19 +214,17 @@ exports.NewsletterVariant = {
         message.body = object.body ?? undefined;
         message.image_data_url = object.image_data_url ?? undefined;
         message.image_alt = object.image_alt ?? undefined;
+        message.link_url = object.link_url ?? undefined;
         return message;
     },
 };
 function createBaseNewsletterContent() {
-    return { title: undefined, link_url: undefined, variants: [], audience: undefined };
+    return { title: undefined, variants: [], audience: undefined };
 }
 exports.NewsletterContent = {
     encode(message, writer = new wire_1.BinaryWriter()) {
         if (message.title !== undefined) {
             writer.uint32(10).string(message.title);
-        }
-        if (message.link_url !== undefined) {
-            writer.uint32(18).string(message.link_url);
         }
         for (const v of message.variants) {
             exports.NewsletterVariant.encode(v, writer.uint32(26).fork()).join();
@@ -234,12 +246,6 @@ exports.NewsletterContent = {
                         break;
                     }
                     message.title = reader.string();
-                    continue;
-                case 2:
-                    if (tag !== 18) {
-                        break;
-                    }
-                    message.link_url = reader.string();
                     continue;
                 case 3:
                     if (tag !== 26) {
@@ -264,7 +270,6 @@ exports.NewsletterContent = {
     fromJSON(object) {
         return {
             title: isSet(object.title) ? globalThis.String(object.title) : undefined,
-            link_url: isSet(object.linkUrl) ? globalThis.String(object.linkUrl) : undefined,
             variants: globalThis.Array.isArray(object?.variants)
                 ? object.variants.map((e) => exports.NewsletterVariant.fromJSON(e))
                 : [],
@@ -275,9 +280,6 @@ exports.NewsletterContent = {
         const obj = {};
         if (message.title !== undefined) {
             obj.title = message.title;
-        }
-        if (message.link_url !== undefined) {
-            obj.linkUrl = message.link_url;
         }
         if (message.variants?.length) {
             obj.variants = message.variants.map((e) => exports.NewsletterVariant.toJSON(e));
@@ -293,7 +295,6 @@ exports.NewsletterContent = {
     fromPartial(object) {
         const message = createBaseNewsletterContent();
         message.title = object.title ?? undefined;
-        message.link_url = object.link_url ?? undefined;
         message.variants = object.variants?.map((e) => exports.NewsletterVariant.fromPartial(e)) || [];
         message.audience = (object.audience !== undefined && object.audience !== null)
             ? exports.NewsletterAudience.fromPartial(object.audience)
