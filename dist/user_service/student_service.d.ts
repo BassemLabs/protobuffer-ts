@@ -1,6 +1,7 @@
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { SchoolYear } from "../organization_service/organization";
 import { InvoiceResponse } from "../payment_service/invoice";
+import { NotificationBodyFormat } from "../utils/notification_body_format";
 import { ObjectId } from "../utils/object_id";
 import { RequestContext } from "../utils/request_context";
 import { UserType } from "../utils/user_type";
@@ -61,6 +62,7 @@ export interface MoveAdmissionYearRequest {
     school_year: ObjectId | undefined;
     message?: string | undefined;
     send_parent_email?: boolean | undefined;
+    body_format?: NotificationBodyFormat | undefined;
 }
 export interface EnrollStudentWithMessageRequest {
     context: RequestContext | undefined;
@@ -69,6 +71,7 @@ export interface EnrollStudentWithMessageRequest {
     school_year: ObjectId | undefined;
     username?: string | undefined;
     send_parent_email?: boolean | undefined;
+    body_format?: NotificationBodyFormat | undefined;
 }
 export interface SuggestStudentEnrollUsernameRequest {
     context: RequestContext | undefined;
@@ -93,6 +96,7 @@ export interface WithdrawStudentWithMessageRequest {
     withdraw_message?: string | undefined;
     school_year: ObjectId | undefined;
     send_parent_email?: boolean | undefined;
+    body_format?: NotificationBodyFormat | undefined;
 }
 export interface ChangeStudentPasswordRequest {
     context: RequestContext | undefined;
@@ -109,6 +113,7 @@ export interface RejectStudentRequest {
     rejection_message?: string | undefined;
     school_year: ObjectId | undefined;
     send_parent_email?: boolean | undefined;
+    body_format?: NotificationBodyFormat | undefined;
 }
 export interface ApproveStudentRequest {
     context: RequestContext | undefined;
@@ -116,6 +121,7 @@ export interface ApproveStudentRequest {
     approval_message?: string | undefined;
     school_year: ObjectId | undefined;
     send_parent_email?: boolean | undefined;
+    body_format?: NotificationBodyFormat | undefined;
 }
 export interface ToInterviewRequest {
     context: RequestContext | undefined;
@@ -124,11 +130,13 @@ export interface ToInterviewRequest {
     interview_date: Date | undefined;
     school_year: ObjectId | undefined;
     send_parent_email?: boolean | undefined;
+    body_format?: NotificationBodyFormat | undefined;
 }
 export interface RequireFieldsChangesFromParentsRequest {
     context: RequestContext | undefined;
     student_id: ObjectId | undefined;
     message?: string | undefined;
+    body_format?: NotificationBodyFormat | undefined;
 }
 export interface UploadStudentsRequest {
     context: RequestContext | undefined;

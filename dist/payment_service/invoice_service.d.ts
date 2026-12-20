@@ -1,5 +1,6 @@
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { StudentStatus } from "../user_service/student";
+import { NotificationBodyFormat } from "../utils/notification_body_format";
 import { ObjectId } from "../utils/object_id";
 import { RequestContext } from "../utils/request_context";
 import { AutoPaymentAttempt, AutoPaymentStatus, Coupon, Invoice, InvoiceItem, InvoiceResponse } from "./invoice";
@@ -86,6 +87,7 @@ export interface SendInvoiceRemindersRequest {
     header?: string | undefined;
     body?: string | undefined;
     footer?: string | undefined;
+    body_format?: NotificationBodyFormat | undefined;
 }
 export interface SendInvoiceRemindersResponse {
     results: InvoiceReminderResult[];

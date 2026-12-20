@@ -6,6 +6,12 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import {
+  NotificationBodyFormat,
+  notificationBodyFormatFromJSON,
+  notificationBodyFormatToJSON,
+  notificationBodyFormatToNumber,
+} from "../utils/notification_body_format";
 import { ObjectId } from "../utils/object_id";
 import { RequestContext } from "../utils/request_context";
 import { UserType, userTypeFromJSON, userTypeToJSON, userTypeToNumber } from "../utils/user_type";
@@ -39,6 +45,7 @@ export interface UpdateOrCreateRequest {
   header?: string | undefined;
   body?: string | undefined;
   footer?: string | undefined;
+  body_format?: NotificationBodyFormat | undefined;
 }
 
 export interface CreateDefaultTemplatesForOrganizationRequest {
@@ -107,6 +114,7 @@ export interface SendEmailWithTemplateRequest {
   recipient_user_id: ObjectId | undefined;
   recipient_email?: string | undefined;
   date_to_send?: number | undefined;
+  body_format?: NotificationBodyFormat | undefined;
 }
 
 export interface SendEmailResponse {
@@ -318,6 +326,7 @@ function createBaseUpdateOrCreateRequest(): UpdateOrCreateRequest {
     header: undefined,
     body: undefined,
     footer: undefined,
+    body_format: undefined,
   };
 }
 
@@ -340,6 +349,9 @@ export const UpdateOrCreateRequest: MessageFns<UpdateOrCreateRequest> = {
     }
     if (message.footer !== undefined) {
       writer.uint32(50).string(message.footer);
+    }
+    if (message.body_format !== undefined) {
+      writer.uint32(56).int32(notificationBodyFormatToNumber(message.body_format));
     }
     return writer;
   },
@@ -393,6 +405,13 @@ export const UpdateOrCreateRequest: MessageFns<UpdateOrCreateRequest> = {
 
           message.footer = reader.string();
           continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.body_format = notificationBodyFormatFromJSON(reader.int32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -410,6 +429,7 @@ export const UpdateOrCreateRequest: MessageFns<UpdateOrCreateRequest> = {
       header: isSet(object.header) ? globalThis.String(object.header) : undefined,
       body: isSet(object.body) ? globalThis.String(object.body) : undefined,
       footer: isSet(object.footer) ? globalThis.String(object.footer) : undefined,
+      body_format: isSet(object.bodyFormat) ? notificationBodyFormatFromJSON(object.bodyFormat) : undefined,
     };
   },
 
@@ -433,6 +453,9 @@ export const UpdateOrCreateRequest: MessageFns<UpdateOrCreateRequest> = {
     if (message.footer !== undefined) {
       obj.footer = message.footer;
     }
+    if (message.body_format !== undefined) {
+      obj.bodyFormat = notificationBodyFormatToJSON(message.body_format);
+    }
     return obj;
   },
 
@@ -449,6 +472,7 @@ export const UpdateOrCreateRequest: MessageFns<UpdateOrCreateRequest> = {
     message.header = object.header ?? undefined;
     message.body = object.body ?? undefined;
     message.footer = object.footer ?? undefined;
+    message.body_format = object.body_format ?? undefined;
     return message;
   },
 };
@@ -1340,6 +1364,7 @@ function createBaseSendEmailWithTemplateRequest(): SendEmailWithTemplateRequest 
     recipient_user_id: undefined,
     recipient_email: undefined,
     date_to_send: undefined,
+    body_format: undefined,
   };
 }
 
@@ -1374,6 +1399,9 @@ export const SendEmailWithTemplateRequest: MessageFns<SendEmailWithTemplateReque
     }
     if (message.date_to_send !== undefined) {
       writer.uint32(80).int64(message.date_to_send);
+    }
+    if (message.body_format !== undefined) {
+      writer.uint32(88).int32(notificationBodyFormatToNumber(message.body_format));
     }
     return writer;
   },
@@ -1455,6 +1483,13 @@ export const SendEmailWithTemplateRequest: MessageFns<SendEmailWithTemplateReque
 
           message.date_to_send = longToNumber(reader.int64());
           continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.body_format = notificationBodyFormatFromJSON(reader.int32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1478,6 +1513,7 @@ export const SendEmailWithTemplateRequest: MessageFns<SendEmailWithTemplateReque
       recipient_user_id: isSet(object.recipientUserId) ? ObjectId.fromJSON(object.recipientUserId) : undefined,
       recipient_email: isSet(object.recipientEmail) ? globalThis.String(object.recipientEmail) : undefined,
       date_to_send: isSet(object.dateToSend) ? globalThis.Number(object.dateToSend) : undefined,
+      body_format: isSet(object.bodyFormat) ? notificationBodyFormatFromJSON(object.bodyFormat) : undefined,
     };
   },
 
@@ -1513,6 +1549,9 @@ export const SendEmailWithTemplateRequest: MessageFns<SendEmailWithTemplateReque
     if (message.date_to_send !== undefined) {
       obj.dateToSend = Math.round(message.date_to_send);
     }
+    if (message.body_format !== undefined) {
+      obj.bodyFormat = notificationBodyFormatToJSON(message.body_format);
+    }
     return obj;
   },
 
@@ -1535,6 +1574,7 @@ export const SendEmailWithTemplateRequest: MessageFns<SendEmailWithTemplateReque
       : undefined;
     message.recipient_email = object.recipient_email ?? undefined;
     message.date_to_send = object.date_to_send ?? undefined;
+    message.body_format = object.body_format ?? undefined;
     return message;
   },
 };

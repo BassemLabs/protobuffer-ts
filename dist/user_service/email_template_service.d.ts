@@ -1,4 +1,5 @@
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { NotificationBodyFormat } from "../utils/notification_body_format";
 import { ObjectId } from "../utils/object_id";
 import { RequestContext } from "../utils/request_context";
 import { UserType } from "../utils/user_type";
@@ -21,6 +22,7 @@ export interface UpdateOrCreateRequest {
     header?: string | undefined;
     body?: string | undefined;
     footer?: string | undefined;
+    body_format?: NotificationBodyFormat | undefined;
 }
 export interface CreateDefaultTemplatesForOrganizationRequest {
     context: RequestContext | undefined;
@@ -77,6 +79,7 @@ export interface SendEmailWithTemplateRequest {
     recipient_user_id: ObjectId | undefined;
     recipient_email?: string | undefined;
     date_to_send?: number | undefined;
+    body_format?: NotificationBodyFormat | undefined;
 }
 export interface SendEmailResponse {
     success?: boolean | undefined;

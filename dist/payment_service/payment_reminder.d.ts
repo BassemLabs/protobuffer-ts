@@ -1,4 +1,5 @@
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { NotificationBodyFormat } from "../utils/notification_body_format";
 import { ObjectId } from "../utils/object_id";
 export declare const protobufPackage = "payment_service";
 export declare enum PaymentReminderPreparationStatus {
@@ -28,12 +29,14 @@ export interface PaymentReminderSnapshot {
     remaining_amount?: number | undefined;
     overdue_amount?: number | undefined;
     recipients: PaymentReminderRecipient[];
+    body_format?: NotificationBodyFormat | undefined;
 }
 export interface PaymentReminderTemplate {
     title?: string | undefined;
     header?: string | undefined;
     body?: string | undefined;
     footer?: string | undefined;
+    body_format?: NotificationBodyFormat | undefined;
 }
 export interface PaymentReminderRunItem {
     target_id: ObjectId | undefined;

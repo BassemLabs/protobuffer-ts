@@ -11,6 +11,7 @@ exports.emailTemplateKeyToJSON = emailTemplateKeyToJSON;
 exports.emailTemplateKeyToNumber = emailTemplateKeyToNumber;
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
+const notification_body_format_1 = require("../utils/notification_body_format");
 const object_id_1 = require("../utils/object_id");
 const user_type_1 = require("../utils/user_type");
 exports.protobufPackage = "user_service";
@@ -250,6 +251,7 @@ function createBaseEmailTemplate() {
         body: undefined,
         footer: undefined,
         receiver_user_type: undefined,
+        body_format: undefined,
     };
 }
 exports.EmailTemplate = {
@@ -277,6 +279,9 @@ exports.EmailTemplate = {
         }
         if (message.receiver_user_type !== undefined) {
             writer.uint32(64).int32((0, user_type_1.userTypeToNumber)(message.receiver_user_type));
+        }
+        if (message.body_format !== undefined) {
+            writer.uint32(72).int32((0, notification_body_format_1.notificationBodyFormatToNumber)(message.body_format));
         }
         return writer;
     },
@@ -335,6 +340,12 @@ exports.EmailTemplate = {
                     }
                     message.receiver_user_type = (0, user_type_1.userTypeFromJSON)(reader.int32());
                     continue;
+                case 9:
+                    if (tag !== 72) {
+                        break;
+                    }
+                    message.body_format = (0, notification_body_format_1.notificationBodyFormatFromJSON)(reader.int32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -353,6 +364,7 @@ exports.EmailTemplate = {
             body: isSet(object.body) ? globalThis.String(object.body) : undefined,
             footer: isSet(object.footer) ? globalThis.String(object.footer) : undefined,
             receiver_user_type: isSet(object.receiverUserType) ? (0, user_type_1.userTypeFromJSON)(object.receiverUserType) : undefined,
+            body_format: isSet(object.bodyFormat) ? (0, notification_body_format_1.notificationBodyFormatFromJSON)(object.bodyFormat) : undefined,
         };
     },
     toJSON(message) {
@@ -381,6 +393,9 @@ exports.EmailTemplate = {
         if (message.receiver_user_type !== undefined) {
             obj.receiverUserType = (0, user_type_1.userTypeToJSON)(message.receiver_user_type);
         }
+        if (message.body_format !== undefined) {
+            obj.bodyFormat = (0, notification_body_format_1.notificationBodyFormatToJSON)(message.body_format);
+        }
         return obj;
     },
     create(base) {
@@ -398,6 +413,7 @@ exports.EmailTemplate = {
         message.body = object.body ?? undefined;
         message.footer = object.footer ?? undefined;
         message.receiver_user_type = object.receiver_user_type ?? undefined;
+        message.body_format = object.body_format ?? undefined;
         return message;
     },
 };

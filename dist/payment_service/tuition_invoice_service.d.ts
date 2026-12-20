@@ -1,6 +1,7 @@
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { Family } from "../user_service/family";
 import { StudentGrade } from "../user_service/student";
+import { NotificationBodyFormat } from "../utils/notification_body_format";
 import { ObjectId } from "../utils/object_id";
 import { RequestContext } from "../utils/request_context";
 import { PaymentReminderTemplate } from "./payment_reminder";
@@ -96,6 +97,7 @@ export interface SendTuitionRemindersRequest {
     header?: string | undefined;
     body?: string | undefined;
     footer?: string | undefined;
+    body_format?: NotificationBodyFormat | undefined;
 }
 export interface SendTuitionRemindersResponse {
     reminders: TuitionReminder[];

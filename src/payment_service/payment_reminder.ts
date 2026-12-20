@@ -7,6 +7,12 @@
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { Timestamp } from "../google/protobuf/timestamp";
+import {
+  NotificationBodyFormat,
+  notificationBodyFormatFromJSON,
+  notificationBodyFormatToJSON,
+  notificationBodyFormatToNumber,
+} from "../utils/notification_body_format";
 import { ObjectId } from "../utils/object_id";
 
 export const protobufPackage = "payment_service";
@@ -90,6 +96,7 @@ export interface PaymentReminderSnapshot {
   remaining_amount?: number | undefined;
   overdue_amount?: number | undefined;
   recipients: PaymentReminderRecipient[];
+  body_format?: NotificationBodyFormat | undefined;
 }
 
 export interface PaymentReminderTemplate {
@@ -97,6 +104,7 @@ export interface PaymentReminderTemplate {
   header?: string | undefined;
   body?: string | undefined;
   footer?: string | undefined;
+  body_format?: NotificationBodyFormat | undefined;
 }
 
 export interface PaymentReminderRunItem {
@@ -251,6 +259,7 @@ function createBasePaymentReminderSnapshot(): PaymentReminderSnapshot {
     remaining_amount: undefined,
     overdue_amount: undefined,
     recipients: [],
+    body_format: undefined,
   };
 }
 
@@ -282,6 +291,9 @@ export const PaymentReminderSnapshot: MessageFns<PaymentReminderSnapshot> = {
     }
     for (const v of message.recipients) {
       PaymentReminderRecipient.encode(v!, writer.uint32(74).fork()).join();
+    }
+    if (message.body_format !== undefined) {
+      writer.uint32(80).int32(notificationBodyFormatToNumber(message.body_format));
     }
     return writer;
   },
@@ -356,6 +368,13 @@ export const PaymentReminderSnapshot: MessageFns<PaymentReminderSnapshot> = {
 
           message.recipients.push(PaymentReminderRecipient.decode(reader, reader.uint32()));
           continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.body_format = notificationBodyFormatFromJSON(reader.int32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -378,6 +397,7 @@ export const PaymentReminderSnapshot: MessageFns<PaymentReminderSnapshot> = {
       recipients: globalThis.Array.isArray(object?.recipients)
         ? object.recipients.map((e: any) => PaymentReminderRecipient.fromJSON(e))
         : [],
+      body_format: isSet(object.bodyFormat) ? notificationBodyFormatFromJSON(object.bodyFormat) : undefined,
     };
   },
 
@@ -410,6 +430,9 @@ export const PaymentReminderSnapshot: MessageFns<PaymentReminderSnapshot> = {
     if (message.recipients?.length) {
       obj.recipients = message.recipients.map((e) => PaymentReminderRecipient.toJSON(e));
     }
+    if (message.body_format !== undefined) {
+      obj.bodyFormat = notificationBodyFormatToJSON(message.body_format);
+    }
     return obj;
   },
 
@@ -427,12 +450,13 @@ export const PaymentReminderSnapshot: MessageFns<PaymentReminderSnapshot> = {
     message.remaining_amount = object.remaining_amount ?? undefined;
     message.overdue_amount = object.overdue_amount ?? undefined;
     message.recipients = object.recipients?.map((e) => PaymentReminderRecipient.fromPartial(e)) || [];
+    message.body_format = object.body_format ?? undefined;
     return message;
   },
 };
 
 function createBasePaymentReminderTemplate(): PaymentReminderTemplate {
-  return { title: undefined, header: undefined, body: undefined, footer: undefined };
+  return { title: undefined, header: undefined, body: undefined, footer: undefined, body_format: undefined };
 }
 
 export const PaymentReminderTemplate: MessageFns<PaymentReminderTemplate> = {
@@ -448,6 +472,9 @@ export const PaymentReminderTemplate: MessageFns<PaymentReminderTemplate> = {
     }
     if (message.footer !== undefined) {
       writer.uint32(34).string(message.footer);
+    }
+    if (message.body_format !== undefined) {
+      writer.uint32(40).int32(notificationBodyFormatToNumber(message.body_format));
     }
     return writer;
   },
@@ -487,6 +514,13 @@ export const PaymentReminderTemplate: MessageFns<PaymentReminderTemplate> = {
 
           message.footer = reader.string();
           continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.body_format = notificationBodyFormatFromJSON(reader.int32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -502,6 +536,7 @@ export const PaymentReminderTemplate: MessageFns<PaymentReminderTemplate> = {
       header: isSet(object.header) ? globalThis.String(object.header) : undefined,
       body: isSet(object.body) ? globalThis.String(object.body) : undefined,
       footer: isSet(object.footer) ? globalThis.String(object.footer) : undefined,
+      body_format: isSet(object.bodyFormat) ? notificationBodyFormatFromJSON(object.bodyFormat) : undefined,
     };
   },
 
@@ -519,6 +554,9 @@ export const PaymentReminderTemplate: MessageFns<PaymentReminderTemplate> = {
     if (message.footer !== undefined) {
       obj.footer = message.footer;
     }
+    if (message.body_format !== undefined) {
+      obj.bodyFormat = notificationBodyFormatToJSON(message.body_format);
+    }
     return obj;
   },
 
@@ -531,6 +569,7 @@ export const PaymentReminderTemplate: MessageFns<PaymentReminderTemplate> = {
     message.header = object.header ?? undefined;
     message.body = object.body ?? undefined;
     message.footer = object.footer ?? undefined;
+    message.body_format = object.body_format ?? undefined;
     return message;
   },
 };

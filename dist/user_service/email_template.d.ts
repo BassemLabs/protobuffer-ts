@@ -1,4 +1,5 @@
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { NotificationBodyFormat } from "../utils/notification_body_format";
 import { ObjectId } from "../utils/object_id";
 import { UserType } from "../utils/user_type";
 export declare const protobufPackage = "user_service";
@@ -49,6 +50,8 @@ export interface EmailTemplate {
     body?: string | undefined;
     footer?: string | undefined;
     receiver_user_type?: UserType | undefined;
+    /** Format of `body` only; title, header and footer are always plain text. */
+    body_format?: NotificationBodyFormat | undefined;
 }
 export declare const EmailTemplate: MessageFns<EmailTemplate>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;

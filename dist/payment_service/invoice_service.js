@@ -11,6 +11,7 @@ exports.CreateInvoiceForClassFromTemplateRequest = exports.CreateInvoiceFromTemp
 const wire_1 = require("@bufbuild/protobuf/wire");
 const timestamp_1 = require("../google/protobuf/timestamp");
 const student_1 = require("../user_service/student");
+const notification_body_format_1 = require("../utils/notification_body_format");
 const object_id_1 = require("../utils/object_id");
 const request_context_1 = require("../utils/request_context");
 const invoice_1 = require("./invoice");
@@ -1265,6 +1266,7 @@ function createBaseSendInvoiceRemindersRequest() {
         header: undefined,
         body: undefined,
         footer: undefined,
+        body_format: undefined,
     };
 }
 exports.SendInvoiceRemindersRequest = {
@@ -1286,6 +1288,9 @@ exports.SendInvoiceRemindersRequest = {
         }
         if (message.footer !== undefined) {
             writer.uint32(50).string(message.footer);
+        }
+        if (message.body_format !== undefined) {
+            writer.uint32(56).int32((0, notification_body_format_1.notificationBodyFormatToNumber)(message.body_format));
         }
         return writer;
     },
@@ -1332,6 +1337,12 @@ exports.SendInvoiceRemindersRequest = {
                     }
                     message.footer = reader.string();
                     continue;
+                case 7:
+                    if (tag !== 56) {
+                        break;
+                    }
+                    message.body_format = (0, notification_body_format_1.notificationBodyFormatFromJSON)(reader.int32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -1350,6 +1361,7 @@ exports.SendInvoiceRemindersRequest = {
             header: isSet(object.header) ? globalThis.String(object.header) : undefined,
             body: isSet(object.body) ? globalThis.String(object.body) : undefined,
             footer: isSet(object.footer) ? globalThis.String(object.footer) : undefined,
+            body_format: isSet(object.bodyFormat) ? (0, notification_body_format_1.notificationBodyFormatFromJSON)(object.bodyFormat) : undefined,
         };
     },
     toJSON(message) {
@@ -1372,6 +1384,9 @@ exports.SendInvoiceRemindersRequest = {
         if (message.footer !== undefined) {
             obj.footer = message.footer;
         }
+        if (message.body_format !== undefined) {
+            obj.bodyFormat = (0, notification_body_format_1.notificationBodyFormatToJSON)(message.body_format);
+        }
         return obj;
     },
     create(base) {
@@ -1387,6 +1402,7 @@ exports.SendInvoiceRemindersRequest = {
         message.header = object.header ?? undefined;
         message.body = object.body ?? undefined;
         message.footer = object.footer ?? undefined;
+        message.body_format = object.body_format ?? undefined;
         return message;
     },
 };

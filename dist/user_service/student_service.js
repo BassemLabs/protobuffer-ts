@@ -12,6 +12,7 @@ const wire_1 = require("@bufbuild/protobuf/wire");
 const timestamp_1 = require("../google/protobuf/timestamp");
 const organization_1 = require("../organization_service/organization");
 const invoice_1 = require("../payment_service/invoice");
+const notification_body_format_1 = require("../utils/notification_body_format");
 const object_id_1 = require("../utils/object_id");
 const request_context_1 = require("../utils/request_context");
 const user_type_1 = require("../utils/user_type");
@@ -762,6 +763,7 @@ function createBaseMoveAdmissionYearRequest() {
         school_year: undefined,
         message: undefined,
         send_parent_email: undefined,
+        body_format: undefined,
     };
 }
 exports.MoveAdmissionYearRequest = {
@@ -780,6 +782,9 @@ exports.MoveAdmissionYearRequest = {
         }
         if (message.send_parent_email !== undefined) {
             writer.uint32(40).bool(message.send_parent_email);
+        }
+        if (message.body_format !== undefined) {
+            writer.uint32(48).int32((0, notification_body_format_1.notificationBodyFormatToNumber)(message.body_format));
         }
         return writer;
     },
@@ -820,6 +825,12 @@ exports.MoveAdmissionYearRequest = {
                     }
                     message.send_parent_email = reader.bool();
                     continue;
+                case 6:
+                    if (tag !== 48) {
+                        break;
+                    }
+                    message.body_format = (0, notification_body_format_1.notificationBodyFormatFromJSON)(reader.int32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -835,6 +846,7 @@ exports.MoveAdmissionYearRequest = {
             school_year: isSet(object.schoolYear) ? object_id_1.ObjectId.fromJSON(object.schoolYear) : undefined,
             message: isSet(object.message) ? globalThis.String(object.message) : undefined,
             send_parent_email: isSet(object.sendParentEmail) ? globalThis.Boolean(object.sendParentEmail) : undefined,
+            body_format: isSet(object.bodyFormat) ? (0, notification_body_format_1.notificationBodyFormatFromJSON)(object.bodyFormat) : undefined,
         };
     },
     toJSON(message) {
@@ -854,6 +866,9 @@ exports.MoveAdmissionYearRequest = {
         if (message.send_parent_email !== undefined) {
             obj.sendParentEmail = message.send_parent_email;
         }
+        if (message.body_format !== undefined) {
+            obj.bodyFormat = (0, notification_body_format_1.notificationBodyFormatToJSON)(message.body_format);
+        }
         return obj;
     },
     create(base) {
@@ -872,6 +887,7 @@ exports.MoveAdmissionYearRequest = {
             : undefined;
         message.message = object.message ?? undefined;
         message.send_parent_email = object.send_parent_email ?? undefined;
+        message.body_format = object.body_format ?? undefined;
         return message;
     },
 };
@@ -883,6 +899,7 @@ function createBaseEnrollStudentWithMessageRequest() {
         school_year: undefined,
         username: undefined,
         send_parent_email: undefined,
+        body_format: undefined,
     };
 }
 exports.EnrollStudentWithMessageRequest = {
@@ -904,6 +921,9 @@ exports.EnrollStudentWithMessageRequest = {
         }
         if (message.send_parent_email !== undefined) {
             writer.uint32(48).bool(message.send_parent_email);
+        }
+        if (message.body_format !== undefined) {
+            writer.uint32(56).int32((0, notification_body_format_1.notificationBodyFormatToNumber)(message.body_format));
         }
         return writer;
     },
@@ -950,6 +970,12 @@ exports.EnrollStudentWithMessageRequest = {
                     }
                     message.send_parent_email = reader.bool();
                     continue;
+                case 7:
+                    if (tag !== 56) {
+                        break;
+                    }
+                    message.body_format = (0, notification_body_format_1.notificationBodyFormatFromJSON)(reader.int32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -966,6 +992,7 @@ exports.EnrollStudentWithMessageRequest = {
             school_year: isSet(object.schoolYear) ? object_id_1.ObjectId.fromJSON(object.schoolYear) : undefined,
             username: isSet(object.username) ? globalThis.String(object.username) : undefined,
             send_parent_email: isSet(object.sendParentEmail) ? globalThis.Boolean(object.sendParentEmail) : undefined,
+            body_format: isSet(object.bodyFormat) ? (0, notification_body_format_1.notificationBodyFormatFromJSON)(object.bodyFormat) : undefined,
         };
     },
     toJSON(message) {
@@ -988,6 +1015,9 @@ exports.EnrollStudentWithMessageRequest = {
         if (message.send_parent_email !== undefined) {
             obj.sendParentEmail = message.send_parent_email;
         }
+        if (message.body_format !== undefined) {
+            obj.bodyFormat = (0, notification_body_format_1.notificationBodyFormatToJSON)(message.body_format);
+        }
         return obj;
     },
     create(base) {
@@ -1007,6 +1037,7 @@ exports.EnrollStudentWithMessageRequest = {
             : undefined;
         message.username = object.username ?? undefined;
         message.send_parent_email = object.send_parent_email ?? undefined;
+        message.body_format = object.body_format ?? undefined;
         return message;
     },
 };
@@ -1301,6 +1332,7 @@ function createBaseWithdrawStudentWithMessageRequest() {
         withdraw_message: undefined,
         school_year: undefined,
         send_parent_email: undefined,
+        body_format: undefined,
     };
 }
 exports.WithdrawStudentWithMessageRequest = {
@@ -1319,6 +1351,9 @@ exports.WithdrawStudentWithMessageRequest = {
         }
         if (message.send_parent_email !== undefined) {
             writer.uint32(40).bool(message.send_parent_email);
+        }
+        if (message.body_format !== undefined) {
+            writer.uint32(48).int32((0, notification_body_format_1.notificationBodyFormatToNumber)(message.body_format));
         }
         return writer;
     },
@@ -1359,6 +1394,12 @@ exports.WithdrawStudentWithMessageRequest = {
                     }
                     message.send_parent_email = reader.bool();
                     continue;
+                case 6:
+                    if (tag !== 48) {
+                        break;
+                    }
+                    message.body_format = (0, notification_body_format_1.notificationBodyFormatFromJSON)(reader.int32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -1374,6 +1415,7 @@ exports.WithdrawStudentWithMessageRequest = {
             withdraw_message: isSet(object.withdrawMessage) ? globalThis.String(object.withdrawMessage) : undefined,
             school_year: isSet(object.schoolYear) ? object_id_1.ObjectId.fromJSON(object.schoolYear) : undefined,
             send_parent_email: isSet(object.sendParentEmail) ? globalThis.Boolean(object.sendParentEmail) : undefined,
+            body_format: isSet(object.bodyFormat) ? (0, notification_body_format_1.notificationBodyFormatFromJSON)(object.bodyFormat) : undefined,
         };
     },
     toJSON(message) {
@@ -1393,6 +1435,9 @@ exports.WithdrawStudentWithMessageRequest = {
         if (message.send_parent_email !== undefined) {
             obj.sendParentEmail = message.send_parent_email;
         }
+        if (message.body_format !== undefined) {
+            obj.bodyFormat = (0, notification_body_format_1.notificationBodyFormatToJSON)(message.body_format);
+        }
         return obj;
     },
     create(base) {
@@ -1411,6 +1456,7 @@ exports.WithdrawStudentWithMessageRequest = {
             ? object_id_1.ObjectId.fromPartial(object.school_year)
             : undefined;
         message.send_parent_email = object.send_parent_email ?? undefined;
+        message.body_format = object.body_format ?? undefined;
         return message;
     },
 };
@@ -1558,6 +1604,7 @@ function createBaseRejectStudentRequest() {
         rejection_message: undefined,
         school_year: undefined,
         send_parent_email: undefined,
+        body_format: undefined,
     };
 }
 exports.RejectStudentRequest = {
@@ -1576,6 +1623,9 @@ exports.RejectStudentRequest = {
         }
         if (message.send_parent_email !== undefined) {
             writer.uint32(40).bool(message.send_parent_email);
+        }
+        if (message.body_format !== undefined) {
+            writer.uint32(48).int32((0, notification_body_format_1.notificationBodyFormatToNumber)(message.body_format));
         }
         return writer;
     },
@@ -1616,6 +1666,12 @@ exports.RejectStudentRequest = {
                     }
                     message.send_parent_email = reader.bool();
                     continue;
+                case 6:
+                    if (tag !== 48) {
+                        break;
+                    }
+                    message.body_format = (0, notification_body_format_1.notificationBodyFormatFromJSON)(reader.int32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -1631,6 +1687,7 @@ exports.RejectStudentRequest = {
             rejection_message: isSet(object.rejectionMessage) ? globalThis.String(object.rejectionMessage) : undefined,
             school_year: isSet(object.schoolYear) ? object_id_1.ObjectId.fromJSON(object.schoolYear) : undefined,
             send_parent_email: isSet(object.sendParentEmail) ? globalThis.Boolean(object.sendParentEmail) : undefined,
+            body_format: isSet(object.bodyFormat) ? (0, notification_body_format_1.notificationBodyFormatFromJSON)(object.bodyFormat) : undefined,
         };
     },
     toJSON(message) {
@@ -1650,6 +1707,9 @@ exports.RejectStudentRequest = {
         if (message.send_parent_email !== undefined) {
             obj.sendParentEmail = message.send_parent_email;
         }
+        if (message.body_format !== undefined) {
+            obj.bodyFormat = (0, notification_body_format_1.notificationBodyFormatToJSON)(message.body_format);
+        }
         return obj;
     },
     create(base) {
@@ -1668,6 +1728,7 @@ exports.RejectStudentRequest = {
             ? object_id_1.ObjectId.fromPartial(object.school_year)
             : undefined;
         message.send_parent_email = object.send_parent_email ?? undefined;
+        message.body_format = object.body_format ?? undefined;
         return message;
     },
 };
@@ -1678,6 +1739,7 @@ function createBaseApproveStudentRequest() {
         approval_message: undefined,
         school_year: undefined,
         send_parent_email: undefined,
+        body_format: undefined,
     };
 }
 exports.ApproveStudentRequest = {
@@ -1696,6 +1758,9 @@ exports.ApproveStudentRequest = {
         }
         if (message.send_parent_email !== undefined) {
             writer.uint32(40).bool(message.send_parent_email);
+        }
+        if (message.body_format !== undefined) {
+            writer.uint32(48).int32((0, notification_body_format_1.notificationBodyFormatToNumber)(message.body_format));
         }
         return writer;
     },
@@ -1736,6 +1801,12 @@ exports.ApproveStudentRequest = {
                     }
                     message.send_parent_email = reader.bool();
                     continue;
+                case 6:
+                    if (tag !== 48) {
+                        break;
+                    }
+                    message.body_format = (0, notification_body_format_1.notificationBodyFormatFromJSON)(reader.int32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -1751,6 +1822,7 @@ exports.ApproveStudentRequest = {
             approval_message: isSet(object.approvalMessage) ? globalThis.String(object.approvalMessage) : undefined,
             school_year: isSet(object.schoolYear) ? object_id_1.ObjectId.fromJSON(object.schoolYear) : undefined,
             send_parent_email: isSet(object.sendParentEmail) ? globalThis.Boolean(object.sendParentEmail) : undefined,
+            body_format: isSet(object.bodyFormat) ? (0, notification_body_format_1.notificationBodyFormatFromJSON)(object.bodyFormat) : undefined,
         };
     },
     toJSON(message) {
@@ -1770,6 +1842,9 @@ exports.ApproveStudentRequest = {
         if (message.send_parent_email !== undefined) {
             obj.sendParentEmail = message.send_parent_email;
         }
+        if (message.body_format !== undefined) {
+            obj.bodyFormat = (0, notification_body_format_1.notificationBodyFormatToJSON)(message.body_format);
+        }
         return obj;
     },
     create(base) {
@@ -1788,6 +1863,7 @@ exports.ApproveStudentRequest = {
             ? object_id_1.ObjectId.fromPartial(object.school_year)
             : undefined;
         message.send_parent_email = object.send_parent_email ?? undefined;
+        message.body_format = object.body_format ?? undefined;
         return message;
     },
 };
@@ -1799,6 +1875,7 @@ function createBaseToInterviewRequest() {
         interview_date: undefined,
         school_year: undefined,
         send_parent_email: undefined,
+        body_format: undefined,
     };
 }
 exports.ToInterviewRequest = {
@@ -1820,6 +1897,9 @@ exports.ToInterviewRequest = {
         }
         if (message.send_parent_email !== undefined) {
             writer.uint32(48).bool(message.send_parent_email);
+        }
+        if (message.body_format !== undefined) {
+            writer.uint32(56).int32((0, notification_body_format_1.notificationBodyFormatToNumber)(message.body_format));
         }
         return writer;
     },
@@ -1866,6 +1946,12 @@ exports.ToInterviewRequest = {
                     }
                     message.send_parent_email = reader.bool();
                     continue;
+                case 7:
+                    if (tag !== 56) {
+                        break;
+                    }
+                    message.body_format = (0, notification_body_format_1.notificationBodyFormatFromJSON)(reader.int32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -1882,6 +1968,7 @@ exports.ToInterviewRequest = {
             interview_date: isSet(object.interviewDate) ? fromJsonTimestamp(object.interviewDate) : undefined,
             school_year: isSet(object.schoolYear) ? object_id_1.ObjectId.fromJSON(object.schoolYear) : undefined,
             send_parent_email: isSet(object.sendParentEmail) ? globalThis.Boolean(object.sendParentEmail) : undefined,
+            body_format: isSet(object.bodyFormat) ? (0, notification_body_format_1.notificationBodyFormatFromJSON)(object.bodyFormat) : undefined,
         };
     },
     toJSON(message) {
@@ -1904,6 +1991,9 @@ exports.ToInterviewRequest = {
         if (message.send_parent_email !== undefined) {
             obj.sendParentEmail = message.send_parent_email;
         }
+        if (message.body_format !== undefined) {
+            obj.bodyFormat = (0, notification_body_format_1.notificationBodyFormatToJSON)(message.body_format);
+        }
         return obj;
     },
     create(base) {
@@ -1923,11 +2013,12 @@ exports.ToInterviewRequest = {
             ? object_id_1.ObjectId.fromPartial(object.school_year)
             : undefined;
         message.send_parent_email = object.send_parent_email ?? undefined;
+        message.body_format = object.body_format ?? undefined;
         return message;
     },
 };
 function createBaseRequireFieldsChangesFromParentsRequest() {
-    return { context: undefined, student_id: undefined, message: undefined };
+    return { context: undefined, student_id: undefined, message: undefined, body_format: undefined };
 }
 exports.RequireFieldsChangesFromParentsRequest = {
     encode(message, writer = new wire_1.BinaryWriter()) {
@@ -1939,6 +2030,9 @@ exports.RequireFieldsChangesFromParentsRequest = {
         }
         if (message.message !== undefined) {
             writer.uint32(26).string(message.message);
+        }
+        if (message.body_format !== undefined) {
+            writer.uint32(32).int32((0, notification_body_format_1.notificationBodyFormatToNumber)(message.body_format));
         }
         return writer;
     },
@@ -1967,6 +2061,12 @@ exports.RequireFieldsChangesFromParentsRequest = {
                     }
                     message.message = reader.string();
                     continue;
+                case 4:
+                    if (tag !== 32) {
+                        break;
+                    }
+                    message.body_format = (0, notification_body_format_1.notificationBodyFormatFromJSON)(reader.int32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -1980,6 +2080,7 @@ exports.RequireFieldsChangesFromParentsRequest = {
             context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
             student_id: isSet(object.studentId) ? object_id_1.ObjectId.fromJSON(object.studentId) : undefined,
             message: isSet(object.message) ? globalThis.String(object.message) : undefined,
+            body_format: isSet(object.bodyFormat) ? (0, notification_body_format_1.notificationBodyFormatFromJSON)(object.bodyFormat) : undefined,
         };
     },
     toJSON(message) {
@@ -1992,6 +2093,9 @@ exports.RequireFieldsChangesFromParentsRequest = {
         }
         if (message.message !== undefined) {
             obj.message = message.message;
+        }
+        if (message.body_format !== undefined) {
+            obj.bodyFormat = (0, notification_body_format_1.notificationBodyFormatToJSON)(message.body_format);
         }
         return obj;
     },
@@ -2007,6 +2111,7 @@ exports.RequireFieldsChangesFromParentsRequest = {
             ? object_id_1.ObjectId.fromPartial(object.student_id)
             : undefined;
         message.message = object.message ?? undefined;
+        message.body_format = object.body_format ?? undefined;
         return message;
     },
 };

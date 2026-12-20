@@ -12,6 +12,7 @@ exports.paymentReminderPreparationStatusToNumber = paymentReminderPreparationSta
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
 const timestamp_1 = require("../google/protobuf/timestamp");
+const notification_body_format_1 = require("../utils/notification_body_format");
 const object_id_1 = require("../utils/object_id");
 exports.protobufPackage = "payment_service";
 var PaymentReminderPreparationStatus;
@@ -199,6 +200,7 @@ function createBasePaymentReminderSnapshot() {
         remaining_amount: undefined,
         overdue_amount: undefined,
         recipients: [],
+        body_format: undefined,
     };
 }
 exports.PaymentReminderSnapshot = {
@@ -229,6 +231,9 @@ exports.PaymentReminderSnapshot = {
         }
         for (const v of message.recipients) {
             exports.PaymentReminderRecipient.encode(v, writer.uint32(74).fork()).join();
+        }
+        if (message.body_format !== undefined) {
+            writer.uint32(80).int32((0, notification_body_format_1.notificationBodyFormatToNumber)(message.body_format));
         }
         return writer;
     },
@@ -293,6 +298,12 @@ exports.PaymentReminderSnapshot = {
                     }
                     message.recipients.push(exports.PaymentReminderRecipient.decode(reader, reader.uint32()));
                     continue;
+                case 10:
+                    if (tag !== 80) {
+                        break;
+                    }
+                    message.body_format = (0, notification_body_format_1.notificationBodyFormatFromJSON)(reader.int32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -314,6 +325,7 @@ exports.PaymentReminderSnapshot = {
             recipients: globalThis.Array.isArray(object?.recipients)
                 ? object.recipients.map((e) => exports.PaymentReminderRecipient.fromJSON(e))
                 : [],
+            body_format: isSet(object.bodyFormat) ? (0, notification_body_format_1.notificationBodyFormatFromJSON)(object.bodyFormat) : undefined,
         };
     },
     toJSON(message) {
@@ -345,6 +357,9 @@ exports.PaymentReminderSnapshot = {
         if (message.recipients?.length) {
             obj.recipients = message.recipients.map((e) => exports.PaymentReminderRecipient.toJSON(e));
         }
+        if (message.body_format !== undefined) {
+            obj.bodyFormat = (0, notification_body_format_1.notificationBodyFormatToJSON)(message.body_format);
+        }
         return obj;
     },
     create(base) {
@@ -361,11 +376,12 @@ exports.PaymentReminderSnapshot = {
         message.remaining_amount = object.remaining_amount ?? undefined;
         message.overdue_amount = object.overdue_amount ?? undefined;
         message.recipients = object.recipients?.map((e) => exports.PaymentReminderRecipient.fromPartial(e)) || [];
+        message.body_format = object.body_format ?? undefined;
         return message;
     },
 };
 function createBasePaymentReminderTemplate() {
-    return { title: undefined, header: undefined, body: undefined, footer: undefined };
+    return { title: undefined, header: undefined, body: undefined, footer: undefined, body_format: undefined };
 }
 exports.PaymentReminderTemplate = {
     encode(message, writer = new wire_1.BinaryWriter()) {
@@ -380,6 +396,9 @@ exports.PaymentReminderTemplate = {
         }
         if (message.footer !== undefined) {
             writer.uint32(34).string(message.footer);
+        }
+        if (message.body_format !== undefined) {
+            writer.uint32(40).int32((0, notification_body_format_1.notificationBodyFormatToNumber)(message.body_format));
         }
         return writer;
     },
@@ -414,6 +433,12 @@ exports.PaymentReminderTemplate = {
                     }
                     message.footer = reader.string();
                     continue;
+                case 5:
+                    if (tag !== 40) {
+                        break;
+                    }
+                    message.body_format = (0, notification_body_format_1.notificationBodyFormatFromJSON)(reader.int32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -428,6 +453,7 @@ exports.PaymentReminderTemplate = {
             header: isSet(object.header) ? globalThis.String(object.header) : undefined,
             body: isSet(object.body) ? globalThis.String(object.body) : undefined,
             footer: isSet(object.footer) ? globalThis.String(object.footer) : undefined,
+            body_format: isSet(object.bodyFormat) ? (0, notification_body_format_1.notificationBodyFormatFromJSON)(object.bodyFormat) : undefined,
         };
     },
     toJSON(message) {
@@ -444,6 +470,9 @@ exports.PaymentReminderTemplate = {
         if (message.footer !== undefined) {
             obj.footer = message.footer;
         }
+        if (message.body_format !== undefined) {
+            obj.bodyFormat = (0, notification_body_format_1.notificationBodyFormatToJSON)(message.body_format);
+        }
         return obj;
     },
     create(base) {
@@ -455,6 +484,7 @@ exports.PaymentReminderTemplate = {
         message.header = object.header ?? undefined;
         message.body = object.body ?? undefined;
         message.footer = object.footer ?? undefined;
+        message.body_format = object.body_format ?? undefined;
         return message;
     },
 };
