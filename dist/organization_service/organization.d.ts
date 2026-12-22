@@ -6,6 +6,15 @@ import { OnboardingSettings } from "./onboarding_settings";
 import { InvoiceSettings } from "./organization_invoice_settings";
 import { OrganizationProfileSettings } from "./organization_profile_settings";
 export declare const protobufPackage = "organization_service";
+export declare enum OrganizationProductAccess {
+    SMS_ONLY = "SMS_ONLY",
+    LMS_ONLY = "LMS_ONLY",
+    SMS_AND_LMS = "SMS_AND_LMS",
+    UNRECOGNIZED = "UNRECOGNIZED"
+}
+export declare function organizationProductAccessFromJSON(object: any): OrganizationProductAccess;
+export declare function organizationProductAccessToJSON(object: OrganizationProductAccess): string;
+export declare function organizationProductAccessToNumber(object: OrganizationProductAccess): number;
 export declare enum Currency {
     USD = "USD",
     CAD = "CAD",
@@ -43,10 +52,12 @@ export interface Organization {
     directory_provider?: DirectoryProviderType | undefined;
     logo?: AWSFile | undefined;
     /**
-     * False permanently disables student directory accounts and all LMS use; teacher directory accounts remain enabled.
+     * False permanently disables student directory accounts and external LMS providers; teacher directory accounts remain enabled.
      * Required by the application. Preserve wire presence so consumers reject missing values instead of decoding false.
      */
     student_directory_accounts_enabled?: boolean | undefined;
+    /** Missing on older servers means SMS only. Independent of external LMS providers. */
+    product_access?: OrganizationProductAccess | undefined;
 }
 export interface SchoolYear {
     id: ObjectId | undefined;

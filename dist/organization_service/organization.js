@@ -5,7 +5,10 @@
 //   protoc               unknown
 // source: organization_service/organization.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.OrganizationEmailBranding = exports.AutoPayRetryConfig = exports.PaymentInformation = exports.SchoolYear = exports.Organization = exports.DirectoryProviderType = exports.Currency = exports.protobufPackage = void 0;
+exports.OrganizationEmailBranding = exports.AutoPayRetryConfig = exports.PaymentInformation = exports.SchoolYear = exports.Organization = exports.DirectoryProviderType = exports.Currency = exports.OrganizationProductAccess = exports.protobufPackage = void 0;
+exports.organizationProductAccessFromJSON = organizationProductAccessFromJSON;
+exports.organizationProductAccessToJSON = organizationProductAccessToJSON;
+exports.organizationProductAccessToNumber = organizationProductAccessToNumber;
 exports.currencyFromJSON = currencyFromJSON;
 exports.currencyToJSON = currencyToJSON;
 exports.currencyToNumber = currencyToNumber;
@@ -22,6 +25,56 @@ const onboarding_settings_1 = require("./onboarding_settings");
 const organization_invoice_settings_1 = require("./organization_invoice_settings");
 const organization_profile_settings_1 = require("./organization_profile_settings");
 exports.protobufPackage = "organization_service";
+var OrganizationProductAccess;
+(function (OrganizationProductAccess) {
+    OrganizationProductAccess["SMS_ONLY"] = "SMS_ONLY";
+    OrganizationProductAccess["LMS_ONLY"] = "LMS_ONLY";
+    OrganizationProductAccess["SMS_AND_LMS"] = "SMS_AND_LMS";
+    OrganizationProductAccess["UNRECOGNIZED"] = "UNRECOGNIZED";
+})(OrganizationProductAccess || (exports.OrganizationProductAccess = OrganizationProductAccess = {}));
+function organizationProductAccessFromJSON(object) {
+    switch (object) {
+        case 0:
+        case "SMS_ONLY":
+            return OrganizationProductAccess.SMS_ONLY;
+        case 1:
+        case "LMS_ONLY":
+            return OrganizationProductAccess.LMS_ONLY;
+        case 2:
+        case "SMS_AND_LMS":
+            return OrganizationProductAccess.SMS_AND_LMS;
+        case -1:
+        case "UNRECOGNIZED":
+        default:
+            return OrganizationProductAccess.UNRECOGNIZED;
+    }
+}
+function organizationProductAccessToJSON(object) {
+    switch (object) {
+        case OrganizationProductAccess.SMS_ONLY:
+            return "SMS_ONLY";
+        case OrganizationProductAccess.LMS_ONLY:
+            return "LMS_ONLY";
+        case OrganizationProductAccess.SMS_AND_LMS:
+            return "SMS_AND_LMS";
+        case OrganizationProductAccess.UNRECOGNIZED:
+        default:
+            return "UNRECOGNIZED";
+    }
+}
+function organizationProductAccessToNumber(object) {
+    switch (object) {
+        case OrganizationProductAccess.SMS_ONLY:
+            return 0;
+        case OrganizationProductAccess.LMS_ONLY:
+            return 1;
+        case OrganizationProductAccess.SMS_AND_LMS:
+            return 2;
+        case OrganizationProductAccess.UNRECOGNIZED:
+        default:
+            return -1;
+    }
+}
 var Currency;
 (function (Currency) {
     Currency["USD"] = "USD";
@@ -135,6 +188,7 @@ function createBaseOrganization() {
         directory_provider: undefined,
         logo: undefined,
         student_directory_accounts_enabled: undefined,
+        product_access: undefined,
     };
 }
 exports.Organization = {
@@ -197,6 +251,9 @@ exports.Organization = {
         }
         if (message.student_directory_accounts_enabled !== undefined) {
             writer.uint32(152).bool(message.student_directory_accounts_enabled);
+        }
+        if (message.product_access !== undefined) {
+            writer.uint32(160).int32(organizationProductAccessToNumber(message.product_access));
         }
         return writer;
     },
@@ -328,6 +385,12 @@ exports.Organization = {
                     }
                     message.student_directory_accounts_enabled = reader.bool();
                     continue;
+                case 20:
+                    if (tag !== 160) {
+                        break;
+                    }
+                    message.product_access = organizationProductAccessFromJSON(reader.int32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -371,6 +434,7 @@ exports.Organization = {
             student_directory_accounts_enabled: isSet(object.studentDirectoryAccountsEnabled)
                 ? globalThis.Boolean(object.studentDirectoryAccountsEnabled)
                 : undefined,
+            product_access: isSet(object.productAccess) ? organizationProductAccessFromJSON(object.productAccess) : undefined,
         };
     },
     toJSON(message) {
@@ -432,6 +496,9 @@ exports.Organization = {
         if (message.student_directory_accounts_enabled !== undefined) {
             obj.studentDirectoryAccountsEnabled = message.student_directory_accounts_enabled;
         }
+        if (message.product_access !== undefined) {
+            obj.productAccess = organizationProductAccessToJSON(message.product_access);
+        }
         return obj;
     },
     create(base) {
@@ -472,6 +539,7 @@ exports.Organization = {
         message.directory_provider = object.directory_provider ?? undefined;
         message.logo = (object.logo !== undefined && object.logo !== null) ? aws_file_1.AWSFile.fromPartial(object.logo) : undefined;
         message.student_directory_accounts_enabled = object.student_directory_accounts_enabled ?? undefined;
+        message.product_access = object.product_access ?? undefined;
         return message;
     },
 };

@@ -16,6 +16,59 @@ import { OrganizationProfileSettings } from "./organization_profile_settings";
 
 export const protobufPackage = "organization_service";
 
+export enum OrganizationProductAccess {
+  SMS_ONLY = "SMS_ONLY",
+  LMS_ONLY = "LMS_ONLY",
+  SMS_AND_LMS = "SMS_AND_LMS",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function organizationProductAccessFromJSON(object: any): OrganizationProductAccess {
+  switch (object) {
+    case 0:
+    case "SMS_ONLY":
+      return OrganizationProductAccess.SMS_ONLY;
+    case 1:
+    case "LMS_ONLY":
+      return OrganizationProductAccess.LMS_ONLY;
+    case 2:
+    case "SMS_AND_LMS":
+      return OrganizationProductAccess.SMS_AND_LMS;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return OrganizationProductAccess.UNRECOGNIZED;
+  }
+}
+
+export function organizationProductAccessToJSON(object: OrganizationProductAccess): string {
+  switch (object) {
+    case OrganizationProductAccess.SMS_ONLY:
+      return "SMS_ONLY";
+    case OrganizationProductAccess.LMS_ONLY:
+      return "LMS_ONLY";
+    case OrganizationProductAccess.SMS_AND_LMS:
+      return "SMS_AND_LMS";
+    case OrganizationProductAccess.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export function organizationProductAccessToNumber(object: OrganizationProductAccess): number {
+  switch (object) {
+    case OrganizationProductAccess.SMS_ONLY:
+      return 0;
+    case OrganizationProductAccess.LMS_ONLY:
+      return 1;
+    case OrganizationProductAccess.SMS_AND_LMS:
+      return 2;
+    case OrganizationProductAccess.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
 export enum Currency {
   USD = "USD",
   CAD = "CAD",
@@ -136,10 +189,14 @@ export interface Organization {
     | AWSFile
     | undefined;
   /**
-   * False permanently disables student directory accounts and all LMS use; teacher directory accounts remain enabled.
+   * False permanently disables student directory accounts and external LMS providers; teacher directory accounts remain enabled.
    * Required by the application. Preserve wire presence so consumers reject missing values instead of decoding false.
    */
-  student_directory_accounts_enabled?: boolean | undefined;
+  student_directory_accounts_enabled?:
+    | boolean
+    | undefined;
+  /** Missing on older servers means SMS only. Independent of external LMS providers. */
+  product_access?: OrganizationProductAccess | undefined;
 }
 
 export interface SchoolYear {
@@ -204,6 +261,7 @@ function createBaseOrganization(): Organization {
     directory_provider: undefined,
     logo: undefined,
     student_directory_accounts_enabled: undefined,
+    product_access: undefined,
   };
 }
 
@@ -267,6 +325,9 @@ export const Organization: MessageFns<Organization> = {
     }
     if (message.student_directory_accounts_enabled !== undefined) {
       writer.uint32(152).bool(message.student_directory_accounts_enabled);
+    }
+    if (message.product_access !== undefined) {
+      writer.uint32(160).int32(organizationProductAccessToNumber(message.product_access));
     }
     return writer;
   },
@@ -421,6 +482,13 @@ export const Organization: MessageFns<Organization> = {
 
           message.student_directory_accounts_enabled = reader.bool();
           continue;
+        case 20:
+          if (tag !== 160) {
+            break;
+          }
+
+          message.product_access = organizationProductAccessFromJSON(reader.int32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -465,6 +533,7 @@ export const Organization: MessageFns<Organization> = {
       student_directory_accounts_enabled: isSet(object.studentDirectoryAccountsEnabled)
         ? globalThis.Boolean(object.studentDirectoryAccountsEnabled)
         : undefined,
+      product_access: isSet(object.productAccess) ? organizationProductAccessFromJSON(object.productAccess) : undefined,
     };
   },
 
@@ -527,6 +596,9 @@ export const Organization: MessageFns<Organization> = {
     if (message.student_directory_accounts_enabled !== undefined) {
       obj.studentDirectoryAccountsEnabled = message.student_directory_accounts_enabled;
     }
+    if (message.product_access !== undefined) {
+      obj.productAccess = organizationProductAccessToJSON(message.product_access);
+    }
     return obj;
   },
 
@@ -568,6 +640,7 @@ export const Organization: MessageFns<Organization> = {
     message.directory_provider = object.directory_provider ?? undefined;
     message.logo = (object.logo !== undefined && object.logo !== null) ? AWSFile.fromPartial(object.logo) : undefined;
     message.student_directory_accounts_enabled = object.student_directory_accounts_enabled ?? undefined;
+    message.product_access = object.product_access ?? undefined;
     return message;
   },
 };
