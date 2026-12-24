@@ -155,7 +155,7 @@ exports.GetTeacherRolesRequest = {
     },
 };
 function createBaseGetTeacherRolesResponse() {
-    return { roles: [] };
+    return { roles: [], teacher_role_id: undefined };
 }
 exports.GetTeacherRolesResponse = {
     encode(message, writer = new wire_1.BinaryWriter()) {
@@ -164,6 +164,9 @@ exports.GetTeacherRolesResponse = {
             writer.int32((0, user_role_1.staffPermissionToNumber)(v));
         }
         writer.join();
+        if (message.teacher_role_id !== undefined) {
+            object_id_1.ObjectId.encode(message.teacher_role_id, writer.uint32(18).fork()).join();
+        }
         return writer;
     },
     decode(input, length) {
@@ -186,6 +189,12 @@ exports.GetTeacherRolesResponse = {
                         continue;
                     }
                     break;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.teacher_role_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -197,12 +206,16 @@ exports.GetTeacherRolesResponse = {
     fromJSON(object) {
         return {
             roles: globalThis.Array.isArray(object?.roles) ? object.roles.map((e) => (0, user_role_1.staffPermissionFromJSON)(e)) : [],
+            teacher_role_id: isSet(object.teacherRoleId) ? object_id_1.ObjectId.fromJSON(object.teacherRoleId) : undefined,
         };
     },
     toJSON(message) {
         const obj = {};
         if (message.roles?.length) {
             obj.roles = message.roles.map((e) => (0, user_role_1.staffPermissionToJSON)(e));
+        }
+        if (message.teacher_role_id !== undefined) {
+            obj.teacherRoleId = object_id_1.ObjectId.toJSON(message.teacher_role_id);
         }
         return obj;
     },
@@ -212,6 +225,9 @@ exports.GetTeacherRolesResponse = {
     fromPartial(object) {
         const message = createBaseGetTeacherRolesResponse();
         message.roles = object.roles?.map((e) => e) || [];
+        message.teacher_role_id = (object.teacher_role_id !== undefined && object.teacher_role_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.teacher_role_id)
+            : undefined;
         return message;
     },
 };

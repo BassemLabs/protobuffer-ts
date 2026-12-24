@@ -39,10 +39,19 @@ export interface ResourceAccessSettings {
 export interface AccessRule {
     permission_type?: AccessPermissionType | undefined;
     principal?: PrincipalType | undefined;
+    /** A permission from an older policy, retained while schools migrate. */
     role?: StaffPermission | undefined;
+    /** Exactly one of principal, role or teacher_role_id identifies the target. */
+    teacher_role_id?: ObjectId | undefined;
+}
+/** Role picker entries exclude permissions and individual staff assignments. */
+export interface ResourceAccessRole {
+    id: ObjectId | undefined;
+    name?: string | undefined;
 }
 export declare const ResourceAccessSettings: MessageFns<ResourceAccessSettings>;
 export declare const AccessRule: MessageFns<AccessRule>;
+export declare const ResourceAccessRole: MessageFns<ResourceAccessRole>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 export type DeepPartial<T> = T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>> : T extends {} ? {
     [K in keyof T]?: DeepPartial<T[K]>;

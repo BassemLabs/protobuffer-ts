@@ -61,6 +61,8 @@ export interface TeacherContext {
     homeroom_ids: ObjectId[];
     homerooms_subject_ids: HomeroomSubjectId[];
     roles: StaffPermission[];
+    /** The assigned staff role in this school, independent of effective permissions. */
+    teacher_role_id?: ObjectId | undefined;
 }
 export interface StudentContext {
     /** Cached org active school year to avoid repeated org fetches. */

@@ -173,8 +173,21 @@ export interface ResourceAccessSettings {
 
 export interface AccessRule {
   permission_type?: AccessPermissionType | undefined;
-  principal?: PrincipalType | undefined;
-  role?: StaffPermission | undefined;
+  principal?:
+    | PrincipalType
+    | undefined;
+  /** A permission from an older policy, retained while schools migrate. */
+  role?:
+    | StaffPermission
+    | undefined;
+  /** Exactly one of principal, role or teacher_role_id identifies the target. */
+  teacher_role_id?: ObjectId | undefined;
+}
+
+/** Role picker entries exclude permissions and individual staff assignments. */
+export interface ResourceAccessRole {
+  id: ObjectId | undefined;
+  name?: string | undefined;
 }
 
 function createBaseResourceAccessSettings(): ResourceAccessSettings {
@@ -301,7 +314,7 @@ export const ResourceAccessSettings: MessageFns<ResourceAccessSettings> = {
 };
 
 function createBaseAccessRule(): AccessRule {
-  return { permission_type: undefined, principal: undefined, role: undefined };
+  return { permission_type: undefined, principal: undefined, role: undefined, teacher_role_id: undefined };
 }
 
 export const AccessRule: MessageFns<AccessRule> = {
@@ -314,6 +327,9 @@ export const AccessRule: MessageFns<AccessRule> = {
     }
     if (message.role !== undefined) {
       writer.uint32(24).int32(staffPermissionToNumber(message.role));
+    }
+    if (message.teacher_role_id !== undefined) {
+      ObjectId.encode(message.teacher_role_id, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -346,6 +362,13 @@ export const AccessRule: MessageFns<AccessRule> = {
 
           message.role = staffPermissionFromJSON(reader.int32());
           continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.teacher_role_id = ObjectId.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -360,6 +383,7 @@ export const AccessRule: MessageFns<AccessRule> = {
       permission_type: isSet(object.permissionType) ? accessPermissionTypeFromJSON(object.permissionType) : undefined,
       principal: isSet(object.principal) ? principalTypeFromJSON(object.principal) : undefined,
       role: isSet(object.role) ? staffPermissionFromJSON(object.role) : undefined,
+      teacher_role_id: isSet(object.teacherRoleId) ? ObjectId.fromJSON(object.teacherRoleId) : undefined,
     };
   },
 
@@ -374,6 +398,9 @@ export const AccessRule: MessageFns<AccessRule> = {
     if (message.role !== undefined) {
       obj.role = staffPermissionToJSON(message.role);
     }
+    if (message.teacher_role_id !== undefined) {
+      obj.teacherRoleId = ObjectId.toJSON(message.teacher_role_id);
+    }
     return obj;
   },
 
@@ -385,6 +412,83 @@ export const AccessRule: MessageFns<AccessRule> = {
     message.permission_type = object.permission_type ?? undefined;
     message.principal = object.principal ?? undefined;
     message.role = object.role ?? undefined;
+    message.teacher_role_id = (object.teacher_role_id !== undefined && object.teacher_role_id !== null)
+      ? ObjectId.fromPartial(object.teacher_role_id)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseResourceAccessRole(): ResourceAccessRole {
+  return { id: undefined, name: undefined };
+}
+
+export const ResourceAccessRole: MessageFns<ResourceAccessRole> = {
+  encode(message: ResourceAccessRole, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== undefined) {
+      ObjectId.encode(message.id, writer.uint32(10).fork()).join();
+    }
+    if (message.name !== undefined) {
+      writer.uint32(18).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ResourceAccessRole {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseResourceAccessRole();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ResourceAccessRole {
+    return {
+      id: isSet(object.id) ? ObjectId.fromJSON(object.id) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+    };
+  },
+
+  toJSON(message: ResourceAccessRole): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = ObjectId.toJSON(message.id);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ResourceAccessRole>, I>>(base?: I): ResourceAccessRole {
+    return ResourceAccessRole.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ResourceAccessRole>, I>>(object: I): ResourceAccessRole {
+    const message = createBaseResourceAccessRole();
+    message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
+    message.name = object.name ?? undefined;
     return message;
   },
 };

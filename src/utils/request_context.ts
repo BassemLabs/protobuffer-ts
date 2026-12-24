@@ -177,6 +177,8 @@ export interface TeacherContext {
   homeroom_ids: ObjectId[];
   homerooms_subject_ids: HomeroomSubjectId[];
   roles: StaffPermission[];
+  /** The assigned staff role in this school, independent of effective permissions. */
+  teacher_role_id?: ObjectId | undefined;
 }
 
 export interface StudentContext {
@@ -657,6 +659,7 @@ function createBaseTeacherContext(): TeacherContext {
     homeroom_ids: [],
     homerooms_subject_ids: [],
     roles: [],
+    teacher_role_id: undefined,
   };
 }
 
@@ -682,6 +685,9 @@ export const TeacherContext: MessageFns<TeacherContext> = {
       writer.int32(staffPermissionToNumber(v));
     }
     writer.join();
+    if (message.teacher_role_id !== undefined) {
+      ObjectId.encode(message.teacher_role_id, writer.uint32(58).fork()).join();
+    }
     return writer;
   },
 
@@ -744,6 +750,13 @@ export const TeacherContext: MessageFns<TeacherContext> = {
           }
 
           break;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.teacher_role_id = ObjectId.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -771,6 +784,7 @@ export const TeacherContext: MessageFns<TeacherContext> = {
         ? object.homeroomsSubjectIds.map((e: any) => HomeroomSubjectId.fromJSON(e))
         : [],
       roles: globalThis.Array.isArray(object?.roles) ? object.roles.map((e: any) => staffPermissionFromJSON(e)) : [],
+      teacher_role_id: isSet(object.teacherRoleId) ? ObjectId.fromJSON(object.teacherRoleId) : undefined,
     };
   },
 
@@ -794,6 +808,9 @@ export const TeacherContext: MessageFns<TeacherContext> = {
     if (message.roles?.length) {
       obj.roles = message.roles.map((e) => staffPermissionToJSON(e));
     }
+    if (message.teacher_role_id !== undefined) {
+      obj.teacherRoleId = ObjectId.toJSON(message.teacher_role_id);
+    }
     return obj;
   },
 
@@ -811,6 +828,9 @@ export const TeacherContext: MessageFns<TeacherContext> = {
     message.homeroom_ids = object.homeroom_ids?.map((e) => ObjectId.fromPartial(e)) || [];
     message.homerooms_subject_ids = object.homerooms_subject_ids?.map((e) => HomeroomSubjectId.fromPartial(e)) || [];
     message.roles = object.roles?.map((e) => e) || [];
+    message.teacher_role_id = (object.teacher_role_id !== undefined && object.teacher_role_id !== null)
+      ? ObjectId.fromPartial(object.teacher_role_id)
+      : undefined;
     return message;
   },
 };

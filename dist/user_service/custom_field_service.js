@@ -5,8 +5,8 @@
 //   protoc               unknown
 // source: user_service/custom_field_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.FieldUpdateRequest = exports.FieldUpdateSummary = exports.FieldUpdateChange = exports.FieldUpdateInput = exports.GenerateRegexPatternFromDescriptionResponse = exports.GenerateRegexPatternFromDescriptionRequest = exports.UpdateResourceAccessSettingsRequest = exports.CreateResourceAccessSettingsRequest = exports.GetResourceAccessSettingsResponse = exports.GetResourceAccessSettingsRequest = exports.RejectGroupRequest = exports.ApproveGroupRequest = exports.GetGroupStatusRequest = exports.GetCustomFieldsGroupsWithFieldsResponse = exports.ReorderCustomFieldsRequest = exports.ReorderCustomFieldsGroupsRequest = exports.GetTeacherGroupsWithFieldsRequest = exports.GetParentGroupsWithFieldsRequest = exports.GetReportTemplateFieldsRequest = exports.GetStudentGroupsWithFieldsRequest = exports.GetCustomFieldsGroupsByUserTypeAndProfileSectionRequest = exports.GetAccessibleCustomFieldsGroupsRequest = exports.GetAllCustomFieldsGroupsRequest = exports.UpdateCustomFieldsGroupRequest = exports.CreateCustomFieldsGroupRequest = exports.GetCustomFieldsGroupsResponse = exports.RemoveDocumentFromCustomFieldEntryRequest = exports.UploadDocumentToCustomFieldEntryRequest = exports.UpdateCustomFieldsForGroupResponse = exports.CustomFieldEntryUpdate = exports.UpdateCustomFieldsForGroupRequest = exports.GetGroupActiveEntriesForUserResponse = exports.GetGroupActiveEntriesForUserRequest = exports.GetCustomFieldEntriesByUserAndGroupResponse = exports.GetCustomFieldEntriesByUserAndGroupRequest = exports.GetAllCustomFieldEntriesByUserResponse = exports.GetAllCustomFieldEntriesByUserRequest = exports.UpdateStudentPrimaryIdCustomFieldRequest = exports.GetStudentPrimaryIdFieldResponse = exports.GetStudentPrimaryIdFieldRequest = exports.UpdateCustomFieldRequest = exports.CreateCustomFieldRequest = exports.GetCustomFieldsByUserTypeResponse = exports.GetCustomFieldsByUserTypeRequest = exports.GetActiveCustomFieldsByGroupResponse = exports.GetActiveCustomFieldsByGroupRequest = exports.GetCustomFieldsByGroupResponse = exports.GetCustomFieldsByGroupRequest = exports.FieldUpdateStatus = exports.protobufPackage = void 0;
-exports.DeclineFieldUpdateRequest = exports.FieldUpdateQueue = exports.ListFieldUpdatesRequest = exports.FieldUpdateById = exports.SubmittedFieldUpdates = exports.SubmitFieldUpdateRequest = exports.SubmitFieldChange = exports.StagedFieldUpdateFile = exports.StageFieldUpdateFileRequest = exports.FieldUpdateState = exports.FieldUpdateFieldState = exports.FieldUpdateTarget = void 0;
+exports.FieldUpdateSummary = exports.FieldUpdateChange = exports.FieldUpdateInput = exports.GenerateRegexPatternFromDescriptionResponse = exports.GenerateRegexPatternFromDescriptionRequest = exports.UpdateResourceAccessSettingsRequest = exports.CreateResourceAccessSettingsRequest = exports.GetResourceAccessSettingsResponse = exports.ListResourceAccessRolesResponse = exports.GetResourceAccessSettingsRequest = exports.RejectGroupRequest = exports.ApproveGroupRequest = exports.GetGroupStatusRequest = exports.GetCustomFieldsGroupsWithFieldsResponse = exports.ReorderCustomFieldsRequest = exports.ReorderCustomFieldsGroupsRequest = exports.GetTeacherGroupsWithFieldsRequest = exports.GetParentGroupsWithFieldsRequest = exports.GetReportTemplateFieldsRequest = exports.GetStudentGroupsWithFieldsRequest = exports.GetCustomFieldsGroupsByUserTypeAndProfileSectionRequest = exports.GetAccessibleCustomFieldsGroupsRequest = exports.GetAllCustomFieldsGroupsRequest = exports.UpdateCustomFieldsGroupRequest = exports.CreateCustomFieldsGroupRequest = exports.GetCustomFieldsGroupsResponse = exports.RemoveDocumentFromCustomFieldEntryRequest = exports.UploadDocumentToCustomFieldEntryRequest = exports.UpdateCustomFieldsForGroupResponse = exports.CustomFieldEntryUpdate = exports.UpdateCustomFieldsForGroupRequest = exports.GetGroupActiveEntriesForUserResponse = exports.GetGroupActiveEntriesForUserRequest = exports.GetCustomFieldEntriesByUserAndGroupResponse = exports.GetCustomFieldEntriesByUserAndGroupRequest = exports.GetAllCustomFieldEntriesByUserResponse = exports.GetAllCustomFieldEntriesByUserRequest = exports.UpdateStudentPrimaryIdCustomFieldRequest = exports.GetStudentPrimaryIdFieldResponse = exports.GetStudentPrimaryIdFieldRequest = exports.UpdateCustomFieldRequest = exports.CreateCustomFieldRequest = exports.GetCustomFieldsByUserTypeResponse = exports.GetCustomFieldsByUserTypeRequest = exports.GetActiveCustomFieldsByGroupResponse = exports.GetActiveCustomFieldsByGroupRequest = exports.GetCustomFieldsByGroupResponse = exports.GetCustomFieldsByGroupRequest = exports.FieldUpdateStatus = exports.protobufPackage = void 0;
+exports.DeclineFieldUpdateRequest = exports.FieldUpdateQueue = exports.ListFieldUpdatesRequest = exports.FieldUpdateById = exports.SubmittedFieldUpdates = exports.SubmitFieldUpdateRequest = exports.SubmitFieldChange = exports.StagedFieldUpdateFile = exports.StageFieldUpdateFileRequest = exports.FieldUpdateState = exports.FieldUpdateFieldState = exports.FieldUpdateTarget = exports.FieldUpdateRequest = void 0;
 exports.fieldUpdateStatusFromJSON = fieldUpdateStatusFromJSON;
 exports.fieldUpdateStatusToJSON = fieldUpdateStatusToJSON;
 exports.fieldUpdateStatusToNumber = fieldUpdateStatusToNumber;
@@ -3407,6 +3407,60 @@ exports.GetResourceAccessSettingsRequest = {
         return message;
     },
 };
+function createBaseListResourceAccessRolesResponse() {
+    return { roles: [] };
+}
+exports.ListResourceAccessRolesResponse = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        for (const v of message.roles) {
+            resource_access_settings_1.ResourceAccessRole.encode(v, writer.uint32(10).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseListResourceAccessRolesResponse();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.roles.push(resource_access_settings_1.ResourceAccessRole.decode(reader, reader.uint32()));
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            roles: globalThis.Array.isArray(object?.roles)
+                ? object.roles.map((e) => resource_access_settings_1.ResourceAccessRole.fromJSON(e))
+                : [],
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.roles?.length) {
+            obj.roles = message.roles.map((e) => resource_access_settings_1.ResourceAccessRole.toJSON(e));
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.ListResourceAccessRolesResponse.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseListResourceAccessRolesResponse();
+        message.roles = object.roles?.map((e) => resource_access_settings_1.ResourceAccessRole.fromPartial(e)) || [];
+        return message;
+    },
+};
 function createBaseGetResourceAccessSettingsResponse() {
     return { settings: [] };
 }
@@ -3560,7 +3614,7 @@ exports.CreateResourceAccessSettingsRequest = {
     },
 };
 function createBaseUpdateResourceAccessSettingsRequest() {
-    return { context: undefined, id: undefined, name: undefined, access_rules: [] };
+    return { context: undefined, id: undefined, name: undefined, access_rules: [], staff_role_rules: undefined };
 }
 exports.UpdateResourceAccessSettingsRequest = {
     encode(message, writer = new wire_1.BinaryWriter()) {
@@ -3575,6 +3629,9 @@ exports.UpdateResourceAccessSettingsRequest = {
         }
         for (const v of message.access_rules) {
             resource_access_settings_1.AccessRule.encode(v, writer.uint32(34).fork()).join();
+        }
+        if (message.staff_role_rules !== undefined) {
+            writer.uint32(40).bool(message.staff_role_rules);
         }
         return writer;
     },
@@ -3609,6 +3666,12 @@ exports.UpdateResourceAccessSettingsRequest = {
                     }
                     message.access_rules.push(resource_access_settings_1.AccessRule.decode(reader, reader.uint32()));
                     continue;
+                case 5:
+                    if (tag !== 40) {
+                        break;
+                    }
+                    message.staff_role_rules = reader.bool();
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -3625,6 +3688,7 @@ exports.UpdateResourceAccessSettingsRequest = {
             access_rules: globalThis.Array.isArray(object?.accessRules)
                 ? object.accessRules.map((e) => resource_access_settings_1.AccessRule.fromJSON(e))
                 : [],
+            staff_role_rules: isSet(object.staffRoleRules) ? globalThis.Boolean(object.staffRoleRules) : undefined,
         };
     },
     toJSON(message) {
@@ -3641,6 +3705,9 @@ exports.UpdateResourceAccessSettingsRequest = {
         if (message.access_rules?.length) {
             obj.accessRules = message.access_rules.map((e) => resource_access_settings_1.AccessRule.toJSON(e));
         }
+        if (message.staff_role_rules !== undefined) {
+            obj.staffRoleRules = message.staff_role_rules;
+        }
         return obj;
     },
     create(base) {
@@ -3654,6 +3721,7 @@ exports.UpdateResourceAccessSettingsRequest = {
         message.id = (object.id !== undefined && object.id !== null) ? object_id_1.ObjectId.fromPartial(object.id) : undefined;
         message.name = object.name ?? undefined;
         message.access_rules = object.access_rules?.map((e) => resource_access_settings_1.AccessRule.fromPartial(e)) || [];
+        message.staff_role_rules = object.staff_role_rules ?? undefined;
         return message;
     },
 };

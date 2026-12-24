@@ -27,7 +27,7 @@ import {
   StudentPrimaryIdField,
 } from "./custom_field";
 import { CustomFieldEntry } from "./custom_field_entry";
-import { AccessRule, ResourceAccessSettings } from "./resource_access_settings";
+import { AccessRule, ResourceAccessRole, ResourceAccessSettings } from "./resource_access_settings";
 import { StudentStatus, studentStatusFromJSON, studentStatusToJSON, studentStatusToNumber } from "./student";
 
 export const protobufPackage = "user_service";
@@ -355,6 +355,10 @@ export interface GetResourceAccessSettingsRequest {
   context: RequestContext | undefined;
 }
 
+export interface ListResourceAccessRolesResponse {
+  roles: ResourceAccessRole[];
+}
+
 export interface GetResourceAccessSettingsResponse {
   settings: ResourceAccessSettings[];
 }
@@ -371,6 +375,8 @@ export interface UpdateResourceAccessSettingsRequest {
   id: ObjectId | undefined;
   name?: string | undefined;
   access_rules: AccessRule[];
+  /** Older editors cannot distinguish removing all staff roles from omitting them. */
+  staff_role_rules?: boolean | undefined;
 }
 
 export interface GenerateRegexPatternFromDescriptionRequest {
@@ -4316,6 +4322,69 @@ export const GetResourceAccessSettingsRequest: MessageFns<GetResourceAccessSetti
   },
 };
 
+function createBaseListResourceAccessRolesResponse(): ListResourceAccessRolesResponse {
+  return { roles: [] };
+}
+
+export const ListResourceAccessRolesResponse: MessageFns<ListResourceAccessRolesResponse> = {
+  encode(message: ListResourceAccessRolesResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.roles) {
+      ResourceAccessRole.encode(v!, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListResourceAccessRolesResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListResourceAccessRolesResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.roles.push(ResourceAccessRole.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListResourceAccessRolesResponse {
+    return {
+      roles: globalThis.Array.isArray(object?.roles)
+        ? object.roles.map((e: any) => ResourceAccessRole.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListResourceAccessRolesResponse): unknown {
+    const obj: any = {};
+    if (message.roles?.length) {
+      obj.roles = message.roles.map((e) => ResourceAccessRole.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListResourceAccessRolesResponse>, I>>(base?: I): ListResourceAccessRolesResponse {
+    return ListResourceAccessRolesResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListResourceAccessRolesResponse>, I>>(
+    object: I,
+  ): ListResourceAccessRolesResponse {
+    const message = createBaseListResourceAccessRolesResponse();
+    message.roles = object.roles?.map((e) => ResourceAccessRole.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 function createBaseGetResourceAccessSettingsResponse(): GetResourceAccessSettingsResponse {
   return { settings: [] };
 }
@@ -4494,7 +4563,7 @@ export const CreateResourceAccessSettingsRequest: MessageFns<CreateResourceAcces
 };
 
 function createBaseUpdateResourceAccessSettingsRequest(): UpdateResourceAccessSettingsRequest {
-  return { context: undefined, id: undefined, name: undefined, access_rules: [] };
+  return { context: undefined, id: undefined, name: undefined, access_rules: [], staff_role_rules: undefined };
 }
 
 export const UpdateResourceAccessSettingsRequest: MessageFns<UpdateResourceAccessSettingsRequest> = {
@@ -4510,6 +4579,9 @@ export const UpdateResourceAccessSettingsRequest: MessageFns<UpdateResourceAcces
     }
     for (const v of message.access_rules) {
       AccessRule.encode(v!, writer.uint32(34).fork()).join();
+    }
+    if (message.staff_role_rules !== undefined) {
+      writer.uint32(40).bool(message.staff_role_rules);
     }
     return writer;
   },
@@ -4549,6 +4621,13 @@ export const UpdateResourceAccessSettingsRequest: MessageFns<UpdateResourceAcces
 
           message.access_rules.push(AccessRule.decode(reader, reader.uint32()));
           continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.staff_role_rules = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -4566,6 +4645,7 @@ export const UpdateResourceAccessSettingsRequest: MessageFns<UpdateResourceAcces
       access_rules: globalThis.Array.isArray(object?.accessRules)
         ? object.accessRules.map((e: any) => AccessRule.fromJSON(e))
         : [],
+      staff_role_rules: isSet(object.staffRoleRules) ? globalThis.Boolean(object.staffRoleRules) : undefined,
     };
   },
 
@@ -4582,6 +4662,9 @@ export const UpdateResourceAccessSettingsRequest: MessageFns<UpdateResourceAcces
     }
     if (message.access_rules?.length) {
       obj.accessRules = message.access_rules.map((e) => AccessRule.toJSON(e));
+    }
+    if (message.staff_role_rules !== undefined) {
+      obj.staffRoleRules = message.staff_role_rules;
     }
     return obj;
   },
@@ -4601,6 +4684,7 @@ export const UpdateResourceAccessSettingsRequest: MessageFns<UpdateResourceAcces
     message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
     message.name = object.name ?? undefined;
     message.access_rules = object.access_rules?.map((e) => AccessRule.fromPartial(e)) || [];
+    message.staff_role_rules = object.staff_role_rules ?? undefined;
     return message;
   },
 };

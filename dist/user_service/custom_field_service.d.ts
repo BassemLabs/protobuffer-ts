@@ -5,7 +5,7 @@ import { RequestContext } from "../utils/request_context";
 import { UserType } from "../utils/user_type";
 import { CustomField, CustomFieldsGroup, CustomFieldsGroupWithFields, CustomFieldType, StudentPrimaryIdField } from "./custom_field";
 import { CustomFieldEntry } from "./custom_field_entry";
-import { AccessRule, ResourceAccessSettings } from "./resource_access_settings";
+import { AccessRule, ResourceAccessRole, ResourceAccessSettings } from "./resource_access_settings";
 import { StudentStatus } from "./student";
 export declare const protobufPackage = "user_service";
 export declare enum FieldUpdateStatus {
@@ -222,6 +222,9 @@ export interface RejectGroupRequest {
 export interface GetResourceAccessSettingsRequest {
     context: RequestContext | undefined;
 }
+export interface ListResourceAccessRolesResponse {
+    roles: ResourceAccessRole[];
+}
 export interface GetResourceAccessSettingsResponse {
     settings: ResourceAccessSettings[];
 }
@@ -236,6 +239,8 @@ export interface UpdateResourceAccessSettingsRequest {
     id: ObjectId | undefined;
     name?: string | undefined;
     access_rules: AccessRule[];
+    /** Older editors cannot distinguish removing all staff roles from omitting them. */
+    staff_role_rules?: boolean | undefined;
 }
 export interface GenerateRegexPatternFromDescriptionRequest {
     context: RequestContext | undefined;
@@ -392,6 +397,7 @@ export declare const GetGroupStatusRequest: MessageFns<GetGroupStatusRequest>;
 export declare const ApproveGroupRequest: MessageFns<ApproveGroupRequest>;
 export declare const RejectGroupRequest: MessageFns<RejectGroupRequest>;
 export declare const GetResourceAccessSettingsRequest: MessageFns<GetResourceAccessSettingsRequest>;
+export declare const ListResourceAccessRolesResponse: MessageFns<ListResourceAccessRolesResponse>;
 export declare const GetResourceAccessSettingsResponse: MessageFns<GetResourceAccessSettingsResponse>;
 export declare const CreateResourceAccessSettingsRequest: MessageFns<CreateResourceAccessSettingsRequest>;
 export declare const UpdateResourceAccessSettingsRequest: MessageFns<UpdateResourceAccessSettingsRequest>;

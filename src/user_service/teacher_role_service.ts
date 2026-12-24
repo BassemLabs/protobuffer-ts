@@ -26,6 +26,7 @@ export interface GetTeacherRolesRequest {
 
 export interface GetTeacherRolesResponse {
   roles: StaffPermission[];
+  teacher_role_id?: ObjectId | undefined;
 }
 
 export interface ListTeacherRolesRequest {
@@ -237,7 +238,7 @@ export const GetTeacherRolesRequest: MessageFns<GetTeacherRolesRequest> = {
 };
 
 function createBaseGetTeacherRolesResponse(): GetTeacherRolesResponse {
-  return { roles: [] };
+  return { roles: [], teacher_role_id: undefined };
 }
 
 export const GetTeacherRolesResponse: MessageFns<GetTeacherRolesResponse> = {
@@ -247,6 +248,9 @@ export const GetTeacherRolesResponse: MessageFns<GetTeacherRolesResponse> = {
       writer.int32(staffPermissionToNumber(v));
     }
     writer.join();
+    if (message.teacher_role_id !== undefined) {
+      ObjectId.encode(message.teacher_role_id, writer.uint32(18).fork()).join();
+    }
     return writer;
   },
 
@@ -274,6 +278,13 @@ export const GetTeacherRolesResponse: MessageFns<GetTeacherRolesResponse> = {
           }
 
           break;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.teacher_role_id = ObjectId.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -286,6 +297,7 @@ export const GetTeacherRolesResponse: MessageFns<GetTeacherRolesResponse> = {
   fromJSON(object: any): GetTeacherRolesResponse {
     return {
       roles: globalThis.Array.isArray(object?.roles) ? object.roles.map((e: any) => staffPermissionFromJSON(e)) : [],
+      teacher_role_id: isSet(object.teacherRoleId) ? ObjectId.fromJSON(object.teacherRoleId) : undefined,
     };
   },
 
@@ -293,6 +305,9 @@ export const GetTeacherRolesResponse: MessageFns<GetTeacherRolesResponse> = {
     const obj: any = {};
     if (message.roles?.length) {
       obj.roles = message.roles.map((e) => staffPermissionToJSON(e));
+    }
+    if (message.teacher_role_id !== undefined) {
+      obj.teacherRoleId = ObjectId.toJSON(message.teacher_role_id);
     }
     return obj;
   },
@@ -303,6 +318,9 @@ export const GetTeacherRolesResponse: MessageFns<GetTeacherRolesResponse> = {
   fromPartial<I extends Exact<DeepPartial<GetTeacherRolesResponse>, I>>(object: I): GetTeacherRolesResponse {
     const message = createBaseGetTeacherRolesResponse();
     message.roles = object.roles?.map((e) => e) || [];
+    message.teacher_role_id = (object.teacher_role_id !== undefined && object.teacher_role_id !== null)
+      ? ObjectId.fromPartial(object.teacher_role_id)
+      : undefined;
     return message;
   },
 };

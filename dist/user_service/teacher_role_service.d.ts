@@ -15,6 +15,7 @@ export interface GetTeacherRolesRequest {
 }
 export interface GetTeacherRolesResponse {
     roles: StaffPermission[];
+    teacher_role_id?: ObjectId | undefined;
 }
 export interface ListTeacherRolesRequest {
     context: RequestContext | undefined;
