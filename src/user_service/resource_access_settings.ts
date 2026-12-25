@@ -8,7 +8,6 @@
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { ObjectId } from "../utils/object_id";
 import { UserType, userTypeFromJSON, userTypeToJSON, userTypeToNumber } from "../utils/user_type";
-import { StaffPermission, staffPermissionFromJSON, staffPermissionToJSON, staffPermissionToNumber } from "./user_role";
 
 export const protobufPackage = "user_service";
 
@@ -176,11 +175,7 @@ export interface AccessRule {
   principal?:
     | PrincipalType
     | undefined;
-  /** A permission from an older policy, retained while schools migrate. */
-  role?:
-    | StaffPermission
-    | undefined;
-  /** Exactly one of principal, role or teacher_role_id identifies the target. */
+  /** Exactly one of principal or teacher_role_id identifies the target. */
   teacher_role_id?: ObjectId | undefined;
 }
 
@@ -314,7 +309,7 @@ export const ResourceAccessSettings: MessageFns<ResourceAccessSettings> = {
 };
 
 function createBaseAccessRule(): AccessRule {
-  return { permission_type: undefined, principal: undefined, role: undefined, teacher_role_id: undefined };
+  return { permission_type: undefined, principal: undefined, teacher_role_id: undefined };
 }
 
 export const AccessRule: MessageFns<AccessRule> = {
@@ -324,9 +319,6 @@ export const AccessRule: MessageFns<AccessRule> = {
     }
     if (message.principal !== undefined) {
       writer.uint32(16).int32(principalTypeToNumber(message.principal));
-    }
-    if (message.role !== undefined) {
-      writer.uint32(24).int32(staffPermissionToNumber(message.role));
     }
     if (message.teacher_role_id !== undefined) {
       ObjectId.encode(message.teacher_role_id, writer.uint32(34).fork()).join();
@@ -355,13 +347,6 @@ export const AccessRule: MessageFns<AccessRule> = {
 
           message.principal = principalTypeFromJSON(reader.int32());
           continue;
-        case 3:
-          if (tag !== 24) {
-            break;
-          }
-
-          message.role = staffPermissionFromJSON(reader.int32());
-          continue;
         case 4:
           if (tag !== 34) {
             break;
@@ -382,7 +367,6 @@ export const AccessRule: MessageFns<AccessRule> = {
     return {
       permission_type: isSet(object.permissionType) ? accessPermissionTypeFromJSON(object.permissionType) : undefined,
       principal: isSet(object.principal) ? principalTypeFromJSON(object.principal) : undefined,
-      role: isSet(object.role) ? staffPermissionFromJSON(object.role) : undefined,
       teacher_role_id: isSet(object.teacherRoleId) ? ObjectId.fromJSON(object.teacherRoleId) : undefined,
     };
   },
@@ -394,9 +378,6 @@ export const AccessRule: MessageFns<AccessRule> = {
     }
     if (message.principal !== undefined) {
       obj.principal = principalTypeToJSON(message.principal);
-    }
-    if (message.role !== undefined) {
-      obj.role = staffPermissionToJSON(message.role);
     }
     if (message.teacher_role_id !== undefined) {
       obj.teacherRoleId = ObjectId.toJSON(message.teacher_role_id);
@@ -411,7 +392,6 @@ export const AccessRule: MessageFns<AccessRule> = {
     const message = createBaseAccessRule();
     message.permission_type = object.permission_type ?? undefined;
     message.principal = object.principal ?? undefined;
-    message.role = object.role ?? undefined;
     message.teacher_role_id = (object.teacher_role_id !== undefined && object.teacher_role_id !== null)
       ? ObjectId.fromPartial(object.teacher_role_id)
       : undefined;

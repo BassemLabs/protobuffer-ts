@@ -19,7 +19,6 @@ exports.accessPermissionTypeToNumber = accessPermissionTypeToNumber;
 const wire_1 = require("@bufbuild/protobuf/wire");
 const object_id_1 = require("../utils/object_id");
 const user_type_1 = require("../utils/user_type");
-const user_role_1 = require("./user_role");
 exports.protobufPackage = "user_service";
 var OwnershipKind;
 (function (OwnershipKind) {
@@ -276,7 +275,7 @@ exports.ResourceAccessSettings = {
     },
 };
 function createBaseAccessRule() {
-    return { permission_type: undefined, principal: undefined, role: undefined, teacher_role_id: undefined };
+    return { permission_type: undefined, principal: undefined, teacher_role_id: undefined };
 }
 exports.AccessRule = {
     encode(message, writer = new wire_1.BinaryWriter()) {
@@ -285,9 +284,6 @@ exports.AccessRule = {
         }
         if (message.principal !== undefined) {
             writer.uint32(16).int32(principalTypeToNumber(message.principal));
-        }
-        if (message.role !== undefined) {
-            writer.uint32(24).int32((0, user_role_1.staffPermissionToNumber)(message.role));
         }
         if (message.teacher_role_id !== undefined) {
             object_id_1.ObjectId.encode(message.teacher_role_id, writer.uint32(34).fork()).join();
@@ -313,12 +309,6 @@ exports.AccessRule = {
                     }
                     message.principal = principalTypeFromJSON(reader.int32());
                     continue;
-                case 3:
-                    if (tag !== 24) {
-                        break;
-                    }
-                    message.role = (0, user_role_1.staffPermissionFromJSON)(reader.int32());
-                    continue;
                 case 4:
                     if (tag !== 34) {
                         break;
@@ -337,7 +327,6 @@ exports.AccessRule = {
         return {
             permission_type: isSet(object.permissionType) ? accessPermissionTypeFromJSON(object.permissionType) : undefined,
             principal: isSet(object.principal) ? principalTypeFromJSON(object.principal) : undefined,
-            role: isSet(object.role) ? (0, user_role_1.staffPermissionFromJSON)(object.role) : undefined,
             teacher_role_id: isSet(object.teacherRoleId) ? object_id_1.ObjectId.fromJSON(object.teacherRoleId) : undefined,
         };
     },
@@ -348,9 +337,6 @@ exports.AccessRule = {
         }
         if (message.principal !== undefined) {
             obj.principal = principalTypeToJSON(message.principal);
-        }
-        if (message.role !== undefined) {
-            obj.role = (0, user_role_1.staffPermissionToJSON)(message.role);
         }
         if (message.teacher_role_id !== undefined) {
             obj.teacherRoleId = object_id_1.ObjectId.toJSON(message.teacher_role_id);
@@ -364,7 +350,6 @@ exports.AccessRule = {
         const message = createBaseAccessRule();
         message.permission_type = object.permission_type ?? undefined;
         message.principal = object.principal ?? undefined;
-        message.role = object.role ?? undefined;
         message.teacher_role_id = (object.teacher_role_id !== undefined && object.teacher_role_id !== null)
             ? object_id_1.ObjectId.fromPartial(object.teacher_role_id)
             : undefined;

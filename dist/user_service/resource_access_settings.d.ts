@@ -1,7 +1,6 @@
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { ObjectId } from "../utils/object_id";
 import { UserType } from "../utils/user_type";
-import { StaffPermission } from "./user_role";
 export declare const protobufPackage = "user_service";
 export declare enum OwnershipKind {
     OWNED = "OWNED",
@@ -39,9 +38,7 @@ export interface ResourceAccessSettings {
 export interface AccessRule {
     permission_type?: AccessPermissionType | undefined;
     principal?: PrincipalType | undefined;
-    /** A permission from an older policy, retained while schools migrate. */
-    role?: StaffPermission | undefined;
-    /** Exactly one of principal, role or teacher_role_id identifies the target. */
+    /** Exactly one of principal or teacher_role_id identifies the target. */
     teacher_role_id?: ObjectId | undefined;
 }
 /** Role picker entries exclude permissions and individual staff assignments. */
