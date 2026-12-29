@@ -318,6 +318,12 @@ export interface CreateDefaultResourceAccessSettingsForOrgRequest {
 export interface CreateDefaultResourceAccessSettingsForOrgResponse {
 }
 
+export interface ListStudentLookupsRequest {
+  context: RequestContext | undefined;
+  school_year: ObjectId | undefined;
+  show_all?: boolean | undefined;
+}
+
 export interface GetStudentsListWithFiltersRequest {
   context: RequestContext | undefined;
   per_page?: number | undefined;
@@ -4627,6 +4633,99 @@ export const CreateDefaultResourceAccessSettingsForOrgResponse: MessageFns<
     _: I,
   ): CreateDefaultResourceAccessSettingsForOrgResponse {
     const message = createBaseCreateDefaultResourceAccessSettingsForOrgResponse();
+    return message;
+  },
+};
+
+function createBaseListStudentLookupsRequest(): ListStudentLookupsRequest {
+  return { context: undefined, school_year: undefined, show_all: undefined };
+}
+
+export const ListStudentLookupsRequest: MessageFns<ListStudentLookupsRequest> = {
+  encode(message: ListStudentLookupsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.school_year !== undefined) {
+      ObjectId.encode(message.school_year, writer.uint32(18).fork()).join();
+    }
+    if (message.show_all !== undefined) {
+      writer.uint32(24).bool(message.show_all);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListStudentLookupsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListStudentLookupsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.school_year = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.show_all = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListStudentLookupsRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      school_year: isSet(object.schoolYear) ? ObjectId.fromJSON(object.schoolYear) : undefined,
+      show_all: isSet(object.showAll) ? globalThis.Boolean(object.showAll) : undefined,
+    };
+  },
+
+  toJSON(message: ListStudentLookupsRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.school_year !== undefined) {
+      obj.schoolYear = ObjectId.toJSON(message.school_year);
+    }
+    if (message.show_all !== undefined) {
+      obj.showAll = message.show_all;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListStudentLookupsRequest>, I>>(base?: I): ListStudentLookupsRequest {
+    return ListStudentLookupsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListStudentLookupsRequest>, I>>(object: I): ListStudentLookupsRequest {
+    const message = createBaseListStudentLookupsRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.school_year = (object.school_year !== undefined && object.school_year !== null)
+      ? ObjectId.fromPartial(object.school_year)
+      : undefined;
+    message.show_all = object.show_all ?? undefined;
     return message;
   },
 };

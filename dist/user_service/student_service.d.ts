@@ -232,6 +232,11 @@ export interface CreateDefaultResourceAccessSettingsForOrgRequest {
 /** Empty response - if successful, default resource access settings have been created */
 export interface CreateDefaultResourceAccessSettingsForOrgResponse {
 }
+export interface ListStudentLookupsRequest {
+    context: RequestContext | undefined;
+    school_year: ObjectId | undefined;
+    show_all?: boolean | undefined;
+}
 export interface GetStudentsListWithFiltersRequest {
     context: RequestContext | undefined;
     per_page?: number | undefined;
@@ -454,6 +459,7 @@ export declare const ExecuteStartSchoolYearPhase3SendEmailsRequest: MessageFns<E
 export declare const ExecuteStartSchoolYearPhase3SendEmailsResponse: MessageFns<ExecuteStartSchoolYearPhase3SendEmailsResponse>;
 export declare const CreateDefaultResourceAccessSettingsForOrgRequest: MessageFns<CreateDefaultResourceAccessSettingsForOrgRequest>;
 export declare const CreateDefaultResourceAccessSettingsForOrgResponse: MessageFns<CreateDefaultResourceAccessSettingsForOrgResponse>;
+export declare const ListStudentLookupsRequest: MessageFns<ListStudentLookupsRequest>;
 export declare const GetStudentsListWithFiltersRequest: MessageFns<GetStudentsListWithFiltersRequest>;
 export declare const GetStudentExportCatalogRequest: MessageFns<GetStudentExportCatalogRequest>;
 export declare const GetStudentExportCatalogResponse: MessageFns<GetStudentExportCatalogResponse>;

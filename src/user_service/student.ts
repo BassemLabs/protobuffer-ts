@@ -438,6 +438,18 @@ export interface SchoolYearStudent {
   has_previous_school_year_record?: boolean | undefined;
 }
 
+export interface StudentLookup {
+  id: ObjectId | undefined;
+  name?: string | undefined;
+  grade?: StudentGrade | undefined;
+}
+
+export interface StudentLookupList {
+  students: StudentLookup[];
+  /** When true, the directory is too large. No rows are returned. Search by name instead. */
+  truncated?: boolean | undefined;
+}
+
 /** Student profile data for updates */
 export interface StudentProfile {
   first_name?: string | undefined;
@@ -1338,6 +1350,171 @@ export const SchoolYearStudent: MessageFns<SchoolYearStudent> = {
     message.has_processing_transactions = object.has_processing_transactions ?? undefined;
     message.admission_date = object.admission_date ?? undefined;
     message.has_previous_school_year_record = object.has_previous_school_year_record ?? undefined;
+    return message;
+  },
+};
+
+function createBaseStudentLookup(): StudentLookup {
+  return { id: undefined, name: undefined, grade: undefined };
+}
+
+export const StudentLookup: MessageFns<StudentLookup> = {
+  encode(message: StudentLookup, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== undefined) {
+      ObjectId.encode(message.id, writer.uint32(10).fork()).join();
+    }
+    if (message.name !== undefined) {
+      writer.uint32(18).string(message.name);
+    }
+    if (message.grade !== undefined) {
+      writer.uint32(24).int32(studentGradeToNumber(message.grade));
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): StudentLookup {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseStudentLookup();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.grade = studentGradeFromJSON(reader.int32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): StudentLookup {
+    return {
+      id: isSet(object.id) ? ObjectId.fromJSON(object.id) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      grade: isSet(object.grade) ? studentGradeFromJSON(object.grade) : undefined,
+    };
+  },
+
+  toJSON(message: StudentLookup): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = ObjectId.toJSON(message.id);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.grade !== undefined) {
+      obj.grade = studentGradeToJSON(message.grade);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<StudentLookup>, I>>(base?: I): StudentLookup {
+    return StudentLookup.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<StudentLookup>, I>>(object: I): StudentLookup {
+    const message = createBaseStudentLookup();
+    message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
+    message.name = object.name ?? undefined;
+    message.grade = object.grade ?? undefined;
+    return message;
+  },
+};
+
+function createBaseStudentLookupList(): StudentLookupList {
+  return { students: [], truncated: undefined };
+}
+
+export const StudentLookupList: MessageFns<StudentLookupList> = {
+  encode(message: StudentLookupList, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.students) {
+      StudentLookup.encode(v!, writer.uint32(10).fork()).join();
+    }
+    if (message.truncated !== undefined) {
+      writer.uint32(16).bool(message.truncated);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): StudentLookupList {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseStudentLookupList();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.students.push(StudentLookup.decode(reader, reader.uint32()));
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.truncated = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): StudentLookupList {
+    return {
+      students: globalThis.Array.isArray(object?.students)
+        ? object.students.map((e: any) => StudentLookup.fromJSON(e))
+        : [],
+      truncated: isSet(object.truncated) ? globalThis.Boolean(object.truncated) : undefined,
+    };
+  },
+
+  toJSON(message: StudentLookupList): unknown {
+    const obj: any = {};
+    if (message.students?.length) {
+      obj.students = message.students.map((e) => StudentLookup.toJSON(e));
+    }
+    if (message.truncated !== undefined) {
+      obj.truncated = message.truncated;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<StudentLookupList>, I>>(base?: I): StudentLookupList {
+    return StudentLookupList.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<StudentLookupList>, I>>(object: I): StudentLookupList {
+    const message = createBaseStudentLookupList();
+    message.students = object.students?.map((e) => StudentLookup.fromPartial(e)) || [];
+    message.truncated = object.truncated ?? undefined;
     return message;
   },
 };

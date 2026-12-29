@@ -120,6 +120,16 @@ export interface SchoolYearStudent {
     admission_date?: Date | undefined;
     has_previous_school_year_record?: boolean | undefined;
 }
+export interface StudentLookup {
+    id: ObjectId | undefined;
+    name?: string | undefined;
+    grade?: StudentGrade | undefined;
+}
+export interface StudentLookupList {
+    students: StudentLookup[];
+    /** When true, the directory is too large. No rows are returned. Search by name instead. */
+    truncated?: boolean | undefined;
+}
 /** Student profile data for updates */
 export interface StudentProfile {
     first_name?: string | undefined;
@@ -152,6 +162,8 @@ export declare const StudentExportSelection: MessageFns<StudentExportSelection>;
 export declare const StudentExportRow: MessageFns<StudentExportRow>;
 export declare const Student: MessageFns<Student>;
 export declare const SchoolYearStudent: MessageFns<SchoolYearStudent>;
+export declare const StudentLookup: MessageFns<StudentLookup>;
+export declare const StudentLookupList: MessageFns<StudentLookupList>;
 export declare const StudentProfile: MessageFns<StudentProfile>;
 export declare const StatusHistoryEntry: MessageFns<StatusHistoryEntry>;
 export declare const StudentSchoolYearInformation: MessageFns<StudentSchoolYearInformation>;
