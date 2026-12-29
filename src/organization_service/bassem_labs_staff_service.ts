@@ -398,6 +398,7 @@ export interface CheckNewsletterPreparationRequest {
   context: RequestContext | undefined;
   approver_id: ObjectId | undefined;
   schools: NewsletterSchoolYearScope[];
+  prospects_only?: boolean | undefined;
 }
 
 export interface CheckNewsletterPreparationResponse {
@@ -2410,7 +2411,7 @@ export const NewsletterSchoolYearScope: MessageFns<NewsletterSchoolYearScope> = 
 };
 
 function createBaseCheckNewsletterPreparationRequest(): CheckNewsletterPreparationRequest {
-  return { context: undefined, approver_id: undefined, schools: [] };
+  return { context: undefined, approver_id: undefined, schools: [], prospects_only: undefined };
 }
 
 export const CheckNewsletterPreparationRequest: MessageFns<CheckNewsletterPreparationRequest> = {
@@ -2423,6 +2424,9 @@ export const CheckNewsletterPreparationRequest: MessageFns<CheckNewsletterPrepar
     }
     for (const v of message.schools) {
       NewsletterSchoolYearScope.encode(v!, writer.uint32(26).fork()).join();
+    }
+    if (message.prospects_only !== undefined) {
+      writer.uint32(32).bool(message.prospects_only);
     }
     return writer;
   },
@@ -2455,6 +2459,13 @@ export const CheckNewsletterPreparationRequest: MessageFns<CheckNewsletterPrepar
 
           message.schools.push(NewsletterSchoolYearScope.decode(reader, reader.uint32()));
           continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.prospects_only = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2471,6 +2482,7 @@ export const CheckNewsletterPreparationRequest: MessageFns<CheckNewsletterPrepar
       schools: globalThis.Array.isArray(object?.schools)
         ? object.schools.map((e: any) => NewsletterSchoolYearScope.fromJSON(e))
         : [],
+      prospects_only: isSet(object.prospectsOnly) ? globalThis.Boolean(object.prospectsOnly) : undefined,
     };
   },
 
@@ -2484,6 +2496,9 @@ export const CheckNewsletterPreparationRequest: MessageFns<CheckNewsletterPrepar
     }
     if (message.schools?.length) {
       obj.schools = message.schools.map((e) => NewsletterSchoolYearScope.toJSON(e));
+    }
+    if (message.prospects_only !== undefined) {
+      obj.prospectsOnly = message.prospects_only;
     }
     return obj;
   },
@@ -2504,6 +2519,7 @@ export const CheckNewsletterPreparationRequest: MessageFns<CheckNewsletterPrepar
       ? ObjectId.fromPartial(object.approver_id)
       : undefined;
     message.schools = object.schools?.map((e) => NewsletterSchoolYearScope.fromPartial(e)) || [];
+    message.prospects_only = object.prospects_only ?? undefined;
     return message;
   },
 };

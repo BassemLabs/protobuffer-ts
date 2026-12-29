@@ -1970,7 +1970,7 @@ exports.NewsletterSchoolYearScope = {
     },
 };
 function createBaseCheckNewsletterPreparationRequest() {
-    return { context: undefined, approver_id: undefined, schools: [] };
+    return { context: undefined, approver_id: undefined, schools: [], prospects_only: undefined };
 }
 exports.CheckNewsletterPreparationRequest = {
     encode(message, writer = new wire_1.BinaryWriter()) {
@@ -1982,6 +1982,9 @@ exports.CheckNewsletterPreparationRequest = {
         }
         for (const v of message.schools) {
             exports.NewsletterSchoolYearScope.encode(v, writer.uint32(26).fork()).join();
+        }
+        if (message.prospects_only !== undefined) {
+            writer.uint32(32).bool(message.prospects_only);
         }
         return writer;
     },
@@ -2010,6 +2013,12 @@ exports.CheckNewsletterPreparationRequest = {
                     }
                     message.schools.push(exports.NewsletterSchoolYearScope.decode(reader, reader.uint32()));
                     continue;
+                case 4:
+                    if (tag !== 32) {
+                        break;
+                    }
+                    message.prospects_only = reader.bool();
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -2025,6 +2034,7 @@ exports.CheckNewsletterPreparationRequest = {
             schools: globalThis.Array.isArray(object?.schools)
                 ? object.schools.map((e) => exports.NewsletterSchoolYearScope.fromJSON(e))
                 : [],
+            prospects_only: isSet(object.prospectsOnly) ? globalThis.Boolean(object.prospectsOnly) : undefined,
         };
     },
     toJSON(message) {
@@ -2037,6 +2047,9 @@ exports.CheckNewsletterPreparationRequest = {
         }
         if (message.schools?.length) {
             obj.schools = message.schools.map((e) => exports.NewsletterSchoolYearScope.toJSON(e));
+        }
+        if (message.prospects_only !== undefined) {
+            obj.prospectsOnly = message.prospects_only;
         }
         return obj;
     },
@@ -2052,6 +2065,7 @@ exports.CheckNewsletterPreparationRequest = {
             ? object_id_1.ObjectId.fromPartial(object.approver_id)
             : undefined;
         message.schools = object.schools?.map((e) => exports.NewsletterSchoolYearScope.fromPartial(e)) || [];
+        message.prospects_only = object.prospects_only ?? undefined;
         return message;
     },
 };

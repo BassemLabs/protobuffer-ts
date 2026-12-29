@@ -9,7 +9,14 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { ObjectId } from "../utils/object_id";
 import { RequestContext } from "../utils/request_context";
 import { UserType, userTypeFromJSON, userTypeToJSON, userTypeToNumber } from "../utils/user_type";
-import { NewsletterContent } from "./newsletter";
+import {
+  NewsletterCommentCursor,
+  NewsletterContent,
+  NewsletterReaction,
+  newsletterReactionFromJSON,
+  newsletterReactionToJSON,
+  newsletterReactionToNumber,
+} from "./newsletter";
 
 export const protobufPackage = "newsletter_service";
 
@@ -188,6 +195,46 @@ export interface CompleteNewsletterDeliveryRequest {
 }
 
 export interface NewsletterWorkerAck {
+}
+
+export interface UpdateNewsletterProspectsRequest {
+  context: RequestContext | undefined;
+  add: string[];
+  remove: string[];
+}
+
+export interface GetNewsletterFeedbackRequest {
+  article?: string | undefined;
+  token?: string | undefined;
+}
+
+export interface GetNewsletterCommentsRequest {
+  article?: string | undefined;
+  feature?: string | undefined;
+  before?: NewsletterCommentCursor | undefined;
+}
+
+export interface ReactToNewsletterRequest {
+  article?: string | undefined;
+  feature?: string | undefined;
+  token?: string | undefined;
+  voter_id?: string | undefined;
+  reaction?: NewsletterReaction | undefined;
+}
+
+export interface CommentOnNewsletterRequest {
+  article?: string | undefined;
+  feature?: string | undefined;
+  token?: string | undefined;
+  body?: string | undefined;
+  display_name?: string | undefined;
+  private_note?: boolean | undefined;
+}
+
+export interface RemoveNewsletterCommentRequest {
+  context: RequestContext | undefined;
+  id: ObjectId | undefined;
+  comment_id?: string | undefined;
 }
 
 function createBaseListNewsletterIssuesRequest(): ListNewsletterIssuesRequest {
@@ -1785,6 +1832,619 @@ export const NewsletterWorkerAck: MessageFns<NewsletterWorkerAck> = {
   },
   fromPartial<I extends Exact<DeepPartial<NewsletterWorkerAck>, I>>(_: I): NewsletterWorkerAck {
     const message = createBaseNewsletterWorkerAck();
+    return message;
+  },
+};
+
+function createBaseUpdateNewsletterProspectsRequest(): UpdateNewsletterProspectsRequest {
+  return { context: undefined, add: [], remove: [] };
+}
+
+export const UpdateNewsletterProspectsRequest: MessageFns<UpdateNewsletterProspectsRequest> = {
+  encode(message: UpdateNewsletterProspectsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    for (const v of message.add) {
+      writer.uint32(18).string(v!);
+    }
+    for (const v of message.remove) {
+      writer.uint32(26).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UpdateNewsletterProspectsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateNewsletterProspectsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.add.push(reader.string());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.remove.push(reader.string());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateNewsletterProspectsRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      add: globalThis.Array.isArray(object?.add) ? object.add.map((e: any) => globalThis.String(e)) : [],
+      remove: globalThis.Array.isArray(object?.remove) ? object.remove.map((e: any) => globalThis.String(e)) : [],
+    };
+  },
+
+  toJSON(message: UpdateNewsletterProspectsRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.add?.length) {
+      obj.add = message.add;
+    }
+    if (message.remove?.length) {
+      obj.remove = message.remove;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateNewsletterProspectsRequest>, I>>(
+    base?: I,
+  ): UpdateNewsletterProspectsRequest {
+    return UpdateNewsletterProspectsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateNewsletterProspectsRequest>, I>>(
+    object: I,
+  ): UpdateNewsletterProspectsRequest {
+    const message = createBaseUpdateNewsletterProspectsRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.add = object.add?.map((e) => e) || [];
+    message.remove = object.remove?.map((e) => e) || [];
+    return message;
+  },
+};
+
+function createBaseGetNewsletterFeedbackRequest(): GetNewsletterFeedbackRequest {
+  return { article: undefined, token: undefined };
+}
+
+export const GetNewsletterFeedbackRequest: MessageFns<GetNewsletterFeedbackRequest> = {
+  encode(message: GetNewsletterFeedbackRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.article !== undefined) {
+      writer.uint32(10).string(message.article);
+    }
+    if (message.token !== undefined) {
+      writer.uint32(18).string(message.token);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetNewsletterFeedbackRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetNewsletterFeedbackRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.article = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.token = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetNewsletterFeedbackRequest {
+    return {
+      article: isSet(object.article) ? globalThis.String(object.article) : undefined,
+      token: isSet(object.token) ? globalThis.String(object.token) : undefined,
+    };
+  },
+
+  toJSON(message: GetNewsletterFeedbackRequest): unknown {
+    const obj: any = {};
+    if (message.article !== undefined) {
+      obj.article = message.article;
+    }
+    if (message.token !== undefined) {
+      obj.token = message.token;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetNewsletterFeedbackRequest>, I>>(base?: I): GetNewsletterFeedbackRequest {
+    return GetNewsletterFeedbackRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetNewsletterFeedbackRequest>, I>>(object: I): GetNewsletterFeedbackRequest {
+    const message = createBaseGetNewsletterFeedbackRequest();
+    message.article = object.article ?? undefined;
+    message.token = object.token ?? undefined;
+    return message;
+  },
+};
+
+function createBaseGetNewsletterCommentsRequest(): GetNewsletterCommentsRequest {
+  return { article: undefined, feature: undefined, before: undefined };
+}
+
+export const GetNewsletterCommentsRequest: MessageFns<GetNewsletterCommentsRequest> = {
+  encode(message: GetNewsletterCommentsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.article !== undefined) {
+      writer.uint32(10).string(message.article);
+    }
+    if (message.feature !== undefined) {
+      writer.uint32(18).string(message.feature);
+    }
+    if (message.before !== undefined) {
+      NewsletterCommentCursor.encode(message.before, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetNewsletterCommentsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetNewsletterCommentsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.article = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.feature = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.before = NewsletterCommentCursor.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetNewsletterCommentsRequest {
+    return {
+      article: isSet(object.article) ? globalThis.String(object.article) : undefined,
+      feature: isSet(object.feature) ? globalThis.String(object.feature) : undefined,
+      before: isSet(object.before) ? NewsletterCommentCursor.fromJSON(object.before) : undefined,
+    };
+  },
+
+  toJSON(message: GetNewsletterCommentsRequest): unknown {
+    const obj: any = {};
+    if (message.article !== undefined) {
+      obj.article = message.article;
+    }
+    if (message.feature !== undefined) {
+      obj.feature = message.feature;
+    }
+    if (message.before !== undefined) {
+      obj.before = NewsletterCommentCursor.toJSON(message.before);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetNewsletterCommentsRequest>, I>>(base?: I): GetNewsletterCommentsRequest {
+    return GetNewsletterCommentsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetNewsletterCommentsRequest>, I>>(object: I): GetNewsletterCommentsRequest {
+    const message = createBaseGetNewsletterCommentsRequest();
+    message.article = object.article ?? undefined;
+    message.feature = object.feature ?? undefined;
+    message.before = (object.before !== undefined && object.before !== null)
+      ? NewsletterCommentCursor.fromPartial(object.before)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseReactToNewsletterRequest(): ReactToNewsletterRequest {
+  return { article: undefined, feature: undefined, token: undefined, voter_id: undefined, reaction: undefined };
+}
+
+export const ReactToNewsletterRequest: MessageFns<ReactToNewsletterRequest> = {
+  encode(message: ReactToNewsletterRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.article !== undefined) {
+      writer.uint32(10).string(message.article);
+    }
+    if (message.feature !== undefined) {
+      writer.uint32(18).string(message.feature);
+    }
+    if (message.token !== undefined) {
+      writer.uint32(26).string(message.token);
+    }
+    if (message.voter_id !== undefined) {
+      writer.uint32(34).string(message.voter_id);
+    }
+    if (message.reaction !== undefined) {
+      writer.uint32(40).int32(newsletterReactionToNumber(message.reaction));
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ReactToNewsletterRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseReactToNewsletterRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.article = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.feature = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.token = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.voter_id = reader.string();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.reaction = newsletterReactionFromJSON(reader.int32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ReactToNewsletterRequest {
+    return {
+      article: isSet(object.article) ? globalThis.String(object.article) : undefined,
+      feature: isSet(object.feature) ? globalThis.String(object.feature) : undefined,
+      token: isSet(object.token) ? globalThis.String(object.token) : undefined,
+      voter_id: isSet(object.voterId) ? globalThis.String(object.voterId) : undefined,
+      reaction: isSet(object.reaction) ? newsletterReactionFromJSON(object.reaction) : undefined,
+    };
+  },
+
+  toJSON(message: ReactToNewsletterRequest): unknown {
+    const obj: any = {};
+    if (message.article !== undefined) {
+      obj.article = message.article;
+    }
+    if (message.feature !== undefined) {
+      obj.feature = message.feature;
+    }
+    if (message.token !== undefined) {
+      obj.token = message.token;
+    }
+    if (message.voter_id !== undefined) {
+      obj.voterId = message.voter_id;
+    }
+    if (message.reaction !== undefined) {
+      obj.reaction = newsletterReactionToJSON(message.reaction);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ReactToNewsletterRequest>, I>>(base?: I): ReactToNewsletterRequest {
+    return ReactToNewsletterRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ReactToNewsletterRequest>, I>>(object: I): ReactToNewsletterRequest {
+    const message = createBaseReactToNewsletterRequest();
+    message.article = object.article ?? undefined;
+    message.feature = object.feature ?? undefined;
+    message.token = object.token ?? undefined;
+    message.voter_id = object.voter_id ?? undefined;
+    message.reaction = object.reaction ?? undefined;
+    return message;
+  },
+};
+
+function createBaseCommentOnNewsletterRequest(): CommentOnNewsletterRequest {
+  return {
+    article: undefined,
+    feature: undefined,
+    token: undefined,
+    body: undefined,
+    display_name: undefined,
+    private_note: undefined,
+  };
+}
+
+export const CommentOnNewsletterRequest: MessageFns<CommentOnNewsletterRequest> = {
+  encode(message: CommentOnNewsletterRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.article !== undefined) {
+      writer.uint32(10).string(message.article);
+    }
+    if (message.feature !== undefined) {
+      writer.uint32(18).string(message.feature);
+    }
+    if (message.token !== undefined) {
+      writer.uint32(26).string(message.token);
+    }
+    if (message.body !== undefined) {
+      writer.uint32(34).string(message.body);
+    }
+    if (message.display_name !== undefined) {
+      writer.uint32(42).string(message.display_name);
+    }
+    if (message.private_note !== undefined) {
+      writer.uint32(48).bool(message.private_note);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CommentOnNewsletterRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCommentOnNewsletterRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.article = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.feature = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.token = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.body = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.display_name = reader.string();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.private_note = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CommentOnNewsletterRequest {
+    return {
+      article: isSet(object.article) ? globalThis.String(object.article) : undefined,
+      feature: isSet(object.feature) ? globalThis.String(object.feature) : undefined,
+      token: isSet(object.token) ? globalThis.String(object.token) : undefined,
+      body: isSet(object.body) ? globalThis.String(object.body) : undefined,
+      display_name: isSet(object.displayName) ? globalThis.String(object.displayName) : undefined,
+      private_note: isSet(object.privateNote) ? globalThis.Boolean(object.privateNote) : undefined,
+    };
+  },
+
+  toJSON(message: CommentOnNewsletterRequest): unknown {
+    const obj: any = {};
+    if (message.article !== undefined) {
+      obj.article = message.article;
+    }
+    if (message.feature !== undefined) {
+      obj.feature = message.feature;
+    }
+    if (message.token !== undefined) {
+      obj.token = message.token;
+    }
+    if (message.body !== undefined) {
+      obj.body = message.body;
+    }
+    if (message.display_name !== undefined) {
+      obj.displayName = message.display_name;
+    }
+    if (message.private_note !== undefined) {
+      obj.privateNote = message.private_note;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CommentOnNewsletterRequest>, I>>(base?: I): CommentOnNewsletterRequest {
+    return CommentOnNewsletterRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CommentOnNewsletterRequest>, I>>(object: I): CommentOnNewsletterRequest {
+    const message = createBaseCommentOnNewsletterRequest();
+    message.article = object.article ?? undefined;
+    message.feature = object.feature ?? undefined;
+    message.token = object.token ?? undefined;
+    message.body = object.body ?? undefined;
+    message.display_name = object.display_name ?? undefined;
+    message.private_note = object.private_note ?? undefined;
+    return message;
+  },
+};
+
+function createBaseRemoveNewsletterCommentRequest(): RemoveNewsletterCommentRequest {
+  return { context: undefined, id: undefined, comment_id: undefined };
+}
+
+export const RemoveNewsletterCommentRequest: MessageFns<RemoveNewsletterCommentRequest> = {
+  encode(message: RemoveNewsletterCommentRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.context !== undefined) {
+      RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+    }
+    if (message.id !== undefined) {
+      ObjectId.encode(message.id, writer.uint32(18).fork()).join();
+    }
+    if (message.comment_id !== undefined) {
+      writer.uint32(26).string(message.comment_id);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): RemoveNewsletterCommentRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseRemoveNewsletterCommentRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.context = RequestContext.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.comment_id = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): RemoveNewsletterCommentRequest {
+    return {
+      context: isSet(object.context) ? RequestContext.fromJSON(object.context) : undefined,
+      id: isSet(object.id) ? ObjectId.fromJSON(object.id) : undefined,
+      comment_id: isSet(object.commentId) ? globalThis.String(object.commentId) : undefined,
+    };
+  },
+
+  toJSON(message: RemoveNewsletterCommentRequest): unknown {
+    const obj: any = {};
+    if (message.context !== undefined) {
+      obj.context = RequestContext.toJSON(message.context);
+    }
+    if (message.id !== undefined) {
+      obj.id = ObjectId.toJSON(message.id);
+    }
+    if (message.comment_id !== undefined) {
+      obj.commentId = message.comment_id;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<RemoveNewsletterCommentRequest>, I>>(base?: I): RemoveNewsletterCommentRequest {
+    return RemoveNewsletterCommentRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<RemoveNewsletterCommentRequest>, I>>(
+    object: I,
+  ): RemoveNewsletterCommentRequest {
+    const message = createBaseRemoveNewsletterCommentRequest();
+    message.context = (object.context !== undefined && object.context !== null)
+      ? RequestContext.fromPartial(object.context)
+      : undefined;
+    message.id = (object.id !== undefined && object.id !== null) ? ObjectId.fromPartial(object.id) : undefined;
+    message.comment_id = object.comment_id ?? undefined;
     return message;
   },
 };

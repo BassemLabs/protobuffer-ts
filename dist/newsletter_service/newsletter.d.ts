@@ -15,8 +15,18 @@ export declare enum NewsletterStatus {
 export declare function newsletterStatusFromJSON(object: any): NewsletterStatus;
 export declare function newsletterStatusToJSON(object: NewsletterStatus): string;
 export declare function newsletterStatusToNumber(object: NewsletterStatus): number;
+export declare enum NewsletterReaction {
+    CLEAR = "CLEAR",
+    LIKE = "LIKE",
+    DISLIKE = "DISLIKE",
+    UNRECOGNIZED = "UNRECOGNIZED"
+}
+export declare function newsletterReactionFromJSON(object: any): NewsletterReaction;
+export declare function newsletterReactionToJSON(object: NewsletterReaction): string;
+export declare function newsletterReactionToNumber(object: NewsletterReaction): number;
 /** Product-update drafts are company-owned, separate from school communications. */
 export interface NewsletterVariant {
+    /** NONE denotes the prospect version, which has no school user role. */
     audience_user_type?: UserType | undefined;
     subject?: string | undefined;
     /** Sanitized HTML, using the communication editor's supported format. */
@@ -56,6 +66,8 @@ export interface NewsletterAudience {
     organization_ids: ObjectId[];
     audience_user_types: UserType[];
     excluded_emails: string[];
+    /** Prospect delivery requires an explicit selection independent of school roles. */
+    include_prospects?: boolean | undefined;
 }
 export interface NewsletterOrganization {
     id: ObjectId | undefined;
@@ -79,6 +91,8 @@ export interface NewsletterAudiencePreview {
     suppressed?: number | undefined;
     missing_email?: number | undefined;
     fingerprint?: string | undefined;
+    prospects?: number | undefined;
+    prospect_overlaps?: number | undefined;
 }
 export interface NewsletterDelivery {
     id: ObjectId | undefined;
@@ -93,6 +107,52 @@ export interface NewsletterDelivery {
 export interface NewsletterDeliveryList {
     deliveries: NewsletterDelivery[];
 }
+export interface NewsletterProspects {
+    emails: string[];
+}
+export interface NewsletterComment {
+    id?: string | undefined;
+    article?: string | undefined;
+    feature?: string | undefined;
+    body?: string | undefined;
+    display_name?: string | undefined;
+    private_note?: boolean | undefined;
+    created_at?: number | undefined;
+}
+export interface NewsletterFeatureCounts {
+    feature?: string | undefined;
+    likes?: number | undefined;
+    dislikes?: number | undefined;
+    comments?: number | undefined;
+}
+export interface NewsletterFeedback {
+    can_participate?: boolean | undefined;
+    features: NewsletterFeatureCounts[];
+}
+export interface NewsletterCommentCursor {
+    created_at?: number | undefined;
+    id?: string | undefined;
+}
+export interface NewsletterComments {
+    comments: NewsletterComment[];
+    next_cursor?: NewsletterCommentCursor | undefined;
+}
+export interface NewsletterFeedbackGroup {
+    article?: string | undefined;
+    feature?: string | undefined;
+    audience_user_type?: UserType | undefined;
+    likes?: number | undefined;
+    dislikes?: number | undefined;
+    comments?: number | undefined;
+}
+export interface NewsletterFeedbackList {
+    groups: NewsletterFeedbackGroup[];
+    comments: NewsletterComment[];
+    total?: number | undefined;
+}
+export interface NewsletterFeedbackAck {
+    ok?: boolean | undefined;
+}
 export declare const NewsletterVariant: MessageFns<NewsletterVariant>;
 export declare const NewsletterContent: MessageFns<NewsletterContent>;
 export declare const NewsletterIssue: MessageFns<NewsletterIssue>;
@@ -106,6 +166,15 @@ export declare const NewsletterAudienceGroup: MessageFns<NewsletterAudienceGroup
 export declare const NewsletterAudiencePreview: MessageFns<NewsletterAudiencePreview>;
 export declare const NewsletterDelivery: MessageFns<NewsletterDelivery>;
 export declare const NewsletterDeliveryList: MessageFns<NewsletterDeliveryList>;
+export declare const NewsletterProspects: MessageFns<NewsletterProspects>;
+export declare const NewsletterComment: MessageFns<NewsletterComment>;
+export declare const NewsletterFeatureCounts: MessageFns<NewsletterFeatureCounts>;
+export declare const NewsletterFeedback: MessageFns<NewsletterFeedback>;
+export declare const NewsletterCommentCursor: MessageFns<NewsletterCommentCursor>;
+export declare const NewsletterComments: MessageFns<NewsletterComments>;
+export declare const NewsletterFeedbackGroup: MessageFns<NewsletterFeedbackGroup>;
+export declare const NewsletterFeedbackList: MessageFns<NewsletterFeedbackList>;
+export declare const NewsletterFeedbackAck: MessageFns<NewsletterFeedbackAck>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 export type DeepPartial<T> = T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>> : T extends {} ? {
     [K in keyof T]?: DeepPartial<T[K]>;

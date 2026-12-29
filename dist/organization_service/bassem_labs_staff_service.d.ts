@@ -172,6 +172,7 @@ export interface CheckNewsletterPreparationRequest {
     context: RequestContext | undefined;
     approver_id: ObjectId | undefined;
     schools: NewsletterSchoolYearScope[];
+    prospects_only?: boolean | undefined;
 }
 export interface CheckNewsletterPreparationResponse {
     allowed?: boolean | undefined;

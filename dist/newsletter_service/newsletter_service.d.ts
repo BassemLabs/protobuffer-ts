@@ -2,7 +2,7 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { ObjectId } from "../utils/object_id";
 import { RequestContext } from "../utils/request_context";
 import { UserType } from "../utils/user_type";
-import { NewsletterContent } from "./newsletter";
+import { NewsletterCommentCursor, NewsletterContent, NewsletterReaction } from "./newsletter";
 export declare const protobufPackage = "newsletter_service";
 export declare enum NewsletterProviderOutcome {
     OUTCOME_UNSPECIFIED = "OUTCOME_UNSPECIFIED",
@@ -102,6 +102,40 @@ export interface CompleteNewsletterDeliveryRequest {
 }
 export interface NewsletterWorkerAck {
 }
+export interface UpdateNewsletterProspectsRequest {
+    context: RequestContext | undefined;
+    add: string[];
+    remove: string[];
+}
+export interface GetNewsletterFeedbackRequest {
+    article?: string | undefined;
+    token?: string | undefined;
+}
+export interface GetNewsletterCommentsRequest {
+    article?: string | undefined;
+    feature?: string | undefined;
+    before?: NewsletterCommentCursor | undefined;
+}
+export interface ReactToNewsletterRequest {
+    article?: string | undefined;
+    feature?: string | undefined;
+    token?: string | undefined;
+    voter_id?: string | undefined;
+    reaction?: NewsletterReaction | undefined;
+}
+export interface CommentOnNewsletterRequest {
+    article?: string | undefined;
+    feature?: string | undefined;
+    token?: string | undefined;
+    body?: string | undefined;
+    display_name?: string | undefined;
+    private_note?: boolean | undefined;
+}
+export interface RemoveNewsletterCommentRequest {
+    context: RequestContext | undefined;
+    id: ObjectId | undefined;
+    comment_id?: string | undefined;
+}
 export declare const ListNewsletterIssuesRequest: MessageFns<ListNewsletterIssuesRequest>;
 export declare const GetNewsletterIssueRequest: MessageFns<GetNewsletterIssueRequest>;
 export declare const CreateNewsletterIssueRequest: MessageFns<CreateNewsletterIssueRequest>;
@@ -121,6 +155,12 @@ export declare const NewsletterWorkerJobRequest: MessageFns<NewsletterWorkerJobR
 export declare const NewsletterStart: MessageFns<NewsletterStart>;
 export declare const CompleteNewsletterDeliveryRequest: MessageFns<CompleteNewsletterDeliveryRequest>;
 export declare const NewsletterWorkerAck: MessageFns<NewsletterWorkerAck>;
+export declare const UpdateNewsletterProspectsRequest: MessageFns<UpdateNewsletterProspectsRequest>;
+export declare const GetNewsletterFeedbackRequest: MessageFns<GetNewsletterFeedbackRequest>;
+export declare const GetNewsletterCommentsRequest: MessageFns<GetNewsletterCommentsRequest>;
+export declare const ReactToNewsletterRequest: MessageFns<ReactToNewsletterRequest>;
+export declare const CommentOnNewsletterRequest: MessageFns<CommentOnNewsletterRequest>;
+export declare const RemoveNewsletterCommentRequest: MessageFns<RemoveNewsletterCommentRequest>;
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 export type DeepPartial<T> = T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>> : T extends {} ? {
     [K in keyof T]?: DeepPartial<T[K]>;
