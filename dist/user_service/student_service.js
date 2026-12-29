@@ -6,7 +6,7 @@
 // source: user_service/student_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PreviewStudentExportRequest = exports.GetStudentExportCatalogResponse = exports.GetStudentExportCatalogRequest = exports.GetStudentsListWithFiltersRequest = exports.CreateDefaultResourceAccessSettingsForOrgResponse = exports.CreateDefaultResourceAccessSettingsForOrgRequest = exports.ExecuteStartSchoolYearPhase3SendEmailsResponse = exports.ExecuteStartSchoolYearPhase3SendEmailsRequest = exports.ExecuteStartSchoolYearPhase1ActivateAccountsResponse = exports.ExecuteStartSchoolYearPhase1ActivateAccountsRequest = exports.ExecuteReregistrationPhase3SendEmailsResponse = exports.ExecuteReregistrationPhase3SendEmailsRequest = exports.ExecuteReregistrationPhase2ResetCustomFieldsResponse = exports.ExecuteReregistrationPhase2ResetCustomFieldsRequest = exports.ExecuteReregistrationPhase1SetupStudentsResponse = exports.ExecuteReregistrationPhase1SetupStudentsRequest = exports.HasStudentsInInterviewStatusResponse = exports.HasStudentsInInterviewStatusRequest = exports.NoReregStudentForActiveSchoolYearResponse = exports.NoReregStudentForActiveSchoolYearRequest = exports.ResolveTeacherOrStudentResponse = exports.ResolveTeacherOrStudentRequest = exports.GetLatestStudentSchoolYearInfoRequest = exports.GetStudentAllSchoolYearsInfoResponse = exports.GetStudentAllSchoolYearsInfoRequest = exports.GetStudentSchoolYearInfoRequest = exports.UploadStudentsResponse = exports.UploadStudentsRequest = exports.RequireFieldsChangesFromParentsRequest = exports.ToInterviewRequest = exports.ApproveStudentRequest = exports.RejectStudentRequest = exports.ChangeStudentPasswordResponse = exports.ChangeStudentPasswordRequest = exports.WithdrawStudentWithMessageRequest = exports.ValidateStudentUsernameResponse = exports.ValidateStudentUsernameRequest = exports.SuggestStudentEnrollUsernameResponse = exports.SuggestStudentEnrollUsernameRequest = exports.EnrollStudentWithMessageRequest = exports.MoveAdmissionYearRequest = exports.DeleteStudentRequest = exports.UpdateStudentGradeRequest = exports.UpdateStudentProfileRequest = exports.AddExistingStudentToWaitlistRequest = exports.CreateStudentRequest = exports.GetStudentWithSchoolYearInfoResponse = exports.GetStudentWithSchoolYearInfoRequest = exports.GetStudentRequest = exports.protobufPackage = void 0;
-exports.GetAllStudentsForStagingResponse = exports.GetAllStudentsForStagingRequest = exports.GetStudentUploadHeaderResponse = exports.GetStudentUploadHeaderRequest = exports.GetOnboardingCardInformationResponse = exports.GetOnboardingCardInformationRequest = exports.StudentSchoolYear = exports.GetStudentSchoolYearsResponse = exports.GetStudentSchoolYearsRequest = exports.GetFilteredStudentsListResponse = exports.GetFilteredStudentsListRequest = exports.GetNewStudentsThisYearCountResponse = exports.GetNewStudentsThisYearCountRequest = exports.StudentStatusCount = exports.GetStudentsStatusCountsResponse = exports.GetStudentsStatusCountsRequest = exports.GetStudentsByIdsResponse = exports.GetStudentsByIdsRequest = exports.GetStudentsByIdsWithSchoolYearResponse = exports.GetAttendanceStudentsResponse = exports.AttendanceStudent = exports.GetAttendanceStudentsRequest = exports.GetStudentsByIdsWithSchoolYearRequest = exports.GetCourseOrHomeroomStudentsResponse = exports.GetCourseOrHomeroomStudentsRequest = exports.GetStudentsListWithFiltersResponse = exports.GetStudentExportPageResponse = exports.GetStudentExportPageRequest = exports.PreviewStudentExportResponse = void 0;
+exports.GetAllStudentsForStagingResponse = exports.GetAllStudentsForStagingRequest = exports.GetStudentUploadHeaderResponse = exports.GetStudentUploadHeaderRequest = exports.GetOnboardingCardInformationResponse = exports.GetOnboardingCardInformationRequest = exports.StudentSchoolYear = exports.GetStudentSchoolYearsResponse = exports.GetStudentSchoolYearsRequest = exports.GetFilteredStudentsListResponse = exports.GetFilteredStudentsListRequest = exports.GetNewStudentsThisYearCountResponse = exports.GetNewStudentsThisYearCountRequest = exports.StudentStatusCount = exports.GetStudentsStatusCountsResponse = exports.GetStudentsStatusCountsRequest = exports.GetDashboardReregistrationResponse = exports.GetStudentsByIdsResponse = exports.GetStudentsByIdsRequest = exports.GetStudentsByIdsWithSchoolYearResponse = exports.GetAttendanceStudentsResponse = exports.AttendanceStudent = exports.GetAttendanceStudentsRequest = exports.GetStudentsByIdsWithSchoolYearRequest = exports.GetCourseOrHomeroomStudentsResponse = exports.GetCourseOrHomeroomStudentsRequest = exports.GetStudentsListWithFiltersResponse = exports.GetStudentExportPageResponse = exports.GetStudentExportPageRequest = exports.PreviewStudentExportResponse = void 0;
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
 const timestamp_1 = require("../google/protobuf/timestamp");
@@ -5043,6 +5043,86 @@ exports.GetStudentsByIdsResponse = {
     fromPartial(object) {
         const message = createBaseGetStudentsByIdsResponse();
         message.students = object.students?.map((e) => student_1.Student.fromPartial(e)) || [];
+        return message;
+    },
+};
+function createBaseGetDashboardReregistrationResponse() {
+    return { confirmed: undefined, pending: undefined, withdrawn: undefined };
+}
+exports.GetDashboardReregistrationResponse = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.confirmed !== undefined) {
+            writer.uint32(8).uint32(message.confirmed);
+        }
+        if (message.pending !== undefined) {
+            writer.uint32(16).uint32(message.pending);
+        }
+        if (message.withdrawn !== undefined) {
+            writer.uint32(24).uint32(message.withdrawn);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseGetDashboardReregistrationResponse();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 8) {
+                        break;
+                    }
+                    message.confirmed = reader.uint32();
+                    continue;
+                case 2:
+                    if (tag !== 16) {
+                        break;
+                    }
+                    message.pending = reader.uint32();
+                    continue;
+                case 3:
+                    if (tag !== 24) {
+                        break;
+                    }
+                    message.withdrawn = reader.uint32();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            confirmed: isSet(object.confirmed) ? globalThis.Number(object.confirmed) : undefined,
+            pending: isSet(object.pending) ? globalThis.Number(object.pending) : undefined,
+            withdrawn: isSet(object.withdrawn) ? globalThis.Number(object.withdrawn) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.confirmed !== undefined) {
+            obj.confirmed = Math.round(message.confirmed);
+        }
+        if (message.pending !== undefined) {
+            obj.pending = Math.round(message.pending);
+        }
+        if (message.withdrawn !== undefined) {
+            obj.withdrawn = Math.round(message.withdrawn);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.GetDashboardReregistrationResponse.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseGetDashboardReregistrationResponse();
+        message.confirmed = object.confirmed ?? undefined;
+        message.pending = object.pending ?? undefined;
+        message.withdrawn = object.withdrawn ?? undefined;
         return message;
     },
 };

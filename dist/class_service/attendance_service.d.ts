@@ -81,6 +81,15 @@ export interface PrincipalDashboardChronicAbsentee {
     absences?: number | undefined;
     absence_pct?: number | undefined;
 }
+export interface DashboardRepeatedAbsence {
+    student_id: ObjectId | undefined;
+    student_name?: string | undefined;
+    days?: number | undefined;
+}
+export interface DashboardRepeatedAbsences {
+    students: DashboardRepeatedAbsence[];
+    school_days?: number | undefined;
+}
 export interface GetPrincipalDashboardAttendanceSummaryResponse {
     weekly_trend: PrincipalDashboardAttendanceTrendPoint[];
     today_rows: PrincipalDashboardAttendanceTodayRow[];
@@ -91,6 +100,7 @@ export interface GetPrincipalDashboardAttendanceSummaryResponse {
     courses_total_today?: number | undefined;
     courses_filled_today?: number | undefined;
     is_school_day_today?: boolean | undefined;
+    repeated_absences?: DashboardRepeatedAbsences | undefined;
 }
 export interface AttendanceResponse {
     attendance: Attendance[];
@@ -410,6 +420,8 @@ export declare const GetPrincipalDashboardAttendanceSummaryRequest: MessageFns<G
 export declare const PrincipalDashboardAttendanceTrendPoint: MessageFns<PrincipalDashboardAttendanceTrendPoint>;
 export declare const PrincipalDashboardAttendanceTodayRow: MessageFns<PrincipalDashboardAttendanceTodayRow>;
 export declare const PrincipalDashboardChronicAbsentee: MessageFns<PrincipalDashboardChronicAbsentee>;
+export declare const DashboardRepeatedAbsence: MessageFns<DashboardRepeatedAbsence>;
+export declare const DashboardRepeatedAbsences: MessageFns<DashboardRepeatedAbsences>;
 export declare const GetPrincipalDashboardAttendanceSummaryResponse: MessageFns<GetPrincipalDashboardAttendanceSummaryResponse>;
 export declare const AttendanceResponse: MessageFns<AttendanceResponse>;
 export declare const GetStudentEntriesRequest: MessageFns<GetStudentEntriesRequest>;

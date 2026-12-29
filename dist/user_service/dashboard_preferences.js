@@ -39,6 +39,12 @@ var DashboardWidgetName;
     DashboardWidgetName["DASHBOARD_WIDGET_SCHOOL_SCHEDULE"] = "DASHBOARD_WIDGET_SCHOOL_SCHEDULE";
     DashboardWidgetName["DASHBOARD_WIDGET_BIRTHDAYS"] = "DASHBOARD_WIDGET_BIRTHDAYS";
     DashboardWidgetName["DASHBOARD_WIDGET_ANNOUNCEMENTS"] = "DASHBOARD_WIDGET_ANNOUNCEMENTS";
+    DashboardWidgetName["DASHBOARD_WIDGET_MONTHLY_COLLECTIONS"] = "DASHBOARD_WIDGET_MONTHLY_COLLECTIONS";
+    DashboardWidgetName["DASHBOARD_WIDGET_UPCOMING_PAYMENTS"] = "DASHBOARD_WIDGET_UPCOMING_PAYMENTS";
+    DashboardWidgetName["DASHBOARD_WIDGET_OVERDUE_BALANCES"] = "DASHBOARD_WIDGET_OVERDUE_BALANCES";
+    DashboardWidgetName["DASHBOARD_WIDGET_AUTO_PAY_RECOVERY"] = "DASHBOARD_WIDGET_AUTO_PAY_RECOVERY";
+    DashboardWidgetName["DASHBOARD_WIDGET_REPEATED_ABSENCES"] = "DASHBOARD_WIDGET_REPEATED_ABSENCES";
+    DashboardWidgetName["DASHBOARD_WIDGET_REREGISTRATION"] = "DASHBOARD_WIDGET_REREGISTRATION";
     DashboardWidgetName["UNRECOGNIZED"] = "UNRECOGNIZED";
 })(DashboardWidgetName || (exports.DashboardWidgetName = DashboardWidgetName = {}));
 function dashboardWidgetNameFromJSON(object) {
@@ -91,6 +97,24 @@ function dashboardWidgetNameFromJSON(object) {
         case 15:
         case "DASHBOARD_WIDGET_ANNOUNCEMENTS":
             return DashboardWidgetName.DASHBOARD_WIDGET_ANNOUNCEMENTS;
+        case 16:
+        case "DASHBOARD_WIDGET_MONTHLY_COLLECTIONS":
+            return DashboardWidgetName.DASHBOARD_WIDGET_MONTHLY_COLLECTIONS;
+        case 17:
+        case "DASHBOARD_WIDGET_UPCOMING_PAYMENTS":
+            return DashboardWidgetName.DASHBOARD_WIDGET_UPCOMING_PAYMENTS;
+        case 18:
+        case "DASHBOARD_WIDGET_OVERDUE_BALANCES":
+            return DashboardWidgetName.DASHBOARD_WIDGET_OVERDUE_BALANCES;
+        case 19:
+        case "DASHBOARD_WIDGET_AUTO_PAY_RECOVERY":
+            return DashboardWidgetName.DASHBOARD_WIDGET_AUTO_PAY_RECOVERY;
+        case 20:
+        case "DASHBOARD_WIDGET_REPEATED_ABSENCES":
+            return DashboardWidgetName.DASHBOARD_WIDGET_REPEATED_ABSENCES;
+        case 21:
+        case "DASHBOARD_WIDGET_REREGISTRATION":
+            return DashboardWidgetName.DASHBOARD_WIDGET_REREGISTRATION;
         case -1:
         case "UNRECOGNIZED":
         default:
@@ -131,6 +155,18 @@ function dashboardWidgetNameToJSON(object) {
             return "DASHBOARD_WIDGET_BIRTHDAYS";
         case DashboardWidgetName.DASHBOARD_WIDGET_ANNOUNCEMENTS:
             return "DASHBOARD_WIDGET_ANNOUNCEMENTS";
+        case DashboardWidgetName.DASHBOARD_WIDGET_MONTHLY_COLLECTIONS:
+            return "DASHBOARD_WIDGET_MONTHLY_COLLECTIONS";
+        case DashboardWidgetName.DASHBOARD_WIDGET_UPCOMING_PAYMENTS:
+            return "DASHBOARD_WIDGET_UPCOMING_PAYMENTS";
+        case DashboardWidgetName.DASHBOARD_WIDGET_OVERDUE_BALANCES:
+            return "DASHBOARD_WIDGET_OVERDUE_BALANCES";
+        case DashboardWidgetName.DASHBOARD_WIDGET_AUTO_PAY_RECOVERY:
+            return "DASHBOARD_WIDGET_AUTO_PAY_RECOVERY";
+        case DashboardWidgetName.DASHBOARD_WIDGET_REPEATED_ABSENCES:
+            return "DASHBOARD_WIDGET_REPEATED_ABSENCES";
+        case DashboardWidgetName.DASHBOARD_WIDGET_REREGISTRATION:
+            return "DASHBOARD_WIDGET_REREGISTRATION";
         case DashboardWidgetName.UNRECOGNIZED:
         default:
             return "UNRECOGNIZED";
@@ -170,6 +206,18 @@ function dashboardWidgetNameToNumber(object) {
             return 14;
         case DashboardWidgetName.DASHBOARD_WIDGET_ANNOUNCEMENTS:
             return 15;
+        case DashboardWidgetName.DASHBOARD_WIDGET_MONTHLY_COLLECTIONS:
+            return 16;
+        case DashboardWidgetName.DASHBOARD_WIDGET_UPCOMING_PAYMENTS:
+            return 17;
+        case DashboardWidgetName.DASHBOARD_WIDGET_OVERDUE_BALANCES:
+            return 18;
+        case DashboardWidgetName.DASHBOARD_WIDGET_AUTO_PAY_RECOVERY:
+            return 19;
+        case DashboardWidgetName.DASHBOARD_WIDGET_REPEATED_ABSENCES:
+            return 20;
+        case DashboardWidgetName.DASHBOARD_WIDGET_REREGISTRATION:
+            return 21;
         case DashboardWidgetName.UNRECOGNIZED:
         default:
             return -1;

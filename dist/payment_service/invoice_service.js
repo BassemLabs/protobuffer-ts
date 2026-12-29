@@ -6,7 +6,7 @@
 // source: payment_service/invoice_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GetLatestOrganizationInvoiceRequest = exports.UpsertOrganizationInvoiceRequest = exports.GetOrgPaidBassemLabsFeesInPeriodResponse = exports.GetOrgPaidBassemLabsFeesInPeriodRequest = exports.StudentInvoices = exports.GetNonPaidOnboardingInvoicesForStudentsResponse = exports.GetNonPaidOnboardingInvoicesForStudentsRequest = exports.GetStudentsWithReregistrationInvoicesResponse = exports.GetStudentsWithReregistrationInvoicesRequest = exports.GetStudentsWithUnpaidInvoicesResponse = exports.GetStudentsWithUnpaidInvoicesRequest = exports.GetFamilyTuitionInvoicesRequest = exports.SetAutoPayInvoiceStatusRequest = exports.GetAutoPayInvoicesReadyToChargeRequest = exports.UnarchiveInvoiceRequest = exports.ArchiveInvoiceRequest = exports.UpdateInvoiceAutoPaymentRequest = exports.UpdateInvoiceRequest = exports.CreateInvoiceForClassResponse = exports.GenerateRegistrationFeesInvoiceRequest = exports.GenerateWaitlistFeeInvoiceRequest = exports.GenerateInterviewFeeInvoiceRequest = exports.CreateInvoiceForClassRequest = exports.CreateInvoicesResponse = exports.CreateInvoiceRequest = exports.IsInvoicePaidResponse = exports.IsInvoicePaidRequest = exports.ListInvoicesResponse = exports.AggregationResponse = exports.ArchiveInvoicesRequest = exports.CancelInvoicesRequest = exports.SendInvoiceRemindersResponse = exports.SendInvoiceRemindersRequest = exports.MarkInvoiceViewedRequest = exports.ListInvoiceActivityResponse = exports.ListInvoiceActivityRequest = exports.ListInvoiceManagerRequest = exports.DeleteStudentWaitlistInvoicesRequest = exports.ValidateStudentDeletionFinancialEligibilityRequest = exports.StudentHasNoUnpaidInvoicesResponse = exports.StudentHasNoUnpaidInvoicesRequest = exports.GetParentInvoicesRequest = exports.GetFamilyInvoicesRequest = exports.GetUserInvoicesResponse = exports.GetUserInvoicesRequest = exports.GetInvoiceByNumberRequest = exports.GetInvoiceRequest = exports.Invoices = exports.AppendCommunicationBroadcastFeesRequest = exports.protobufPackage = void 0;
-exports.CreateInvoiceForClassFromTemplateRequest = exports.CreateInvoiceFromTemplateRequest = exports.InvoiceTemplateDueDateRule = exports.UpdateInvoiceTemplateRequest = exports.CreateInvoiceTemplateRequest = exports.ListInvoiceTemplatesResponse = exports.ListInvoiceTemplatesRequest = exports.InvoiceTemplateIdRequest = exports.InvoiceTemplate = exports.InvoiceTemplateData = exports.GetPaymentReminderRunRequest = exports.QueueInvoiceRemindersRequest = exports.ResetAutoPaymentForRetryRequest = exports.GetAutoPaymentAttemptsResponse = exports.GetAutoPaymentAttemptsRequest = exports.GetFailedAutoPayInvoicesRequest = exports.GetPrincipalDashboardFinanceSummaryResponse = exports.GetPrincipalDashboardFinanceSummaryRequest = exports.GetAllOrganizationInvoicesRequest = exports.GetOrganizationInvoicesRequest = void 0;
+exports.CreateInvoiceForClassFromTemplateRequest = exports.CreateInvoiceFromTemplateRequest = exports.InvoiceTemplateDueDateRule = exports.UpdateInvoiceTemplateRequest = exports.CreateInvoiceTemplateRequest = exports.ListInvoiceTemplatesResponse = exports.ListInvoiceTemplatesRequest = exports.InvoiceTemplateIdRequest = exports.InvoiceTemplate = exports.InvoiceTemplateData = exports.GetPaymentReminderRunRequest = exports.QueueInvoiceRemindersRequest = exports.ResetAutoPaymentForRetryRequest = exports.GetAutoPaymentAttemptsResponse = exports.GetAutoPaymentAttemptsRequest = exports.GetFailedAutoPayInvoicesRequest = exports.GetPrincipalDashboardFinanceSummaryResponse = exports.GetPrincipalDashboardFinanceSummaryRequest = exports.GetDashboardCollectionsResponse = exports.DashboardBalance = exports.DashboardCollectionMonth = exports.GetDashboardCollectionsRequest = exports.GetAllOrganizationInvoicesRequest = exports.GetOrganizationInvoicesRequest = void 0;
 /* eslint-disable */
 const wire_1 = require("@bufbuild/protobuf/wire");
 const timestamp_1 = require("../google/protobuf/timestamp");
@@ -4420,6 +4420,424 @@ exports.GetAllOrganizationInvoicesRequest = {
         message.context = (object.context !== undefined && object.context !== null)
             ? request_context_1.RequestContext.fromPartial(object.context)
             : undefined;
+        return message;
+    },
+};
+function createBaseGetDashboardCollectionsRequest() {
+    return { context: undefined, school_year_id: undefined };
+}
+exports.GetDashboardCollectionsRequest = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.context !== undefined) {
+            request_context_1.RequestContext.encode(message.context, writer.uint32(10).fork()).join();
+        }
+        if (message.school_year_id !== undefined) {
+            object_id_1.ObjectId.encode(message.school_year_id, writer.uint32(18).fork()).join();
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseGetDashboardCollectionsRequest();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.context = request_context_1.RequestContext.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.school_year_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            context: isSet(object.context) ? request_context_1.RequestContext.fromJSON(object.context) : undefined,
+            school_year_id: isSet(object.schoolYearId) ? object_id_1.ObjectId.fromJSON(object.schoolYearId) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.context !== undefined) {
+            obj.context = request_context_1.RequestContext.toJSON(message.context);
+        }
+        if (message.school_year_id !== undefined) {
+            obj.schoolYearId = object_id_1.ObjectId.toJSON(message.school_year_id);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.GetDashboardCollectionsRequest.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseGetDashboardCollectionsRequest();
+        message.context = (object.context !== undefined && object.context !== null)
+            ? request_context_1.RequestContext.fromPartial(object.context)
+            : undefined;
+        message.school_year_id = (object.school_year_id !== undefined && object.school_year_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.school_year_id)
+            : undefined;
+        return message;
+    },
+};
+function createBaseDashboardCollectionMonth() {
+    return { month: undefined, amount: undefined };
+}
+exports.DashboardCollectionMonth = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.month !== undefined) {
+            writer.uint32(10).string(message.month);
+        }
+        if (message.amount !== undefined) {
+            writer.uint32(17).double(message.amount);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseDashboardCollectionMonth();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.month = reader.string();
+                    continue;
+                case 2:
+                    if (tag !== 17) {
+                        break;
+                    }
+                    message.amount = reader.double();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            month: isSet(object.month) ? globalThis.String(object.month) : undefined,
+            amount: isSet(object.amount) ? globalThis.Number(object.amount) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.month !== undefined) {
+            obj.month = message.month;
+        }
+        if (message.amount !== undefined) {
+            obj.amount = message.amount;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.DashboardCollectionMonth.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseDashboardCollectionMonth();
+        message.month = object.month ?? undefined;
+        message.amount = object.amount ?? undefined;
+        return message;
+    },
+};
+function createBaseDashboardBalance() {
+    return { invoices: undefined, amount: undefined };
+}
+exports.DashboardBalance = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.invoices !== undefined) {
+            writer.uint32(8).uint32(message.invoices);
+        }
+        if (message.amount !== undefined) {
+            writer.uint32(17).double(message.amount);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseDashboardBalance();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 8) {
+                        break;
+                    }
+                    message.invoices = reader.uint32();
+                    continue;
+                case 2:
+                    if (tag !== 17) {
+                        break;
+                    }
+                    message.amount = reader.double();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            invoices: isSet(object.invoices) ? globalThis.Number(object.invoices) : undefined,
+            amount: isSet(object.amount) ? globalThis.Number(object.amount) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.invoices !== undefined) {
+            obj.invoices = Math.round(message.invoices);
+        }
+        if (message.amount !== undefined) {
+            obj.amount = message.amount;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.DashboardBalance.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseDashboardBalance();
+        message.invoices = object.invoices ?? undefined;
+        message.amount = object.amount ?? undefined;
+        return message;
+    },
+};
+function createBaseGetDashboardCollectionsResponse() {
+    return {
+        currency_code: undefined,
+        months: [],
+        scheduled: undefined,
+        manual: undefined,
+        overdue_1_30: undefined,
+        overdue_31_60: undefined,
+        overdue_61_plus: undefined,
+        recovered: undefined,
+        retry_scheduled: undefined,
+        needs_follow_up: undefined,
+        as_of_day: undefined,
+    };
+}
+exports.GetDashboardCollectionsResponse = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.currency_code !== undefined) {
+            writer.uint32(10).string(message.currency_code);
+        }
+        for (const v of message.months) {
+            exports.DashboardCollectionMonth.encode(v, writer.uint32(18).fork()).join();
+        }
+        if (message.scheduled !== undefined) {
+            exports.DashboardBalance.encode(message.scheduled, writer.uint32(26).fork()).join();
+        }
+        if (message.manual !== undefined) {
+            exports.DashboardBalance.encode(message.manual, writer.uint32(34).fork()).join();
+        }
+        if (message.overdue_1_30 !== undefined) {
+            exports.DashboardBalance.encode(message.overdue_1_30, writer.uint32(42).fork()).join();
+        }
+        if (message.overdue_31_60 !== undefined) {
+            exports.DashboardBalance.encode(message.overdue_31_60, writer.uint32(50).fork()).join();
+        }
+        if (message.overdue_61_plus !== undefined) {
+            exports.DashboardBalance.encode(message.overdue_61_plus, writer.uint32(58).fork()).join();
+        }
+        if (message.recovered !== undefined) {
+            writer.uint32(65).double(message.recovered);
+        }
+        if (message.retry_scheduled !== undefined) {
+            writer.uint32(73).double(message.retry_scheduled);
+        }
+        if (message.needs_follow_up !== undefined) {
+            writer.uint32(81).double(message.needs_follow_up);
+        }
+        if (message.as_of_day !== undefined) {
+            writer.uint32(90).string(message.as_of_day);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseGetDashboardCollectionsResponse();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.currency_code = reader.string();
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.months.push(exports.DashboardCollectionMonth.decode(reader, reader.uint32()));
+                    continue;
+                case 3:
+                    if (tag !== 26) {
+                        break;
+                    }
+                    message.scheduled = exports.DashboardBalance.decode(reader, reader.uint32());
+                    continue;
+                case 4:
+                    if (tag !== 34) {
+                        break;
+                    }
+                    message.manual = exports.DashboardBalance.decode(reader, reader.uint32());
+                    continue;
+                case 5:
+                    if (tag !== 42) {
+                        break;
+                    }
+                    message.overdue_1_30 = exports.DashboardBalance.decode(reader, reader.uint32());
+                    continue;
+                case 6:
+                    if (tag !== 50) {
+                        break;
+                    }
+                    message.overdue_31_60 = exports.DashboardBalance.decode(reader, reader.uint32());
+                    continue;
+                case 7:
+                    if (tag !== 58) {
+                        break;
+                    }
+                    message.overdue_61_plus = exports.DashboardBalance.decode(reader, reader.uint32());
+                    continue;
+                case 8:
+                    if (tag !== 65) {
+                        break;
+                    }
+                    message.recovered = reader.double();
+                    continue;
+                case 9:
+                    if (tag !== 73) {
+                        break;
+                    }
+                    message.retry_scheduled = reader.double();
+                    continue;
+                case 10:
+                    if (tag !== 81) {
+                        break;
+                    }
+                    message.needs_follow_up = reader.double();
+                    continue;
+                case 11:
+                    if (tag !== 90) {
+                        break;
+                    }
+                    message.as_of_day = reader.string();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            currency_code: isSet(object.currencyCode) ? globalThis.String(object.currencyCode) : undefined,
+            months: globalThis.Array.isArray(object?.months)
+                ? object.months.map((e) => exports.DashboardCollectionMonth.fromJSON(e))
+                : [],
+            scheduled: isSet(object.scheduled) ? exports.DashboardBalance.fromJSON(object.scheduled) : undefined,
+            manual: isSet(object.manual) ? exports.DashboardBalance.fromJSON(object.manual) : undefined,
+            overdue_1_30: isSet(object.overdue130) ? exports.DashboardBalance.fromJSON(object.overdue130) : undefined,
+            overdue_31_60: isSet(object.overdue3160) ? exports.DashboardBalance.fromJSON(object.overdue3160) : undefined,
+            overdue_61_plus: isSet(object.overdue61Plus) ? exports.DashboardBalance.fromJSON(object.overdue61Plus) : undefined,
+            recovered: isSet(object.recovered) ? globalThis.Number(object.recovered) : undefined,
+            retry_scheduled: isSet(object.retryScheduled) ? globalThis.Number(object.retryScheduled) : undefined,
+            needs_follow_up: isSet(object.needsFollowUp) ? globalThis.Number(object.needsFollowUp) : undefined,
+            as_of_day: isSet(object.asOfDay) ? globalThis.String(object.asOfDay) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.currency_code !== undefined) {
+            obj.currencyCode = message.currency_code;
+        }
+        if (message.months?.length) {
+            obj.months = message.months.map((e) => exports.DashboardCollectionMonth.toJSON(e));
+        }
+        if (message.scheduled !== undefined) {
+            obj.scheduled = exports.DashboardBalance.toJSON(message.scheduled);
+        }
+        if (message.manual !== undefined) {
+            obj.manual = exports.DashboardBalance.toJSON(message.manual);
+        }
+        if (message.overdue_1_30 !== undefined) {
+            obj.overdue130 = exports.DashboardBalance.toJSON(message.overdue_1_30);
+        }
+        if (message.overdue_31_60 !== undefined) {
+            obj.overdue3160 = exports.DashboardBalance.toJSON(message.overdue_31_60);
+        }
+        if (message.overdue_61_plus !== undefined) {
+            obj.overdue61Plus = exports.DashboardBalance.toJSON(message.overdue_61_plus);
+        }
+        if (message.recovered !== undefined) {
+            obj.recovered = message.recovered;
+        }
+        if (message.retry_scheduled !== undefined) {
+            obj.retryScheduled = message.retry_scheduled;
+        }
+        if (message.needs_follow_up !== undefined) {
+            obj.needsFollowUp = message.needs_follow_up;
+        }
+        if (message.as_of_day !== undefined) {
+            obj.asOfDay = message.as_of_day;
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.GetDashboardCollectionsResponse.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseGetDashboardCollectionsResponse();
+        message.currency_code = object.currency_code ?? undefined;
+        message.months = object.months?.map((e) => exports.DashboardCollectionMonth.fromPartial(e)) || [];
+        message.scheduled = (object.scheduled !== undefined && object.scheduled !== null)
+            ? exports.DashboardBalance.fromPartial(object.scheduled)
+            : undefined;
+        message.manual = (object.manual !== undefined && object.manual !== null)
+            ? exports.DashboardBalance.fromPartial(object.manual)
+            : undefined;
+        message.overdue_1_30 = (object.overdue_1_30 !== undefined && object.overdue_1_30 !== null)
+            ? exports.DashboardBalance.fromPartial(object.overdue_1_30)
+            : undefined;
+        message.overdue_31_60 = (object.overdue_31_60 !== undefined && object.overdue_31_60 !== null)
+            ? exports.DashboardBalance.fromPartial(object.overdue_31_60)
+            : undefined;
+        message.overdue_61_plus = (object.overdue_61_plus !== undefined && object.overdue_61_plus !== null)
+            ? exports.DashboardBalance.fromPartial(object.overdue_61_plus)
+            : undefined;
+        message.recovered = object.recovered ?? undefined;
+        message.retry_scheduled = object.retry_scheduled ?? undefined;
+        message.needs_follow_up = object.needs_follow_up ?? undefined;
+        message.as_of_day = object.as_of_day ?? undefined;
         return message;
     },
 };

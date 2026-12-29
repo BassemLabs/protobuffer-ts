@@ -266,6 +266,33 @@ export interface GetOrganizationInvoicesRequest {
 export interface GetAllOrganizationInvoicesRequest {
     context: RequestContext | undefined;
 }
+export interface GetDashboardCollectionsRequest {
+    context: RequestContext | undefined;
+    school_year_id: ObjectId | undefined;
+}
+export interface DashboardCollectionMonth {
+    /** Organization-local calendar month in YYYY-MM format. */
+    month?: string | undefined;
+    amount?: number | undefined;
+}
+export interface DashboardBalance {
+    invoices?: number | undefined;
+    amount?: number | undefined;
+}
+export interface GetDashboardCollectionsResponse {
+    currency_code?: string | undefined;
+    months: DashboardCollectionMonth[];
+    scheduled?: DashboardBalance | undefined;
+    manual?: DashboardBalance | undefined;
+    overdue_1_30?: DashboardBalance | undefined;
+    overdue_31_60?: DashboardBalance | undefined;
+    overdue_61_plus?: DashboardBalance | undefined;
+    /** Each invoice enters the cohort once, at its first failed charge. */
+    recovered?: number | undefined;
+    retry_scheduled?: number | undefined;
+    needs_follow_up?: number | undefined;
+    as_of_day?: string | undefined;
+}
 export interface GetPrincipalDashboardFinanceSummaryRequest {
     context: RequestContext | undefined;
     school_year_id: ObjectId | undefined;
@@ -437,6 +464,10 @@ export declare const UpsertOrganizationInvoiceRequest: MessageFns<UpsertOrganiza
 export declare const GetLatestOrganizationInvoiceRequest: MessageFns<GetLatestOrganizationInvoiceRequest>;
 export declare const GetOrganizationInvoicesRequest: MessageFns<GetOrganizationInvoicesRequest>;
 export declare const GetAllOrganizationInvoicesRequest: MessageFns<GetAllOrganizationInvoicesRequest>;
+export declare const GetDashboardCollectionsRequest: MessageFns<GetDashboardCollectionsRequest>;
+export declare const DashboardCollectionMonth: MessageFns<DashboardCollectionMonth>;
+export declare const DashboardBalance: MessageFns<DashboardBalance>;
+export declare const GetDashboardCollectionsResponse: MessageFns<GetDashboardCollectionsResponse>;
 export declare const GetPrincipalDashboardFinanceSummaryRequest: MessageFns<GetPrincipalDashboardFinanceSummaryRequest>;
 export declare const GetPrincipalDashboardFinanceSummaryResponse: MessageFns<GetPrincipalDashboardFinanceSummaryResponse>;
 export declare const GetFailedAutoPayInvoicesRequest: MessageFns<GetFailedAutoPayInvoicesRequest>;

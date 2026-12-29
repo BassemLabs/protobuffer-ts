@@ -5,8 +5,8 @@
 //   protoc               unknown
 // source: class_service/attendance_service.proto
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SubmitAbsenceRequestInput = exports.AbsenceRequest = exports.AbsenceRequestAttendanceDay = exports.AbsenceRequestEvent = exports.AbsenceRequestFileContent = exports.AbsenceRequestFile = exports.AbsenceRequestUpload = exports.GetSingleStudentCourseAttendanceEntryResponse = exports.GetSingleStudentCourseAttendanceEntryRequest = exports.GetCourseAttendanceDetailsResponse = exports.GetCourseAttendanceDetailsRequest = exports.GetAttendanceCsvDataResponse = exports.GetAttendanceCsvDataRequest = exports.AttendanceDateMapEntry = exports.GetAttendanceDateMapResponse = exports.GetAttendanceDateMapRequest = exports.GetSingleStudentHomeroomAttendanceEntryResponse = exports.GetSingleStudentHomeroomAttendanceEntryRequest = exports.GetHomeroomAttendanceDetailsResponse = exports.GetHomeroomAttendanceDetailsRequest = exports.AttendanceRoster = exports.AttendanceRosterEntry = exports.AttendanceRosterStudent = exports.GetAttendanceRosterRequest = exports.HomeroomEntryStatus = exports.GetHomeroomsAttendanceOverviewResponse = exports.GetHomeroomsAttendanceOverviewRequest = exports.CourseEntryStatus = exports.GetCoursesAttendanceOverviewResponse = exports.GetCoursesAttendanceOverviewRequest = exports.StudentsAttendanceCountsResponse = exports.StudentAttendanceCounts = exports.AttendanceCounts = exports.UpdateExcuseStudentRequest = exports.UpdateReasonRequest = exports.UpdateTimeRequest = exports.UpdateStatusRequest = exports.GetStudentsEntriesCountRequest = exports.GetStudentEntriesRequest = exports.AttendanceResponse = exports.GetPrincipalDashboardAttendanceSummaryResponse = exports.PrincipalDashboardChronicAbsentee = exports.PrincipalDashboardAttendanceTodayRow = exports.PrincipalDashboardAttendanceTrendPoint = exports.GetPrincipalDashboardAttendanceSummaryRequest = exports.AbsenceRequestStatus = exports.AttendanceCompletionStatus = exports.TimeType = exports.PrincipalDashboardAttendanceScopeType = exports.protobufPackage = void 0;
-exports.GetAttendanceScopeAvailabilityResponse = exports.GetAttendanceScopeAvailabilityRequest = exports.GetHomeroomsAttendanceSummaryResponse = exports.GetCoursesAttendanceSummaryResponse = exports.DownloadAbsenceRequestFileInput = exports.ReviewAbsenceRequestInput = exports.ReplyToAbsenceRequestInput = exports.GetAbsenceRequestInput = exports.AbsenceRequestsPage = exports.ListAbsenceRequestsInput = void 0;
+exports.AbsenceRequestAttendanceDay = exports.AbsenceRequestEvent = exports.AbsenceRequestFileContent = exports.AbsenceRequestFile = exports.AbsenceRequestUpload = exports.GetSingleStudentCourseAttendanceEntryResponse = exports.GetSingleStudentCourseAttendanceEntryRequest = exports.GetCourseAttendanceDetailsResponse = exports.GetCourseAttendanceDetailsRequest = exports.GetAttendanceCsvDataResponse = exports.GetAttendanceCsvDataRequest = exports.AttendanceDateMapEntry = exports.GetAttendanceDateMapResponse = exports.GetAttendanceDateMapRequest = exports.GetSingleStudentHomeroomAttendanceEntryResponse = exports.GetSingleStudentHomeroomAttendanceEntryRequest = exports.GetHomeroomAttendanceDetailsResponse = exports.GetHomeroomAttendanceDetailsRequest = exports.AttendanceRoster = exports.AttendanceRosterEntry = exports.AttendanceRosterStudent = exports.GetAttendanceRosterRequest = exports.HomeroomEntryStatus = exports.GetHomeroomsAttendanceOverviewResponse = exports.GetHomeroomsAttendanceOverviewRequest = exports.CourseEntryStatus = exports.GetCoursesAttendanceOverviewResponse = exports.GetCoursesAttendanceOverviewRequest = exports.StudentsAttendanceCountsResponse = exports.StudentAttendanceCounts = exports.AttendanceCounts = exports.UpdateExcuseStudentRequest = exports.UpdateReasonRequest = exports.UpdateTimeRequest = exports.UpdateStatusRequest = exports.GetStudentsEntriesCountRequest = exports.GetStudentEntriesRequest = exports.AttendanceResponse = exports.GetPrincipalDashboardAttendanceSummaryResponse = exports.DashboardRepeatedAbsences = exports.DashboardRepeatedAbsence = exports.PrincipalDashboardChronicAbsentee = exports.PrincipalDashboardAttendanceTodayRow = exports.PrincipalDashboardAttendanceTrendPoint = exports.GetPrincipalDashboardAttendanceSummaryRequest = exports.AbsenceRequestStatus = exports.AttendanceCompletionStatus = exports.TimeType = exports.PrincipalDashboardAttendanceScopeType = exports.protobufPackage = void 0;
+exports.GetAttendanceScopeAvailabilityResponse = exports.GetAttendanceScopeAvailabilityRequest = exports.GetHomeroomsAttendanceSummaryResponse = exports.GetCoursesAttendanceSummaryResponse = exports.DownloadAbsenceRequestFileInput = exports.ReviewAbsenceRequestInput = exports.ReplyToAbsenceRequestInput = exports.GetAbsenceRequestInput = exports.AbsenceRequestsPage = exports.ListAbsenceRequestsInput = exports.SubmitAbsenceRequestInput = exports.AbsenceRequest = void 0;
 exports.principalDashboardAttendanceScopeTypeFromJSON = principalDashboardAttendanceScopeTypeFromJSON;
 exports.principalDashboardAttendanceScopeTypeToJSON = principalDashboardAttendanceScopeTypeToJSON;
 exports.principalDashboardAttendanceScopeTypeToNumber = principalDashboardAttendanceScopeTypeToNumber;
@@ -695,6 +695,156 @@ exports.PrincipalDashboardChronicAbsentee = {
         return message;
     },
 };
+function createBaseDashboardRepeatedAbsence() {
+    return { student_id: undefined, student_name: undefined, days: undefined };
+}
+exports.DashboardRepeatedAbsence = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        if (message.student_id !== undefined) {
+            object_id_1.ObjectId.encode(message.student_id, writer.uint32(10).fork()).join();
+        }
+        if (message.student_name !== undefined) {
+            writer.uint32(18).string(message.student_name);
+        }
+        if (message.days !== undefined) {
+            writer.uint32(24).uint32(message.days);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseDashboardRepeatedAbsence();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.student_id = object_id_1.ObjectId.decode(reader, reader.uint32());
+                    continue;
+                case 2:
+                    if (tag !== 18) {
+                        break;
+                    }
+                    message.student_name = reader.string();
+                    continue;
+                case 3:
+                    if (tag !== 24) {
+                        break;
+                    }
+                    message.days = reader.uint32();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            student_id: isSet(object.studentId) ? object_id_1.ObjectId.fromJSON(object.studentId) : undefined,
+            student_name: isSet(object.studentName) ? globalThis.String(object.studentName) : undefined,
+            days: isSet(object.days) ? globalThis.Number(object.days) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.student_id !== undefined) {
+            obj.studentId = object_id_1.ObjectId.toJSON(message.student_id);
+        }
+        if (message.student_name !== undefined) {
+            obj.studentName = message.student_name;
+        }
+        if (message.days !== undefined) {
+            obj.days = Math.round(message.days);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.DashboardRepeatedAbsence.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseDashboardRepeatedAbsence();
+        message.student_id = (object.student_id !== undefined && object.student_id !== null)
+            ? object_id_1.ObjectId.fromPartial(object.student_id)
+            : undefined;
+        message.student_name = object.student_name ?? undefined;
+        message.days = object.days ?? undefined;
+        return message;
+    },
+};
+function createBaseDashboardRepeatedAbsences() {
+    return { students: [], school_days: undefined };
+}
+exports.DashboardRepeatedAbsences = {
+    encode(message, writer = new wire_1.BinaryWriter()) {
+        for (const v of message.students) {
+            exports.DashboardRepeatedAbsence.encode(v, writer.uint32(10).fork()).join();
+        }
+        if (message.school_days !== undefined) {
+            writer.uint32(16).uint32(message.school_days);
+        }
+        return writer;
+    },
+    decode(input, length) {
+        const reader = input instanceof wire_1.BinaryReader ? input : new wire_1.BinaryReader(input);
+        let end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseDashboardRepeatedAbsences();
+        while (reader.pos < end) {
+            const tag = reader.uint32();
+            switch (tag >>> 3) {
+                case 1:
+                    if (tag !== 10) {
+                        break;
+                    }
+                    message.students.push(exports.DashboardRepeatedAbsence.decode(reader, reader.uint32()));
+                    continue;
+                case 2:
+                    if (tag !== 16) {
+                        break;
+                    }
+                    message.school_days = reader.uint32();
+                    continue;
+            }
+            if ((tag & 7) === 4 || tag === 0) {
+                break;
+            }
+            reader.skip(tag & 7);
+        }
+        return message;
+    },
+    fromJSON(object) {
+        return {
+            students: globalThis.Array.isArray(object?.students)
+                ? object.students.map((e) => exports.DashboardRepeatedAbsence.fromJSON(e))
+                : [],
+            school_days: isSet(object.schoolDays) ? globalThis.Number(object.schoolDays) : undefined,
+        };
+    },
+    toJSON(message) {
+        const obj = {};
+        if (message.students?.length) {
+            obj.students = message.students.map((e) => exports.DashboardRepeatedAbsence.toJSON(e));
+        }
+        if (message.school_days !== undefined) {
+            obj.schoolDays = Math.round(message.school_days);
+        }
+        return obj;
+    },
+    create(base) {
+        return exports.DashboardRepeatedAbsences.fromPartial(base ?? {});
+    },
+    fromPartial(object) {
+        const message = createBaseDashboardRepeatedAbsences();
+        message.students = object.students?.map((e) => exports.DashboardRepeatedAbsence.fromPartial(e)) || [];
+        message.school_days = object.school_days ?? undefined;
+        return message;
+    },
+};
 function createBaseGetPrincipalDashboardAttendanceSummaryResponse() {
     return {
         weekly_trend: [],
@@ -706,6 +856,7 @@ function createBaseGetPrincipalDashboardAttendanceSummaryResponse() {
         courses_total_today: undefined,
         courses_filled_today: undefined,
         is_school_day_today: undefined,
+        repeated_absences: undefined,
     };
 }
 exports.GetPrincipalDashboardAttendanceSummaryResponse = {
@@ -736,6 +887,9 @@ exports.GetPrincipalDashboardAttendanceSummaryResponse = {
         }
         if (message.is_school_day_today !== undefined) {
             writer.uint32(72).bool(message.is_school_day_today);
+        }
+        if (message.repeated_absences !== undefined) {
+            exports.DashboardRepeatedAbsences.encode(message.repeated_absences, writer.uint32(82).fork()).join();
         }
         return writer;
     },
@@ -800,6 +954,12 @@ exports.GetPrincipalDashboardAttendanceSummaryResponse = {
                     }
                     message.is_school_day_today = reader.bool();
                     continue;
+                case 10:
+                    if (tag !== 82) {
+                        break;
+                    }
+                    message.repeated_absences = exports.DashboardRepeatedAbsences.decode(reader, reader.uint32());
+                    continue;
             }
             if ((tag & 7) === 4 || tag === 0) {
                 break;
@@ -829,6 +989,9 @@ exports.GetPrincipalDashboardAttendanceSummaryResponse = {
             courses_total_today: isSet(object.coursesTotalToday) ? globalThis.Number(object.coursesTotalToday) : undefined,
             courses_filled_today: isSet(object.coursesFilledToday) ? globalThis.Number(object.coursesFilledToday) : undefined,
             is_school_day_today: isSet(object.isSchoolDayToday) ? globalThis.Boolean(object.isSchoolDayToday) : undefined,
+            repeated_absences: isSet(object.repeatedAbsences)
+                ? exports.DashboardRepeatedAbsences.fromJSON(object.repeatedAbsences)
+                : undefined,
         };
     },
     toJSON(message) {
@@ -860,6 +1023,9 @@ exports.GetPrincipalDashboardAttendanceSummaryResponse = {
         if (message.is_school_day_today !== undefined) {
             obj.isSchoolDayToday = message.is_school_day_today;
         }
+        if (message.repeated_absences !== undefined) {
+            obj.repeatedAbsences = exports.DashboardRepeatedAbsences.toJSON(message.repeated_absences);
+        }
         return obj;
     },
     create(base) {
@@ -877,6 +1043,9 @@ exports.GetPrincipalDashboardAttendanceSummaryResponse = {
         message.courses_total_today = object.courses_total_today ?? undefined;
         message.courses_filled_today = object.courses_filled_today ?? undefined;
         message.is_school_day_today = object.is_school_day_today ?? undefined;
+        message.repeated_absences = (object.repeated_absences !== undefined && object.repeated_absences !== null)
+            ? exports.DashboardRepeatedAbsences.fromPartial(object.repeated_absences)
+            : undefined;
         return message;
     },
 };

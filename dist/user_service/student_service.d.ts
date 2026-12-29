@@ -323,6 +323,12 @@ export interface GetStudentsByIdsRequest {
 export interface GetStudentsByIdsResponse {
     students: Student[];
 }
+/** Only students with earlier enrollment and a record in the target year. */
+export interface GetDashboardReregistrationResponse {
+    confirmed?: number | undefined;
+    pending?: number | undefined;
+    withdrawn?: number | undefined;
+}
 export interface GetStudentsStatusCountsRequest {
     context: RequestContext | undefined;
     statuses: StudentStatus[];
@@ -465,6 +471,7 @@ export declare const GetAttendanceStudentsResponse: MessageFns<GetAttendanceStud
 export declare const GetStudentsByIdsWithSchoolYearResponse: MessageFns<GetStudentsByIdsWithSchoolYearResponse>;
 export declare const GetStudentsByIdsRequest: MessageFns<GetStudentsByIdsRequest>;
 export declare const GetStudentsByIdsResponse: MessageFns<GetStudentsByIdsResponse>;
+export declare const GetDashboardReregistrationResponse: MessageFns<GetDashboardReregistrationResponse>;
 export declare const GetStudentsStatusCountsRequest: MessageFns<GetStudentsStatusCountsRequest>;
 export declare const GetStudentsStatusCountsResponse: MessageFns<GetStudentsStatusCountsResponse>;
 export declare const StudentStatusCount: MessageFns<StudentStatusCount>;

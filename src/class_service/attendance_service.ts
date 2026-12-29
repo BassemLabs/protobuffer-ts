@@ -293,6 +293,17 @@ export interface PrincipalDashboardChronicAbsentee {
   absence_pct?: number | undefined;
 }
 
+export interface DashboardRepeatedAbsence {
+  student_id: ObjectId | undefined;
+  student_name?: string | undefined;
+  days?: number | undefined;
+}
+
+export interface DashboardRepeatedAbsences {
+  students: DashboardRepeatedAbsence[];
+  school_days?: number | undefined;
+}
+
 export interface GetPrincipalDashboardAttendanceSummaryResponse {
   weekly_trend: PrincipalDashboardAttendanceTrendPoint[];
   today_rows: PrincipalDashboardAttendanceTodayRow[];
@@ -303,6 +314,7 @@ export interface GetPrincipalDashboardAttendanceSummaryResponse {
   courses_total_today?: number | undefined;
   courses_filled_today?: number | undefined;
   is_school_day_today?: boolean | undefined;
+  repeated_absences?: DashboardRepeatedAbsences | undefined;
 }
 
 export interface AttendanceResponse {
@@ -1209,6 +1221,173 @@ export const PrincipalDashboardChronicAbsentee: MessageFns<PrincipalDashboardChr
   },
 };
 
+function createBaseDashboardRepeatedAbsence(): DashboardRepeatedAbsence {
+  return { student_id: undefined, student_name: undefined, days: undefined };
+}
+
+export const DashboardRepeatedAbsence: MessageFns<DashboardRepeatedAbsence> = {
+  encode(message: DashboardRepeatedAbsence, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.student_id !== undefined) {
+      ObjectId.encode(message.student_id, writer.uint32(10).fork()).join();
+    }
+    if (message.student_name !== undefined) {
+      writer.uint32(18).string(message.student_name);
+    }
+    if (message.days !== undefined) {
+      writer.uint32(24).uint32(message.days);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): DashboardRepeatedAbsence {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseDashboardRepeatedAbsence();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.student_id = ObjectId.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.student_name = reader.string();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.days = reader.uint32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): DashboardRepeatedAbsence {
+    return {
+      student_id: isSet(object.studentId) ? ObjectId.fromJSON(object.studentId) : undefined,
+      student_name: isSet(object.studentName) ? globalThis.String(object.studentName) : undefined,
+      days: isSet(object.days) ? globalThis.Number(object.days) : undefined,
+    };
+  },
+
+  toJSON(message: DashboardRepeatedAbsence): unknown {
+    const obj: any = {};
+    if (message.student_id !== undefined) {
+      obj.studentId = ObjectId.toJSON(message.student_id);
+    }
+    if (message.student_name !== undefined) {
+      obj.studentName = message.student_name;
+    }
+    if (message.days !== undefined) {
+      obj.days = Math.round(message.days);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<DashboardRepeatedAbsence>, I>>(base?: I): DashboardRepeatedAbsence {
+    return DashboardRepeatedAbsence.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<DashboardRepeatedAbsence>, I>>(object: I): DashboardRepeatedAbsence {
+    const message = createBaseDashboardRepeatedAbsence();
+    message.student_id = (object.student_id !== undefined && object.student_id !== null)
+      ? ObjectId.fromPartial(object.student_id)
+      : undefined;
+    message.student_name = object.student_name ?? undefined;
+    message.days = object.days ?? undefined;
+    return message;
+  },
+};
+
+function createBaseDashboardRepeatedAbsences(): DashboardRepeatedAbsences {
+  return { students: [], school_days: undefined };
+}
+
+export const DashboardRepeatedAbsences: MessageFns<DashboardRepeatedAbsences> = {
+  encode(message: DashboardRepeatedAbsences, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.students) {
+      DashboardRepeatedAbsence.encode(v!, writer.uint32(10).fork()).join();
+    }
+    if (message.school_days !== undefined) {
+      writer.uint32(16).uint32(message.school_days);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): DashboardRepeatedAbsences {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseDashboardRepeatedAbsences();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.students.push(DashboardRepeatedAbsence.decode(reader, reader.uint32()));
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.school_days = reader.uint32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): DashboardRepeatedAbsences {
+    return {
+      students: globalThis.Array.isArray(object?.students)
+        ? object.students.map((e: any) => DashboardRepeatedAbsence.fromJSON(e))
+        : [],
+      school_days: isSet(object.schoolDays) ? globalThis.Number(object.schoolDays) : undefined,
+    };
+  },
+
+  toJSON(message: DashboardRepeatedAbsences): unknown {
+    const obj: any = {};
+    if (message.students?.length) {
+      obj.students = message.students.map((e) => DashboardRepeatedAbsence.toJSON(e));
+    }
+    if (message.school_days !== undefined) {
+      obj.schoolDays = Math.round(message.school_days);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<DashboardRepeatedAbsences>, I>>(base?: I): DashboardRepeatedAbsences {
+    return DashboardRepeatedAbsences.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<DashboardRepeatedAbsences>, I>>(object: I): DashboardRepeatedAbsences {
+    const message = createBaseDashboardRepeatedAbsences();
+    message.students = object.students?.map((e) => DashboardRepeatedAbsence.fromPartial(e)) || [];
+    message.school_days = object.school_days ?? undefined;
+    return message;
+  },
+};
+
 function createBaseGetPrincipalDashboardAttendanceSummaryResponse(): GetPrincipalDashboardAttendanceSummaryResponse {
   return {
     weekly_trend: [],
@@ -1220,6 +1399,7 @@ function createBaseGetPrincipalDashboardAttendanceSummaryResponse(): GetPrincipa
     courses_total_today: undefined,
     courses_filled_today: undefined,
     is_school_day_today: undefined,
+    repeated_absences: undefined,
   };
 }
 
@@ -1256,6 +1436,9 @@ export const GetPrincipalDashboardAttendanceSummaryResponse: MessageFns<
     }
     if (message.is_school_day_today !== undefined) {
       writer.uint32(72).bool(message.is_school_day_today);
+    }
+    if (message.repeated_absences !== undefined) {
+      DashboardRepeatedAbsences.encode(message.repeated_absences, writer.uint32(82).fork()).join();
     }
     return writer;
   },
@@ -1330,6 +1513,13 @@ export const GetPrincipalDashboardAttendanceSummaryResponse: MessageFns<
 
           message.is_school_day_today = reader.bool();
           continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.repeated_absences = DashboardRepeatedAbsences.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1360,6 +1550,9 @@ export const GetPrincipalDashboardAttendanceSummaryResponse: MessageFns<
       courses_total_today: isSet(object.coursesTotalToday) ? globalThis.Number(object.coursesTotalToday) : undefined,
       courses_filled_today: isSet(object.coursesFilledToday) ? globalThis.Number(object.coursesFilledToday) : undefined,
       is_school_day_today: isSet(object.isSchoolDayToday) ? globalThis.Boolean(object.isSchoolDayToday) : undefined,
+      repeated_absences: isSet(object.repeatedAbsences)
+        ? DashboardRepeatedAbsences.fromJSON(object.repeatedAbsences)
+        : undefined,
     };
   },
 
@@ -1392,6 +1585,9 @@ export const GetPrincipalDashboardAttendanceSummaryResponse: MessageFns<
     if (message.is_school_day_today !== undefined) {
       obj.isSchoolDayToday = message.is_school_day_today;
     }
+    if (message.repeated_absences !== undefined) {
+      obj.repeatedAbsences = DashboardRepeatedAbsences.toJSON(message.repeated_absences);
+    }
     return obj;
   },
 
@@ -1414,6 +1610,9 @@ export const GetPrincipalDashboardAttendanceSummaryResponse: MessageFns<
     message.courses_total_today = object.courses_total_today ?? undefined;
     message.courses_filled_today = object.courses_filled_today ?? undefined;
     message.is_school_day_today = object.is_school_day_today ?? undefined;
+    message.repeated_absences = (object.repeated_absences !== undefined && object.repeated_absences !== null)
+      ? DashboardRepeatedAbsences.fromPartial(object.repeated_absences)
+      : undefined;
     return message;
   },
 };
